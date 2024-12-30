@@ -1,0 +1,57 @@
+.exam-board {
+  font-family: Arial, sans-serif;
+  padding: 20px;
+}
+
+.exam-board h2 {
+  text-align: left;
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+
+.exam-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.exam-table th,
+.exam-table td {
+  text-align: left;
+  padding: 12px;
+}
+
+.exam-table th {
+  background-color: #f4f4f4;
+  font-weight: bold;
+  cursor: pointer; /* Makes header clickable */
+}
+
+.exam-table th span {
+  display: inline-block;
+  width: 16px; /* Reserves space for the sorting icon */
+}
+
+.exam-table tbody tr:nth-child(even) {
+  background-color: #f9f9f9;
+}
+
+.exam-table tbody tr:hover {
+  background-color: #f1f1f1;
+}
+
+.status {
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.status.completed {
+  color: white;
+  background-color: #4caf50;
+}
+
+.status.upcoming {
+  color: white;
+  background-color: #2196f3;
+}
