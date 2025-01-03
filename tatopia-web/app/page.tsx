@@ -1,6 +1,6 @@
 import CourseCard from "./ui/common/CourseCard";
 import ExamBoard from "./ui/common/ExamBoard";
-import { PDFViewer } from "./ui/common/pdf-viewer/PDFViewer";
+import PDFViewer from "./ui/common/pdf-viewer/PDFViewer";
 import styles from "./page.module.css";
 
 export default function Home() {
@@ -13,10 +13,7 @@ export default function Home() {
         <CourseCard />
       </div>
       <div className={styles.pdfViewer}>
-        <PDFViewer
-          primaryPdfUrl={"https://arxiv.org/pdf/1708.08021"}
-          secondaryPdfUrl={"https://arxiv.org/pdf/1604.02480"}
-        />
+        <PDFViewer />
       </div>
     </div>
   );

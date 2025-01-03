@@ -65,6 +65,5 @@ blockquote:after {
 
 .PDFViewer {
   display: flex;
-  height: 100vh;
-  position: absolute; /* Ensure the parent container has a valid position */
+  height: 100%;
 }

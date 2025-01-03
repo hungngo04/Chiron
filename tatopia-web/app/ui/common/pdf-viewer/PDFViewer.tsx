@@ -15,18 +15,17 @@ import type {
   NewHighlight,
   ScaledPosition,
 } from "react-pdf-highlighter";
-
 import { Sidebar } from "./PDFSidebar";
 import { Spinner } from "./Spinner";
-
+import { testHighlights as _testHighlights } from "./test-highlight";
+import "react-pdf-highlighter/dist/style.css";
 import "./PDFViewer.css";
 
+const testHighlights: Record<string, Array<IHighlight>> = _testHighlights;
+const PRIMARY_PDF_URL = "https://arxiv.org/pdf/1708.08021";
+const SECONDARY_PDF_URL = "https://arxiv.org/pdf/1604.02480";
+
 const getNextId = () => String(Math.random()).slice(2);
-const parseIdFromHash = () =>
-  document.location.hash.slice("#highlight-".length);
-const resetHash = () => {
-  document.location.hash = "";
-};
 
 const HighlightPopup = ({
   comment,
@@ -39,63 +38,77 @@ const HighlightPopup = ({
     </div>
   ) : null;
 
-interface PDFViewerProps {
-  primaryPdfUrl: string;
-  secondaryPdfUrl: string;
-  initialPdfUrl?: string;
-  initialHighlights?: Array<IHighlight>;
-  onAddHighlight?: (highlight: NewHighlight) => void;
-  onUpdateHighlight?: (
-    highlightId: string,
-    position: Partial<ScaledPosition>,
-    content: Partial<Content>
-  ) => void;
-}
+const parseIdFromHash = () => {
+  if (
+    typeof window !== "undefined" &&
+    window.location.hash.startsWith("#highlight-")
+  ) {
+    return window.location.hash.replace("#highlight-", "");
+  }
+  return "";
+};
 
-export const PDFViewer: React.FC<PDFViewerProps> = ({
-  primaryPdfUrl,
-  secondaryPdfUrl,
-  initialPdfUrl,
-  initialHighlights = [],
-  onAddHighlight,
-  onUpdateHighlight,
-}) => {
-  const [url, setUrl] = useState(initialPdfUrl || primaryPdfUrl);
-  const [highlights, setHighlights] = useState<Array<IHighlight>>([
-    ...initialHighlights,
-  ]);
+const resetHash = () => {
+  if (typeof window !== "undefined") {
+    window.location.hash = "";
+  }
+};
 
-  const resetHighlights = () => setHighlights([]);
-  const toggleDocument = () => {
-    const newUrl = url === primaryPdfUrl ? secondaryPdfUrl : primaryPdfUrl;
-    setUrl(newUrl);
-    setHighlights([]);
-  };
-
+const PDFViewer: React.FC = () => {
+  const [url, setUrl] = useState<string>(PRIMARY_PDF_URL);
+  const [highlights, setHighlights] = useState<Array<IHighlight>>([]);
   const scrollViewerTo = useRef<(highlight: IHighlight) => void>(() => {});
 
+  useEffect(() => {
+    // Initialize URL and highlights when the component mounts
+    if (typeof window !== "undefined") {
+      const initialUrl =
+        new URLSearchParams(window.location.search).get("url") ||
+        PRIMARY_PDF_URL;
+      setUrl(initialUrl);
+      setHighlights(
+        testHighlights[initialUrl] ? [...testHighlights[initialUrl]] : []
+      );
+    }
+  }, []);
+
   const scrollToHighlightFromHash = useCallback(() => {
-    const highlight = highlights.find(
-      (highlight) => highlight.id === parseIdFromHash()
-    );
-    if (highlight) scrollViewerTo.current(highlight);
+    const highlightId = parseIdFromHash();
+    if (!highlightId || !scrollViewerTo.current) return;
+
+    const highlight = getHighlightById(highlightId);
+    console.log("Highlight to scroll to:", highlight);
+
+    if (highlight) {
+      scrollViewerTo.current(highlight);
+    }
   }, [highlights]);
 
   useEffect(() => {
-    window.addEventListener("hashchange", scrollToHighlightFromHash, false);
-    return () => {
-      window.removeEventListener(
-        "hashchange",
-        scrollToHighlightFromHash,
-        false
-      );
-    };
+    console.log("Adding hashchange event listener");
+    if (typeof window !== "undefined") {
+      const handler = () => {
+        scrollToHighlightFromHash();
+      };
+
+      window.addEventListener("hashchange", handler, false);
+
+      return () => {
+        window.removeEventListener("hashchange", handler, false);
+      };
+    }
   }, [scrollToHighlightFromHash]);
 
+  const getHighlightById = (id: string) => {
+    return highlights.find((highlight) => highlight.id === id);
+  };
+
   const addHighlight = (highlight: NewHighlight) => {
-    const newHighlight = { ...highlight, id: getNextId() };
-    setHighlights((prevHighlights) => [newHighlight, ...prevHighlights]);
-    onAddHighlight?.(newHighlight);
+    console.log("Saving highlight", highlight);
+    setHighlights((prevHighlights) => [
+      { ...highlight, id: getNextId() },
+      ...prevHighlights,
+    ]);
   };
 
   const updateHighlight = (
@@ -103,18 +116,36 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
     position: Partial<ScaledPosition>,
     content: Partial<Content>
   ) => {
+    console.log("Updating highlight", highlightId, position, content);
     setHighlights((prevHighlights) =>
-      prevHighlights.map((h) =>
-        h.id === highlightId
+      prevHighlights.map((h) => {
+        const {
+          id,
+          position: originalPosition,
+          content: originalContent,
+          ...rest
+        } = h;
+        return id === highlightId
           ? {
-              ...h,
-              position: { ...h.position, ...position },
-              content: { ...h.content, ...content },
+              id,
+              position: { ...originalPosition, ...position },
+              content: { ...originalContent, ...content },
+              ...rest,
             }
-          : h
-      )
+          : h;
+      })
     );
-    onUpdateHighlight?.(highlightId, position, content);
+  };
+
+  const resetHighlights = () => {
+    setHighlights([]);
+  };
+
+  const toggleDocument = () => {
+    const newUrl =
+      url === PRIMARY_PDF_URL ? SECONDARY_PDF_URL : PRIMARY_PDF_URL;
+    setUrl(newUrl);
+    setHighlights(testHighlights[newUrl] ? [...testHighlights[newUrl]] : []);
   };
 
   return (
@@ -138,7 +169,17 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
               enableAreaSelection={(event) => event.altKey}
               onScrollChange={resetHash}
               scrollRef={(scrollTo) => {
-                scrollViewerTo.current = scrollTo;
+                console.log("Setting scrollViewerTo.current");
+                scrollViewerTo.current = (highlight) => {
+                  console.log("scrollViewerTo called with:", highlight);
+
+                  if (scrollTo) {
+                    scrollTo(highlight);
+                  } else {
+                    console.error("scrollTo function is undefined");
+                  }
+                };
+
                 scrollToHighlightFromHash();
               }}
               onSelectionFinished={(
@@ -207,3 +248,5 @@ export const PDFViewer: React.FC<PDFViewerProps> = ({
     </div>
   );
 };
+
+export default PDFViewer;
