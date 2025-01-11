@@ -1,7 +1,7 @@
 # Run the backend
 
 ```bash
-pip install requirements.txt
+pip install -r requirements.txt
 
 source venv/bin/activate
 
