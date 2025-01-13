@@ -23,11 +23,6 @@ load_dotenv(dotenv_path)
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 ANTH_API_KEY = os.getenv("ANTH_API_KEY")
 
-def _set_env(var: str):
-    if not os.environ.get(var):
-        os.environ[var] = getpass.getpass(f"{var}: ")
-
-
 async def get_chat_response(request):
     user_message = request.message
     response = "This is a mock response!"
@@ -35,15 +30,13 @@ async def get_chat_response(request):
     # Main (test only)
     # Test RAG docs md files: https://github.com/donnemartin/system-design-primer/blob/master/README.md - need to implement a db to retrieve the uploaded docs later
 
-    _set_env(OPENAI_API_KEY)
-    _set_env(ANTH_API_KEY)
-
     response = requests.get("https://github.com/donnemartin/system-design-primer/blob/master/README.md")
     response.raise_for_status()
     knowledge_text = response.text
 
     docs = [{"page_content": txt} for txt in re.split(r"(?=\n##)", knowledge_text)]
 
+    # TODO: Use FAISS for vector search instead of reimplementing cosine similarity
     retriever = VectorStoreRetriever.from_docs(docs, openai.Client())
 
     mock_questions = [
