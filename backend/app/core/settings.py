@@ -1,13 +1,13 @@
+# app/core/settings.py
 import os
-from pydantic_settings import BaseSettings
+from dotenv import load_dotenv
 
-# Usage: from app.core.settings import settings
-# llm = OpenAI(openai_api_key=settings.OPENAI_API_KEY)
+dotenv_path = os.path.join(os.path.dirname(__file__), "../../.env")
 
-class Settings(BaseSettings):
-    OPENAI_API_KEY: str
+load_dotenv(dotenv_path)
 
-    class Config:
-        env_file = ".env"
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+ANTH_API_KEY = os.getenv("ANTH_API_KEY")
 
-# settings = Settings()
+os.environ["OPENAI_API_KEY"] = OPENAI_API_KEY if OPENAI_API_KEY else ""
+os.environ["ANTH_API_KEY"] = ANTH_API_KEY if ANTH_API_KEY else ""

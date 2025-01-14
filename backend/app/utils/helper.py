@@ -1,7 +1,28 @@
 from langchain_core.messages import ToolMessage
 from langchain_core.runnables import RunnableLambda
+from langchain_community.document_loaders import PyPDFLoader
+from typing import List, Dict, Optional
 
 from langgraph.prebuilt import ToolNode
+
+def load_pdf(file_path: str) -> List[Dict[str, str]]:
+    """
+    Load the PDF and return the list of pages.
+
+    Args:
+        file_path (str): The path to the PDF file.
+
+    Returns:
+        List[Dict[str, str]]: List of page contents.
+    """
+    
+    loader = PyPDFLoader(file_path)
+    pages = []
+    for page in loader.lazy_load():
+        pages.append(page)
+    # print(f"{pages[0].metadata}\n")
+    # print(pages[0].page_content)
+    return pages
 
 def handle_tool_error(state) -> dict:
     error = state.get("error")

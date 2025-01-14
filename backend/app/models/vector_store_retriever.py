@@ -1,5 +1,6 @@
 import numpy as np
 
+# Deperecated
 class VectorStoreRetriever:
     def __init__(self, docs: list, vectors: list, oai_client):
         self._arr = np.array(vectors)

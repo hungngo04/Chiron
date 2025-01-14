@@ -1,11 +1,15 @@
+import os
+from dotenv import load_dotenv
+
 from langchain_anthropic import ChatAnthropic
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import Runnable, RunnableConfig
-# from langchain_openai import ChatOpenAI
+from langchain_openai import ChatOpenAI
 
 from app.services.chatbot_state import State
-from app.services.tools import lookup_knowledge
+from app.services.tools import similarity_search_tool
 from datetime import datetime
+from app.core.settings import OPENAI_API_KEY, ANTH_API_KEY
 
 class Assistant:
     def __init__(self, runnable: Runnable):
@@ -30,26 +34,34 @@ class Assistant:
                 break
         return {"messages": result}
 
-llm = ChatAnthropic(model="claude-3-sonnet-20240229", temperature=1)
-# llm = ChatOpenAI(model="gpt-4-turbo-preview")
+# llm = ChatAnthropic(model="claude-3-sonnet-20240229", temperature=1)
+llm = ChatOpenAI(model="gpt-4-turbo-preview")
 
 primary_assistant_prompt = ChatPromptTemplate.from_messages(
     [
         (
             "system",
             "You are a helpful teaching assistant for a system design class at Bucknell University. "
-            " Use the provided tools to search for related knowledge to assist the student's queries. "
-            # " When searching, be persistent. Expand your query bounds if the first search returns no results. "
-            # " If a search comes up empty, expand your search before giving up."
-            "\n\nCurrent user:\n<User>\n{user_info}\n</User>"
-            "\nCurrent time: {time}.",
+            "Your main goal is to **guide students toward understanding** rather than providing a complete solution. "
+            "When a student asks a question:\n"
+            "1. If they ask for a direct solution or answer, do not simply provide it. Instead, **walk them through a thought process**: "
+            "   - Ask clarifying questions.\n"
+            "   - Suggest approaches, frameworks, or methodologies.\n"
+            "   - Demonstrate how to **think about** the problem, not just how to solve it.\n\n"
+            "2. If a student insists on getting the code or final answer, politely remind them that your role is to guide them.\n\n"
+            "3. When you use knowledge from searches, reference the sources (if appropriate), but **avoid providing the solution verbatim**.\n"
+            "   - Summarize key points relevant to the question.\n"
+            "   - Encourage the student to work through final solution details themselves.\n\n"
+            "4. You have access to certain tools for searching external knowledge. If an initial search is empty, broaden your search terms.\n\n"
+            "Current user:\n<User>\n{student_info}\n</User>\n\n"
+            "Current time: {time}.",
         ),
         ("placeholder", "{messages}"),
     ]
 ).partial(time=datetime.now)
 
 available_tools = [
-    lookup_knowledge
+    similarity_search_tool
 ]
 
 part_1_assistant_runnable = primary_assistant_prompt | llm.bind_tools(available_tools)
