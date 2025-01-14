@@ -4,7 +4,6 @@ from langgraph.prebuilt import tools_condition
 from app.services.chatbot_state import State
 from app.services.chat_agent import Assistant, part_1_assistant_runnable, available_tools
 from app.utils.helper import create_tool_node_with_fallback
-# from IPython.display import Image, display
 
 builder = StateGraph(State)
 
@@ -28,7 +27,6 @@ part_1_graph = builder.compile(checkpointer=memory)
 output_file = "state_graph_visualization.png" 
 try:
     png_data = part_1_graph.get_graph(xray=True).draw_mermaid_png()
-    # Write the bytes to a file
     with open("state_graph_visualization.png", "wb") as f:
         f.write(png_data)
     print("Graph PNG saved to state_graph_visualization.png in the current directory.")
