@@ -2,7 +2,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, StateGraph, START
 from langgraph.prebuilt import tools_condition
 from app.services.chatbot_state import State
-from app.services.chat_agent import Assistant, part_1_assistant_runnable, available_tools
+from app.services.agents.chat_agent import Assistant, part_1_assistant_runnable, available_tools
 from app.utils.helper import create_tool_node_with_fallback
 
 builder = StateGraph(State)

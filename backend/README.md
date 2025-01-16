@@ -18,22 +18,26 @@ After installing a new package, use ```pip freeze > requirements.txt``` to updat
 backend/
 │
 ├── app/
-│   ├── main.py           # FastAPI entry point
-│   ├── routers/          # Directory for API routes
+│   ├── main.py                 # FastAPI entry point
+│   ├── routers/                # Directory for API routes
 │   │   ├── __init__.py
-│   │   └── chatbot.py    # Route for chatbot-related logic
-│   ├── services/         # LangGraph and external service logic
+│   │   └── chatbot.py          # Route for chatbot-related logic
+│   ├── services/               # LangGraph and external service logic
 │   │   ├── __init__.py
 │   │   └── chatbot_service.py
-│   ├── models/           # Pydantic models for request/response
+│   │   └── chat_agent.py
+│   │   └── chatbot_state.py
+│   │   └── graph.py            # Define LangGraph graph
+│   │   └── tools.py            # Langchain tools
+
+│   ├── models/                 # Pydantic models for request/response
 │   │   ├── __init__.py
 │   │   └── chatbot_model.py
-│   ├── core/             # Configuration and constants
+│   ├── core/                   # Configuration and constants
 │   │   └── settings.py
-│   └── utils/            # Helper functions, middleware
+│   └── utils/                  # Helper functions, middleware
 │       └── logger.py
-└── requirements.txt      # Dependency management
-
+└── requirements.txt            # Dependency management
 ```
 
 # TODO
