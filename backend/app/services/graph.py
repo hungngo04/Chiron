@@ -17,10 +17,6 @@ from app.services.agents.fallback.fallback import FallbackAgent
 
 builder = StateGraph(State)
 
-# Define nodes: these do the work
-# builder.add_node("assistant", Assistant(part_1_assistant_runnable))
-# builder.add_node("tools", create_tool_node_with_fallback(available_tools))
-
 # Define edges: these determine how the control flow moves
 builder.add_edge(START, "supervisor")
 
@@ -35,6 +31,7 @@ creation_agent = CreationSynthesisNode()
 study_skills_agent = StudySkillsAgent()
 fallback_agent = FallbackAgent()
 
+# Create agent nodes
 builder.add_node("supervisor", supervisor.route)
 builder.add_node("recall_basic_knowledge_agent", recall_agent.handle)
 builder.add_node("conceptual_clarification_agent", conceptual_agent.handle)
@@ -44,8 +41,9 @@ builder.add_node("evaluation_critique_agent", evaluation_agent.handle)
 builder.add_node("creation_synthesis_agent", creation_agent.handle)
 builder.add_node("study_skills_agent", study_skills_agent.handle)
 builder.add_node("fallback_agent", fallback_agent.handle)
+builder.add_node("tools", create_tool_node_with_fallback(available_tools))
 
-builder.add_edge("fallback_agent", END)
+# Add edges from expert agents to END
 builder.add_edge("recall_basic_knowledge_agent", END)
 builder.add_edge("conceptual_clarification_agent", END)
 builder.add_edge("application_procedural_agent", END)
@@ -53,12 +51,17 @@ builder.add_edge("analysis_reasoning_agent", END)
 builder.add_edge("evaluation_critique_agent", END)
 builder.add_edge("creation_synthesis_agent", END)
 builder.add_edge("study_skills_agent", END)
+builder.add_edge("fallback_agent", END)
 
-# TODO - Hung: Add tool usage to each expert agent
-# builder.add_conditional_edges(
-#     "assistant",
-#     tools_condition,
-# )
+# Add edges from expert agents to available tools
+builder.add_conditional_edges("recall_basic_knowledge_agent", tools_condition)
+builder.add_conditional_edges("conceptual_clarification_agent", tools_condition)
+builder.add_conditional_edges("application_procedural_agent", tools_condition)
+builder.add_conditional_edges("analysis_reasoning_agent", tools_condition)
+builder.add_conditional_edges("evaluation_critique_agent", tools_condition)
+builder.add_conditional_edges("creation_synthesis_agent", tools_condition)
+builder.add_conditional_edges("study_skills_agent", tools_condition)
+builder.add_conditional_edges("fallback_agent", tools_condition)
 
 # The checkpointer lets the graph persist its state
 # this is a complete memory for the entire graph.
