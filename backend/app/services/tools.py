@@ -6,7 +6,7 @@ from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_openai import OpenAIEmbeddings
 
 # Configure logging
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s') 
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 @tool
 def similarity_search_tool(query: str, file_path: str = '/Users/hungngo/Desktop/Work/StartupAITA/tatopia/backend/app/services/mock_pdf/3-ProofTechniques.pdf') -> str:

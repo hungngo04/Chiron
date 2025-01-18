@@ -5,7 +5,7 @@ from langchain_openai import ChatOpenAI
 from langgraph.graph import MessagesState, END
 from langgraph.types import Command
 
-from app.core.settings import OPENAI_API_KEY, ANTH_API_KEY
+from app.core.settings import OPENAI_API_KEY, ANTH_API_KEY, ModelSettings
 
 members = [
     "recall_basic_knowledge_agent",
@@ -30,8 +30,9 @@ class SupervisorAgent:
       2. Routes to that worker.
       3. Decides when the conversation can finish.
     """
-    def __init__(self, model: str = "gpt-4o-mini"):
-        self.llm = ChatOpenAI(model=model)
+    def __init__(self, model):
+        model_settings = ModelSettings()
+        self.llm = ChatOpenAI(model=model_settings.supervisor_model)
         self.members = members
         self.options = options
         self.system_prompt = (

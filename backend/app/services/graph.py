@@ -4,6 +4,7 @@ from langgraph.prebuilt import tools_condition
 from app.services.chatbot_state import State
 from app.services.agents.chat_agent import Assistant, part_1_assistant_runnable, available_tools
 from app.utils.helper import create_tool_node_with_fallback
+from app.core.settings import ModelSettings
 
 from app.services.agents.supervisor import SupervisorAgent
 from app.services.agents.blooms_taxonomy.recall import RecallKnowledgeAgent
@@ -15,21 +16,22 @@ from app.services.agents.blooms_taxonomy.creation_synthesis import CreationSynth
 from app.services.agents.blooms_taxonomy.study_skills import StudySkillsAgent
 from app.services.agents.fallback.fallback import FallbackAgent
 
+model_settings = ModelSettings()
 builder = StateGraph(State)
 
 # Define edges: these determine how the control flow moves
 builder.add_edge(START, "supervisor")
 
-supervisor = SupervisorAgent()
+supervisor = SupervisorAgent(model=model_settings.supervisor_model)
 
-recall_agent = RecallKnowledgeAgent()
-conceptual_agent = ConceptualAgent()
-application_agent = ApplicationProceduralAgent()
-analysis_agent = AnalysisAndResoningAgent()
-evaluation_agent = EvaluationCritiqueAgent()
-creation_agent = CreationSynthesisNode()
-study_skills_agent = StudySkillsAgent()
-fallback_agent = FallbackAgent()
+recall_agent = RecallKnowledgeAgent(model=model_settings.recall_model)
+conceptual_agent = ConceptualAgent(model=model_settings.conceptual_model)
+application_agent = ApplicationProceduralAgent(model=model_settings.application_procedural_model)
+analysis_agent = AnalysisAndResoningAgent(model=model_settings.analysis_reasoning_model)
+evaluation_agent = EvaluationCritiqueAgent(model=model_settings.evaluation_critique_model)
+creation_agent = CreationSynthesisNode(model=model_settings.creation_synthesis_model)
+study_skills_agent = StudySkillsAgent(model=model_settings.study_skills_model)
+fallback_agent = FallbackAgent(model=model_settings.fallback_model)
 
 # Create agent nodes
 builder.add_node("supervisor", supervisor.route)
