@@ -5,12 +5,18 @@ pip install -r requirements.txt
 
 source venv/bin/activate
 
-uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn app.main:app --host 0.0.0.0 --port {port_number} --reload
 ```
 
 # Update the requirement list
 
 After installing a new package, use ```pip freeze > requirements.txt``` to update the requirements.txt file
+
+# Debug the AI chain in LangGraph platform
+
+```bash
+langgraph dev
+```
 
 # Backend structure
 

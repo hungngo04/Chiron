@@ -5,19 +5,60 @@ from app.services.chatbot_state import State
 from app.services.agents.chat_agent import Assistant, part_1_assistant_runnable, available_tools
 from app.utils.helper import create_tool_node_with_fallback
 
+from app.services.agents.supervisor import SupervisorAgent
+from app.services.agents.blooms_taxonomy.recall import RecallKnowledgeAgent
+from app.services.agents.blooms_taxonomy.conceptual import ConceptualAgent
+from app.services.agents.blooms_taxonomy.application_procedural import ApplicationProceduralAgent
+from app.services.agents.blooms_taxonomy.analysis_reasoning import AnalysisAndResoningAgent
+from app.services.agents.blooms_taxonomy.evaluation_critique import EvaluationCritiqueAgent
+from app.services.agents.blooms_taxonomy.creation_synthesis import CreationSynthesisNode
+from app.services.agents.blooms_taxonomy.study_skills import StudySkillsAgent
+from app.services.agents.fallback.fallback import FallbackAgent
+
 builder = StateGraph(State)
 
 # Define nodes: these do the work
-builder.add_node("assistant", Assistant(part_1_assistant_runnable))
-builder.add_node("tools", create_tool_node_with_fallback(available_tools))
+# builder.add_node("assistant", Assistant(part_1_assistant_runnable))
+# builder.add_node("tools", create_tool_node_with_fallback(available_tools))
 
 # Define edges: these determine how the control flow moves
-builder.add_edge(START, "assistant")
-builder.add_conditional_edges(
-    "assistant",
-    tools_condition,
-)
-builder.add_edge("tools", "assistant")
+builder.add_edge(START, "supervisor")
+
+supervisor = SupervisorAgent()
+
+recall_agent = RecallKnowledgeAgent()
+conceptual_agent = ConceptualAgent()
+application_agent = ApplicationProceduralAgent()
+analysis_agent = AnalysisAndResoningAgent()
+evaluation_agent = EvaluationCritiqueAgent()
+creation_agent = CreationSynthesisNode()
+study_skills_agent = StudySkillsAgent()
+fallback_agent = FallbackAgent()
+
+builder.add_node("supervisor", supervisor.route)
+builder.add_node("recall_basic_knowledge_agent", recall_agent.handle)
+builder.add_node("conceptual_clarification_agent", conceptual_agent.handle)
+builder.add_node("application_procedural_agent", application_agent.handle)
+builder.add_node("analysis_reasoning_agent", analysis_agent.handle)
+builder.add_node("evaluation_critique_agent", evaluation_agent.handle)
+builder.add_node("creation_synthesis_agent", creation_agent.handle)
+builder.add_node("study_skills_agent", study_skills_agent.handle)
+builder.add_node("fallback_agent", fallback_agent.handle)
+
+builder.add_edge("fallback_agent", END)
+builder.add_edge("recall_basic_knowledge_agent", END)
+builder.add_edge("conceptual_clarification_agent", END)
+builder.add_edge("application_procedural_agent", END)
+builder.add_edge("analysis_reasoning_agent", END)
+builder.add_edge("evaluation_critique_agent", END)
+builder.add_edge("creation_synthesis_agent", END)
+builder.add_edge("study_skills_agent", END)
+
+# TODO - Hung: Add tool usage to each expert agent
+# builder.add_conditional_edges(
+#     "assistant",
+#     tools_condition,
+# )
 
 # The checkpointer lets the graph persist its state
 # this is a complete memory for the entire graph.

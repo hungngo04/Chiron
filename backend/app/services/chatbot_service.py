@@ -82,6 +82,7 @@ async def get_chat_response(request):
         return "Invalid input. Please provide a valid message."
 
     try:
+        # TODO - Hung: Implement actual chat creation feature to stop generating new thread_id for every new message
         thread_id = str(uuid.uuid4())
         config = {
             "configurable": {
