@@ -1,3 +1,5 @@
+import logging
+
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, StateGraph, START
 from langgraph.prebuilt import tools_condition
@@ -18,6 +20,7 @@ from app.services.agents.fallback.fallback import FallbackAgent
 
 model_settings = ModelSettings()
 builder = StateGraph(State)
+logger = logging.getLogger(__name__)
 
 # Define edges: these determine how the control flow moves
 builder.add_edge(START, "supervisor")
@@ -75,6 +78,5 @@ try:
     png_data = part_1_graph.get_graph(xray=True).draw_mermaid_png()
     with open("state_graph_visualization.png", "wb") as f:
         f.write(png_data)
-    print("Graph PNG saved to state_graph_visualization.png in the current directory.")
 except Exception as e:
-    print(f"Failed to save the graph as PNG: {e}")
+    logger.warning(f"Failed to save the graph as PNG: {e}")

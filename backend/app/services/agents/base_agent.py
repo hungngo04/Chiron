@@ -1,0 +1,115 @@
+import logging
+from typing import List, Optional
+
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langgraph.graph import MessagesState
+from langchain_openai import ChatOpenAI
+
+logger = logging.getLogger(__name__)
+
+class BaseAgent:
+    """
+    A shared base class for all agents that interact with an LLM and may call tools.
+    Provides reusable methods for preparing messages, invoking the LLM, and
+    executing tool calls.
+    """
+
+    def __init__(self, 
+                 model_name: str, 
+                 available_tools: Optional[List] = None, 
+                 system_prompt: str = "") -> None:
+        """
+        :param model_name: The name or path of the model to be used by ChatOpenAI.
+        :param available_tools: An optional list of tools that may be bound to this agent.
+        :param system_prompt: A system prompt to be prepended to the conversation.
+        """
+        self.model_name = model_name
+        self.available_tools = available_tools if available_tools else []
+        self.llm = ChatOpenAI(model=model_name).bind_tools(self.available_tools)
+        self.system_prompt = system_prompt
+
+    def _prepare_messages(self, state: MessagesState) -> List[dict]:
+        """
+        Prepare the conversation messages for the LLM, including the system prompt
+        and the latest user query.
+
+        :param state: The current MessagesState from which to extract the user query.
+        :return: A list of message dicts to be fed to the LLM.
+        """
+        logger.debug("Preparing messages for LLM.")
+        return [
+            {"role": "system", "content": self.system_prompt},
+            {"role": "user", "content": state["messages"][-1].content}
+        ]
+
+    def _invoke_llm(self, messages: List[dict]) -> AIMessage:
+        """
+        Invoke the LLM with the given messages and return the AIMessage response.
+
+        :param messages: A list of message dictionaries for the LLM.
+        :return: An AIMessage containing the LLM's response and any tool calls.
+        """
+        logger.debug("Invoking LLM with provided messages.")
+        return self.llm.invoke(messages)
+
+    def _execute_tool_calls(self, tool_calls: List[dict]) -> List[ToolMessage]:
+        """
+        Execute each tool call and gather the results as ToolMessages.
+
+        :param tool_calls: A list of dictionaries describing the tool calls (name, args, id).
+        :return: A list of ToolMessages containing the results of each tool invocation.
+        """
+        if not tool_calls:
+            return []
+
+        logger.info("Processing tool calls in BaseAgent.")
+        tool_messages = []
+
+        for call in tool_calls:
+            tool_name = call.get('name')
+            tool_args = call.get('args', {})
+            tool_id = call.get('id')
+
+            tool = next((t for t in self.available_tools if t.name == tool_name), None)
+            if not tool:
+                logger.error(f"Tool '{tool_name}' not found among the available tools.")
+                continue
+            
+            logger.debug(f"Invoking tool '{tool_name}' with args: {tool_args}")
+            try:
+                tool_result = tool.invoke(tool_args)
+                tool_message = ToolMessage(
+                    content=str(tool_result),
+                    tool_call_id=tool_id,
+                    name=tool_name
+                )
+                tool_messages.append(tool_message)
+            except Exception as e:
+                logger.exception(f"Error invoking tool '{tool_name}': {e}")
+
+        return tool_messages
+    
+    @staticmethod
+    def _create_assistant_message(content: str, agent_name: str, tool_results) -> dict:
+        """
+        Constructs a standardized assistant message dictionary with metadata.
+
+        :param content: The content of the assistant's message.
+        :param agent_name: The name of the agent handling the response.
+        :param vector_search: The result from the vector search tool.
+        :return: A dictionary representing the assistant message with metadata.
+        """
+        return {
+            "role": "assistant",
+            "content": content,
+            "response_metadata": [
+                {
+                    "agent_name": agent_name,
+                    "tool_call_result": [
+                        {
+                            "tool_results": tool_results,
+                        }
+                    ]
+                }
+            ]
+        }

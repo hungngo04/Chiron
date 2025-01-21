@@ -28,7 +28,7 @@ class SupervisorAgent:
     A class-based supervisor that:
       1. Categorizes the student's question into one of the workers.
       2. Routes to that worker.
-      3. Decides when the conversation can finish.
+      3. Decides when the conversation can finish. - not available
     """
     def __init__(self, model):
         model_settings = ModelSettings()

@@ -27,7 +27,6 @@ class AnalysisAndResoningAgent:
         response = self.llm.invoke(llm_message)
         answer = response.content
 
-        # answer = f"[Analysis/Reasoning Node] Let's analyze: '{user_query}'..."
         return Command(
             update={"messages": [
                 {"role": "assistant", "content": answer, "name": "analysis_reasoning"}

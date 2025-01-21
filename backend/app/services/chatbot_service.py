@@ -4,7 +4,6 @@ import logging
 from dotenv import load_dotenv
 from typing import List, Dict, Optional
 
-from app.services.chatbot_state import State
 from app.services.graph import part_1_graph
 from app.utils.helper import load_pdf
 from app.core.settings import OPENAI_API_KEY, ANTH_API_KEY
@@ -33,11 +32,57 @@ def _collect_text_event(event: dict, seen_messages: set) -> Optional[str]:
     if isinstance(message, list):
         message = message[-1]  # Take the last message if list
 
-    if message.id in seen_messages:
-        return None  # Skip duplicate messages
-
-    seen_messages.add(message.id)
     return message.pretty_repr(html=False)
+
+def _collect_metadata_event(event: dict, seen_messages: set) -> Optional[Dict[str, Optional[str]]]:
+    """
+    Collect the metadata from the event's message. Metadata contains agent_name and tool_results.
+
+    Args:
+        event (dict): Event containing message data.
+        seen_messages (set): Set of already seen message IDs.
+
+    Returns:
+        Optional[Dict[str, Optional[str]]]: The collected metadata, if new.
+    """
+    logging.info("Collecting metadata from event")
+    if not isinstance(event, dict):
+        logging.error(f"Expected event to be a dictionary, got: {type(event)}")
+        return None
+
+    message = event.get("messages")
+    if not message:
+        logging.error("No messages found in event.")
+        return None
+
+    if isinstance(message, list):
+        message = message[-1]  # Take the last message if it's a list
+
+    if not hasattr(message, 'id'):
+        logging.error(f"Message object does not have an 'id': {message}")
+        return None
+
+    # Extract metadata
+    response_metadata = message.additional_kwargs.get('response_metadata', [])
+    agent_name = None
+    tool_results = []
+
+    if isinstance(response_metadata, list) and len(response_metadata) > 0:
+        agent_name = response_metadata[0].get('agent_name', None)
+
+        # Safely extract tool_call_result
+        tool_call_result = response_metadata[0].get('tool_call_result', [])
+        if isinstance(tool_call_result, list) and len(tool_call_result) > 0:
+            first_tool_call = tool_call_result[0]
+            tool_results = first_tool_call.get('tool_results', [])
+            if not isinstance(tool_results, list):
+                logging.warning(f"Invalid tool_results format: {tool_results}")
+                tool_results = []  # Fallback to an empty list
+
+    return {
+        "agent_name": agent_name,
+        "tool_results": tool_results,
+    }
 
 # TODO: Upload debug information to the debug database
 def _upload_debug_info(debug_info: Dict):
@@ -48,7 +93,7 @@ def _upload_debug_info(debug_info: Dict):
         debug_info (Dict): Debug information to store.
     """
     logging.info("Uploading debug information to placeholder database...")
-    logging.info(debug_info)  
+    logging.info("Debug info: ", debug_info)  
 
 def _sanitize_response_text(response_text: str) -> str:
     """
@@ -106,6 +151,12 @@ async def get_chat_response(request):
         }
         for event in events:
             text = _collect_text_event(event, seen_messages)
+            metadata = _collect_metadata_event(event, seen_messages)
+
+            if (metadata):
+                agent_name = metadata.get('agent_name')
+                tool_results = metadata.get('tool_results')
+
             debug_info["tool_events"].append(event)
             if text:
                 all_text_parts.append(text)
@@ -115,7 +166,11 @@ async def get_chat_response(request):
         logging.info("Response generated successfully.")
         _upload_debug_info(debug_info)
 
-        return sanitized_text if sanitized_text else "No response generated."
+        return {
+            "content": sanitized_text if sanitized_text else "No response generated.",
+            "agent_name": agent_name,
+            "tool_results": tool_results
+        }
 
     except Exception as e:
         logging.error(f"Error generating chat response: {e}")

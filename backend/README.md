@@ -30,12 +30,18 @@ backend/
 │   │   └── chatbot.py          # Route for chatbot-related logic
 │   ├── services/               # LangGraph and external service logic
 │   │   ├── __init__.py
+│   │   └── agents/    
+            └── blooms_taxonomy/
+                └── analysis_reasoning.py
+                └── recall.py
+                └── ... (expert agents)
+            └── fallback/
+                └── fallback.py
 │   │   └── chatbot_service.py
 │   │   └── chat_agent.py
 │   │   └── chatbot_state.py
 │   │   └── graph.py            # Define LangGraph graph
 │   │   └── tools.py            # Langchain tools
-
 │   ├── models/                 # Pydantic models for request/response
 │   │   ├── __init__.py
 │   │   └── chatbot_model.py
