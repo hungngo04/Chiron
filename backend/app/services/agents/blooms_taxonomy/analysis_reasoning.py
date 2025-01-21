@@ -1,35 +1,72 @@
-from typing import Literal
+import logging
+from typing import Literal, List
 
-from app.core.settings import ModelSettings
-
-from langchain_openai import ChatOpenAI
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.graph import MessagesState, END
 from langgraph.types import Command
 
-class AnalysisAndResoningAgent:
-    model_settings = ModelSettings()
+from app.core.settings import ModelSettings, ToolSettings
+from app.services.agents.base_agent import BaseAgent
 
-    def __init__(self, model = model_settings.analysis_reasoning_model):
-        self.llm = ChatOpenAI(model=model)
-        self.system_prompt = (
+logger = logging.getLogger(__name__)
+
+class AnalysisAndResoningAgent(BaseAgent):
+    def __init__(self, model=None):
+        model_settings = ModelSettings()
+        if not model:
+            model = model_settings.recall_model
+
+        available_tools = ToolSettings().available_tools
+        system_prompt = (
             "You are an AI specializing in in-depth analysis and reasoning. "
             "Break down the user's query logically and provide a well-structured, reasoned answer.\n"
+            "You MUST use the provided tools to answer queries.\n"
+            "If a tool can help answer the question, you MUST call the appropriate tool.\n"
+        )
+
+        super().__init__(
+            model_name=model,
+            available_tools=available_tools,
+            system_prompt=system_prompt
         )
 
     def handle(self, state: MessagesState) -> Command[Literal["supervisor"]]:
-        user_query = state["messages"][-1].content
+        logger.debug("AnalysisAndResoningAgent handling new message state.")
 
-        llm_message = [
-            {"role": "system", "content": self.system_prompt},
-            {"role": "user", "content": user_query}
-        ]
+        messages = self._prepare_messages(state)
+        logger.debug(f"Prepared messages for LLM: {messages}")
 
-        response = self.llm.invoke(llm_message)
-        answer = response.content
+        response = self._invoke_llm(messages)
+        logger.info(f"Initial LLM response content: {response.content}")
+        logger.info(f"Initial LLM response tool calls: {response.tool_calls}")
+
+        tool_messages = self._execute_tool_calls(response.tool_calls)
+        
+        if tool_messages:
+            logger.debug(f"Tool messages generated: {tool_messages}")
+
+            final_messages = [
+                HumanMessage(content=self.system_prompt),
+                HumanMessage(content=state["messages"][-1].content),
+                AIMessage(content=response.content, tool_calls=response.tool_calls),
+                *tool_messages,
+                HumanMessage(content="Now please provide a concise, factual final answer.")
+            ]
+            final_response = self._invoke_llm(final_messages)
+            logger.info(f"Final LLM response content: {final_response.content}")
+            final_answer = final_response.content
+        else:
+            final_answer = response.content
+
+        assistant_message = self._create_assistant_message(
+            content=final_answer,
+            agent_name="analysis_reasoning_agent",
+            tool_results=tool_messages if tool_messages else []
+        )
 
         return Command(
-            update={"messages": [
-                {"role": "assistant", "content": answer, "name": "analysis_reasoning"}
-            ]},
+            update={
+                "messages": [assistant_message]
+            },
             goto=END,
         )
