@@ -1,251 +1,254 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import * as React from "react";
 import {
-  AreaHighlight,
-  Highlight,
-  PdfHighlighter,
-  PdfLoader,
-  Popup,
-  Tip,
-} from "react-pdf-highlighter";
-import type {
-  Content,
-  IHighlight,
-  NewHighlight,
-  ScaledPosition,
-} from "react-pdf-highlighter";
-import { Sidebar } from "./PDFSidebar";
-import { Spinner } from "./Spinner";
-import { testHighlights as _testHighlights } from "./test-highlight";
-import "react-pdf-highlighter/dist/style.css";
-import "./PDFViewer.css";
+  Button,
+  DocumentLoadEvent,
+  PdfJs,
+  Position,
+  PrimaryButton,
+  Tooltip,
+  Viewer,
+  Worker,
+} from "@react-pdf-viewer/core";
+import { defaultLayoutPlugin } from "@react-pdf-viewer/default-layout";
+import {
+  HighlightArea,
+  highlightPlugin,
+  MessageIcon,
+  RenderHighlightContentProps,
+  RenderHighlightTargetProps,
+  RenderHighlightsProps,
+} from "@react-pdf-viewer/highlight";
 
-const testHighlights: Record<string, Array<IHighlight>> = _testHighlights;
-const PRIMARY_PDF_URL = "https://arxiv.org/pdf/1708.08021";
-const SECONDARY_PDF_URL = "https://arxiv.org/pdf/1604.02480";
+import "@react-pdf-viewer/core/lib/styles/index.css";
+import "@react-pdf-viewer/default-layout/lib/styles/index.css";
 
-const getNextId = () => String(Math.random()).slice(2);
+interface Note {
+  id: number;
+  content: string;
+  highlightAreas: HighlightArea[];
+  quote: string;
+}
 
-const HighlightPopup = ({
-  comment,
-}: {
-  comment: { text: string; emoji: string };
-}) =>
-  comment.text ? (
-    <div className="Highlight__popup">
-      {comment.emoji} {comment.text}
+interface HighlightExampleProps {
+  fileUrl: string;
+}
+
+const PDFViewer: React.FC<HighlightExampleProps> = ({ fileUrl }) => {
+  const [message, setMessage] = React.useState("");
+  const [notes, setNotes] = React.useState<Note[]>([]);
+  const notesContainerRef = React.useRef<HTMLDivElement | null>(null);
+  let noteId = notes.length;
+
+  const noteEles: Map<number, HTMLElement> = new Map();
+  const [currentDoc, setCurrentDoc] = React.useState<PdfJs.PdfDocument | null>(
+    null
+  );
+
+  const handleDocumentLoad = (e: DocumentLoadEvent) => {
+    setCurrentDoc(e.doc);
+    if (currentDoc && currentDoc !== e.doc) {
+      // User opens new document
+      setNotes([]);
+    }
+  };
+
+  const renderHighlightTarget = (props: RenderHighlightTargetProps) => (
+    <div
+      style={{
+        background: "#eee",
+        display: "flex",
+        position: "absolute",
+        left: `${props.selectionRegion.left}%`,
+        top: `${props.selectionRegion.top + props.selectionRegion.height}%`,
+        transform: "translate(0, 8px)",
+        zIndex: 1,
+      }}
+    >
+      <Tooltip
+        position={Position.TopCenter}
+        target={
+          <Button onClick={props.toggle}>
+            <MessageIcon />
+          </Button>
+        }
+        content={() => <div style={{ width: "100px" }}>Add a note</div>}
+        offset={{ left: 0, top: -8 }}
+      />
     </div>
-  ) : null;
+  );
 
-const parseIdFromHash = () => {
-  if (
-    typeof window !== "undefined" &&
-    window.location.hash.startsWith("#highlight-")
-  ) {
-    return window.location.hash.replace("#highlight-", "");
-  }
-  return "";
-};
+  const renderHighlightContent = (props: RenderHighlightContentProps) => {
+    const addNote = () => {
+      if (message !== "") {
+        const note: Note = {
+          id: ++noteId,
+          content: message,
+          highlightAreas: props.highlightAreas,
+          quote: props.selectedText,
+        };
+        setNotes(notes.concat([note]));
+        props.cancel();
+      }
+    };
 
-const resetHash = () => {
-  if (typeof window !== "undefined") {
-    window.location.hash = "";
-  }
-};
-
-const PDFViewer: React.FC = () => {
-  const [url, setUrl] = useState<string>(PRIMARY_PDF_URL);
-  const [highlights, setHighlights] = useState<Array<IHighlight>>([]);
-  const scrollViewerTo = useRef<(highlight: IHighlight) => void>(() => {});
-
-  useEffect(() => {
-    // Initialize URL and highlights when the component mounts
-    if (typeof window !== "undefined") {
-      const initialUrl =
-        new URLSearchParams(window.location.search).get("url") ||
-        PRIMARY_PDF_URL;
-      setUrl(initialUrl);
-      setHighlights(
-        testHighlights[initialUrl] ? [...testHighlights[initialUrl]] : []
-      );
-    }
-  }, []);
-
-  const scrollToHighlightFromHash = useCallback(() => {
-    const highlightId = parseIdFromHash();
-    if (!highlightId || !scrollViewerTo.current) return;
-
-    const highlight = getHighlightById(highlightId);
-    console.log("Highlight to scroll to:", highlight);
-
-    if (highlight) {
-      scrollViewerTo.current(highlight);
-    }
-  }, [highlights]);
-
-  useEffect(() => {
-    console.log("Adding hashchange event listener");
-    if (typeof window !== "undefined") {
-      const handler = () => {
-        scrollToHighlightFromHash();
-      };
-
-      window.addEventListener("hashchange", handler, false);
-
-      return () => {
-        window.removeEventListener("hashchange", handler, false);
-      };
-    }
-  }, [scrollToHighlightFromHash]);
-
-  const getHighlightById = (id: string) => {
-    return highlights.find((highlight) => highlight.id === id);
-  };
-
-  const addHighlight = (highlight: NewHighlight) => {
-    console.log("Saving highlight", highlight);
-    setHighlights((prevHighlights) => [
-      { ...highlight, id: getNextId() },
-      ...prevHighlights,
-    ]);
-  };
-
-  const updateHighlight = (
-    highlightId: string,
-    position: Partial<ScaledPosition>,
-    content: Partial<Content>
-  ) => {
-    console.log("Updating highlight", highlightId, position, content);
-    setHighlights((prevHighlights) =>
-      prevHighlights.map((h) => {
-        const {
-          id,
-          position: originalPosition,
-          content: originalContent,
-          ...rest
-        } = h;
-        return id === highlightId
-          ? {
-              id,
-              position: { ...originalPosition, ...position },
-              content: { ...originalContent, ...content },
-              ...rest,
-            }
-          : h;
-      })
+    return (
+      <div
+        style={{
+          background: "#fff",
+          border: "1px solid rgba(0, 0, 0, .3)",
+          borderRadius: "2px",
+          padding: "8px",
+          position: "absolute",
+          left: `${props.selectionRegion.left}%`,
+          top: `${props.selectionRegion.top + props.selectionRegion.height}%`,
+          zIndex: 1,
+        }}
+      >
+        <div>
+          <textarea
+            rows={3}
+            style={{
+              border: "1px solid rgba(0, 0, 0, .3)",
+            }}
+            onChange={(e) => setMessage(e.target.value)}
+          ></textarea>
+        </div>
+        <div
+          style={{
+            display: "flex",
+            marginTop: "8px",
+          }}
+        >
+          <div style={{ marginRight: "8px" }}>
+            <PrimaryButton onClick={addNote}>Add</PrimaryButton>
+          </div>
+          <Button onClick={props.cancel}>Cancel</Button>
+        </div>
+      </div>
     );
   };
 
-  const resetHighlights = () => {
-    setHighlights([]);
+  const jumpToNote = (note: Note) => {
+    activateTab(3);
+    const notesContainer = notesContainerRef.current;
+    const noteElement = noteEles.get(note.id);
+
+    if (noteElement && notesContainer) {
+      notesContainer.scrollTop = noteElement.getBoundingClientRect().top;
+    }
   };
 
-  const toggleDocument = () => {
-    const newUrl =
-      url === PRIMARY_PDF_URL ? SECONDARY_PDF_URL : PRIMARY_PDF_URL;
-    setUrl(newUrl);
-    setHighlights(testHighlights[newUrl] ? [...testHighlights[newUrl]] : []);
-  };
+  const renderHighlights = (props: RenderHighlightsProps) => (
+    <div>
+      {notes.map((note) => (
+        <React.Fragment key={note.id}>
+          {note.highlightAreas
+            .filter((area) => area.pageIndex === props.pageIndex)
+            .map((area, idx) => (
+              <div
+                key={idx}
+                style={Object.assign(
+                  {},
+                  {
+                    background: "yellow",
+                    opacity: 0.4,
+                  },
+                  props.getCssProperties(area, props.rotation)
+                )}
+                onClick={() => jumpToNote(note)}
+              />
+            ))}
+        </React.Fragment>
+      ))}
+    </div>
+  );
+
+  const highlightPluginInstance = highlightPlugin({
+    renderHighlightTarget,
+    renderHighlightContent,
+    renderHighlights,
+  });
+
+  const { jumpToHighlightArea } = highlightPluginInstance;
+
+  React.useEffect(() => {
+    return () => {
+      noteEles.clear();
+    };
+  }, []);
+
+  const sidebarNotes = (
+    <div
+      ref={notesContainerRef}
+      style={{
+        overflow: "auto",
+        width: "100%",
+      }}
+    >
+      {notes.length === 0 && (
+        <div style={{ textAlign: "center" }}>There is no note</div>
+      )}
+      {notes.map((note) => {
+        return (
+          <div
+            key={note.id}
+            style={{
+              borderBottom: "1px solid rgba(0, 0, 0, .3)",
+              cursor: "pointer",
+              padding: "8px",
+            }}
+            onClick={() => jumpToHighlightArea(note.highlightAreas[0])}
+            ref={(ref): void => {
+              noteEles.set(note.id, ref as HTMLElement);
+            }}
+          >
+            <blockquote
+              style={{
+                borderLeft: "2px solid rgba(0, 0, 0, 0.2)",
+                fontSize: ".75rem",
+                lineHeight: 1.5,
+                margin: "0 0 8px 0",
+                paddingLeft: "8px",
+                textAlign: "justify",
+              }}
+            >
+              {note.quote}
+            </blockquote>
+            {note.content}
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  const defaultLayoutPluginInstance = defaultLayoutPlugin({
+    sidebarTabs: (defaultTabs) =>
+      defaultTabs.concat({
+        content: sidebarNotes,
+        icon: <MessageIcon />,
+        title: "Notes",
+      }),
+  });
+  const { activateTab } = defaultLayoutPluginInstance;
 
   return (
-    <div className="PDFViewer" style={{ display: "flex", height: "100vh" }}>
-      <Sidebar
-        highlights={highlights}
-        resetHighlights={resetHighlights}
-        toggleDocument={toggleDocument}
-      />
+    <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.worker.min.js">
       <div
         style={{
-          height: "100vh",
-          width: "75vw",
-          position: "relative",
+          border: "1px solid rgba(0, 0, 0, 0.3)",
+          height: "750px",
+          width: "1000px",
         }}
       >
-        <PdfLoader url={url} beforeLoad={<Spinner />}>
-          {(pdfDocument) => (
-            <PdfHighlighter
-              pdfDocument={pdfDocument}
-              enableAreaSelection={(event) => event.altKey}
-              onScrollChange={resetHash}
-              scrollRef={(scrollTo) => {
-                console.log("Setting scrollViewerTo.current");
-                scrollViewerTo.current = (highlight) => {
-                  console.log("scrollViewerTo called with:", highlight);
-
-                  if (scrollTo) {
-                    scrollTo(highlight);
-                  } else {
-                    console.error("scrollTo function is undefined");
-                  }
-                };
-
-                scrollToHighlightFromHash();
-              }}
-              onSelectionFinished={(
-                position,
-                content,
-                hideTipAndSelection,
-                transformSelection
-              ) => (
-                <Tip
-                  onOpen={transformSelection}
-                  onConfirm={(comment) => {
-                    addHighlight({ content, position, comment });
-                    hideTipAndSelection();
-                  }}
-                />
-              )}
-              highlightTransform={(
-                highlight,
-                index,
-                setTip,
-                hideTip,
-                viewportToScaled,
-                screenshot,
-                isScrolledTo
-              ) => {
-                const isTextHighlight = !highlight.content?.image;
-
-                const component = isTextHighlight ? (
-                  <Highlight
-                    isScrolledTo={isScrolledTo}
-                    position={highlight.position}
-                    comment={highlight.comment}
-                  />
-                ) : (
-                  <AreaHighlight
-                    isScrolledTo={isScrolledTo}
-                    highlight={highlight}
-                    onChange={(boundingRect) => {
-                      updateHighlight(
-                        highlight.id,
-                        { boundingRect: viewportToScaled(boundingRect) },
-                        { image: screenshot(boundingRect) }
-                      );
-                    }}
-                  />
-                );
-
-                return (
-                  <Popup
-                    popupContent={<HighlightPopup {...highlight} />}
-                    onMouseOver={(popupContent) =>
-                      setTip(highlight, () => popupContent)
-                    }
-                    onMouseOut={hideTip}
-                    key={index}
-                  >
-                    {component}
-                  </Popup>
-                );
-              }}
-              highlights={highlights}
-            />
-          )}
-        </PdfLoader>
+        <Viewer
+          fileUrl={fileUrl}
+          plugins={[highlightPluginInstance, defaultLayoutPluginInstance]}
+          onDocumentLoad={handleDocumentLoad}
+        />
       </div>
-    </div>
+    </Worker>
   );
 };
 

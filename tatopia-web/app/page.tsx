@@ -13,7 +13,7 @@ export default function Home() {
         <CourseCard />
       </div>
       <div className={styles.pdfViewer}>
-        <PDFViewer />
+        <PDFViewer fileUrl="https://arxiv.org/pdf/1708.08021" />
       </div>
     </div>
   );
