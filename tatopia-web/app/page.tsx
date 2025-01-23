@@ -1,3 +1,4 @@
+import CourseCard from "./ui/common/CourseCard";
 import ExamBoard from "./ui/common/ExamBoard";
 import ChatBox from "./ui/common/StudentChatBox/ChatBox";
 
