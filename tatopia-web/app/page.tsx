@@ -1,74 +1,38 @@
+"use client";
+
+import React, { useState } from "react";
+import NavigationBar from "./ui/professor/Navigation-bar/NavigationBar"; 
 import ExamBoard from "./ui/common/ExamBoard";
 import ChatBox from "./ui/common/StudentChatBox/ChatBox";
+import ProfessorChat from "./ui/professor/Chat-function/ProfessorChat";
 
 export default function Home() {
-  return (
-    <div>
-      {/* <ExamBoard /> */}
+  const [activeWindow, setActiveWindow] = useState<string | null>(null);
 
-      {/* ChatBox example usage */}
-      {
-        <ChatBox
-          messages = {[
-            { 
-              id: 1, 
-              role: 'student',
-              name: 'Chang Min Bark',
-              time: '2:46 PM',
-              text: 'Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam' 
-            },
-            { 
-              id: 2, 
-              role: 'ai', 
-              name: 'TATopia Assistant',
-              time: '2:46 PM',
-              text: 'Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat conser dolor amer conserlormer' 
-            },
-            { 
-              id: 3, 
-              role: 'student',
-              name: 'Chang Min Bark',
-              time: '2:46 PM',
-              text: 'Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam' 
-            },
-            { 
-              id: 4, 
-              role: 'ai', 
-              name: 'TATopia Assistant',
-              time: '2:46 PM',
-              text: 'Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat conser dolor amer conserlormer' 
-            },
-            { 
-              id: 5, 
-              role: 'student',
-              name: 'Chang Min Bark',
-              time: '2:46 PM',
-              text: 'Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam' 
-            },
-            { 
-              id: 6, 
-              role: 'ai', 
-              name: 'TATopia Assistant',
-              time: '2:46 PM',
-              text: 'Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat conser dolor amer conserlormer' 
-            },
-            { 
-              id: 7, 
-              role: 'student',
-              name: 'Chang Min Bark',
-              time: '2:46 PM',
-              text: 'Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam' 
-            },
-            { 
-              id: 8, 
-              role: 'ai', 
-              name: 'TATopia Assistant',
-              time: '2:46 PM',
-              text: 'Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat conser dolor amer conserlormer' 
-            },
-          ]}
-        />
-      }
+  const handleNavigationClick = (section: string) => {
+    setActiveWindow(section);
+  };
+
+  const renderActiveComponent = () => {
+    switch (activeWindow) {
+      case "Exam Board":
+        return <ExamBoard />;
+      case "AI Chatbot":
+        return <ProfessorChat />;
+      default:
+        return <div>Select an option from the navigation bar.</div>;
+    }
+  };
+
+  return (
+    <div style={{ display: "flex" }}>
+      {/* Navigation bar */}
+      <NavigationBar onClick={handleNavigationClick} />
+
+      {/* Main content */}
+      <div style={{ flexGrow: 1, padding: "20px", overflowY: "auto" }}>
+        {renderActiveComponent()}
+      </div>
     </div>
   );
 }
