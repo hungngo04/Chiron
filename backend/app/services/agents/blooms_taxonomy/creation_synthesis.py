@@ -10,7 +10,7 @@ from app.services.agents.base_agent import BaseAgent
 
 logger = logging.getLogger(__name__)
 
-class CreationSynthesisNode(BaseAgent):
+class CreationSynthesisAgent(BaseAgent):
     def __init__(self, model=None):
         model_settings = ModelSettings()
         if not model:
@@ -32,7 +32,7 @@ class CreationSynthesisNode(BaseAgent):
         )
 
     def handle(self, state: MessagesState) -> Command[Literal["supervisor"]]:
-        logger.debug("CreationSynthesisNode handling new message state.")
+        logger.debug("CreationSynthesisAgent handling new message state.")
 
         messages = self._prepare_messages(state)
         logger.debug(f"Prepared messages for LLM: {messages}")

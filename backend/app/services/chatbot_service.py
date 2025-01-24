@@ -3,10 +3,12 @@ import uuid
 import logging
 from dotenv import load_dotenv
 from typing import List, Dict, Optional
+from collections import defaultdict
 
-from app.services.graph import part_1_graph
-from app.utils.helper import load_pdf
+from app.services.graph import app
 from app.core.settings import OPENAI_API_KEY, ANTH_API_KEY
+
+from langchain_core.messages import HumanMessage, AIMessage
 
 import uuid
 
@@ -93,7 +95,7 @@ def _upload_debug_info(debug_info: Dict):
         debug_info (Dict): Debug information to store.
     """
     logging.info("Uploading debug information to placeholder database...")
-    logging.info("Debug info: ", debug_info)  
+    logging.info("Debug info: %s", debug_info)
 
 def _sanitize_response_text(response_text: str) -> str:
     """
@@ -128,7 +130,9 @@ async def get_chat_response(request):
 
     try:
         # TODO - Hung: Implement actual chat creation feature to stop generating new thread_id for every new message
-        thread_id = str(uuid.uuid4())
+        # thread_id = str(uuid.uuid4())
+        thread_id = "abc12345"
+
         config = {
             "configurable": {
                 "student_id": "3442 587242",
@@ -136,8 +140,10 @@ async def get_chat_response(request):
             }
         }
 
+        print("==== State history ====\n", list(app.get_state_history(config)))
+
         seen_messages = set()
-        events = part_1_graph.stream(
+        events = app.stream(
             {"messages": ("user", user_message)},
             config,
             stream_mode="values"

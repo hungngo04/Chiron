@@ -3,8 +3,8 @@ import logging
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, StateGraph, START
 from langgraph.prebuilt import tools_condition
-from app.services.chatbot_state import State
-from app.services.agents.chat_agent import Assistant, part_1_assistant_runnable, available_tools
+from langgraph.graph import MessagesState
+from app.services.agents.chat_agent import available_tools
 from app.utils.helper import create_tool_node_with_fallback
 from app.core.settings import ModelSettings
 
@@ -14,12 +14,12 @@ from app.services.agents.blooms_taxonomy.conceptual import ConceptualAgent
 from app.services.agents.blooms_taxonomy.application_procedural import ApplicationProceduralAgent
 from app.services.agents.blooms_taxonomy.analysis_reasoning import AnalysisAndResoningAgent
 from app.services.agents.blooms_taxonomy.evaluation_critique import EvaluationCritiqueAgent
-from app.services.agents.blooms_taxonomy.creation_synthesis import CreationSynthesisNode
+from app.services.agents.blooms_taxonomy.creation_synthesis import CreationSynthesisAgent
 from app.services.agents.blooms_taxonomy.study_skills import StudySkillsAgent
 from app.services.agents.fallback.fallback import FallbackAgent
 
 model_settings = ModelSettings()
-builder = StateGraph(State)
+builder = StateGraph(MessagesState)
 logger = logging.getLogger(__name__)
 
 # Define edges: these determine how the control flow moves
@@ -32,7 +32,7 @@ conceptual_agent = ConceptualAgent(model=model_settings.conceptual_model)
 application_agent = ApplicationProceduralAgent(model=model_settings.application_procedural_model)
 analysis_agent = AnalysisAndResoningAgent(model=model_settings.analysis_reasoning_model)
 evaluation_agent = EvaluationCritiqueAgent(model=model_settings.evaluation_critique_model)
-creation_agent = CreationSynthesisNode(model=model_settings.creation_synthesis_model)
+creation_agent = CreationSynthesisAgent(model=model_settings.creation_synthesis_model)
 study_skills_agent = StudySkillsAgent(model=model_settings.study_skills_model)
 fallback_agent = FallbackAgent(model=model_settings.fallback_model)
 
@@ -71,11 +71,11 @@ builder.add_conditional_edges("fallback_agent", tools_condition)
 # The checkpointer lets the graph persist its state
 # this is a complete memory for the entire graph.
 memory = MemorySaver()
-part_1_graph = builder.compile(checkpointer=memory)
+app = builder.compile(checkpointer=memory)
 
 output_file = "state_graph_visualization.png" 
 try:
-    png_data = part_1_graph.get_graph(xray=True).draw_mermaid_png()
+    png_data = app.get_graph(xray=True).draw_mermaid_png()
     with open("state_graph_visualization.png", "wb") as f:
         f.write(png_data)
 except Exception as e:

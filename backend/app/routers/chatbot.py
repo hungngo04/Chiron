@@ -15,9 +15,9 @@ async def chat(request: ChatRequest):
         tool_results = response_content.get("tool_results")
 
         return ChatResponse(
-            response = response_text,
-            agent_name = agent_name,
-            tool_results = tool_results
+            response = response_text if response_text else "",
+            agent_name = agent_name if agent_name else "",
+            tool_results = tool_results if tool_results else []
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

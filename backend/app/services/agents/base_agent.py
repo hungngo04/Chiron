@@ -1,7 +1,7 @@
 import logging
 from typing import List, Optional
 
-from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage, BaseMessage
 from langgraph.graph import MessagesState
 from langchain_openai import ChatOpenAI
 
@@ -37,12 +37,15 @@ class BaseAgent:
         :return: A list of message dicts to be fed to the LLM.
         """
         logger.debug("Preparing messages for LLM.")
+
+        print("xxx Content xxx: ", state["messages"])
+
         return [
             {"role": "system", "content": self.system_prompt},
             {"role": "user", "content": state["messages"][-1].content}
         ]
 
-    def _invoke_llm(self, messages: List[dict]) -> AIMessage:
+    def _invoke_llm(self, messages: List[BaseMessage]) -> AIMessage:
         """
         Invoke the LLM with the given messages and return the AIMessage response.
 

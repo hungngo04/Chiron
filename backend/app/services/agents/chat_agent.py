@@ -3,10 +3,10 @@ from dotenv import load_dotenv
 
 from langchain_anthropic import ChatAnthropic
 from langchain_core.prompts import ChatPromptTemplate
+from langgraph.graph import MessagesState
 from langchain_core.runnables import Runnable, RunnableConfig
 from langchain_openai import ChatOpenAI
 
-from app.services.chatbot_state import State
 from app.services.tools import similarity_search_tool
 from datetime import datetime
 from app.core.settings import OPENAI_API_KEY, ANTH_API_KEY
@@ -15,7 +15,7 @@ class Assistant:
     def __init__(self, runnable: Runnable):
         self.runnable = runnable
 
-    def __call__(self, state: State, config: RunnableConfig):
+    def __call__(self, state: MessagesState, config: RunnableConfig):
         while True:
             configuration = config.get("configurable", {})
             student_id = configuration.get("student_id", None)
