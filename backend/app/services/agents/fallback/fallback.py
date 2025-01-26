@@ -28,43 +28,37 @@ class FallbackAgent(BaseAgent):
             system_prompt=system_prompt
         )
 
-        self.conversations = [
-            SystemMessage(content=system_prompt)
-        ]
-
     def handle(self, state: MessagesState) -> Command[Literal["supervisor"]]:
         logger.debug("FallbackAgent handling new message state.")
 
-        new_messages = state["messages"][-1].content
+        conversations = []
 
-        print("New msg: ", new_messages)
+        conversations.append(SystemMessage(self.system_prompt))
+        conversations.extend(state["messages"])
 
-        self.conversations.append(new_messages)
-
-        logger.debug("Conversation so far: %s", self.conversations)
-        response = self._invoke_llm(self.conversations)
+        response = self._invoke_llm(conversations)
 
         tool_messages = self._execute_tool_calls(response.tool_calls)
-        self.conversations.append(
+        conversations.append(
             AIMessage(content=response.content, tool_calls=response.tool_calls)
         )
-        self.conversations.extend(tool_messages)
+        conversations.extend(tool_messages)
 
-        self.conversations.append(HumanMessage(content="Now provide a final answer."))
-        final_response = self._invoke_llm(self.conversations)
-
-        print("Debug final prompt: ", self.conversations)
+        conversations.append(HumanMessage(content="Now provide a final answer."))
+        final_response = self._invoke_llm(conversations)
 
         assistant_message = self._create_assistant_message(
             content=final_response.content,
             agent_name="fallback_agent",
             tool_results=tool_messages if tool_messages else []
         )
-        self.conversations.append(assistant_message)
+        conversations.append(assistant_message)
+
+        conversations = self._remove_system_message(conversations)
 
         return Command(
             update={
-                "messages": self.conversations
+                "messages": conversations
             },
             goto=END,
         )

@@ -124,14 +124,14 @@ async def get_chat_response(request):
     """
 
     user_message = request.message
+    user_id = request.user_id
+    thread_id = request.thread_id
     if not user_message:
         logging.error("User message is empty")
         return "Invalid input. Please provide a valid message."
 
     try:
-        # TODO - Hung: Implement actual chat creation feature to stop generating new thread_id for every new message
-        # thread_id = str(uuid.uuid4())
-        thread_id = "abc12345"
+        thread_id = thread_id
 
         config = {
             "configurable": {
@@ -140,7 +140,7 @@ async def get_chat_response(request):
             }
         }
 
-        print("==== State history ====\n", list(app.get_state_history(config)))
+        # print("==== State history ====\n", list(app.get_state_history(config)))
 
         seen_messages = set()
         events = app.stream(

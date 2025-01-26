@@ -18,6 +18,15 @@ After installing a new package, use ```pip freeze > requirements.txt``` to updat
 langgraph dev
 ```
 
+# View all the available endpoints
+
+In order to view all the available endpoints, go to ```http://127.0.0.1:{port_number}/docs#/```
+
+# Workflow
+
+- User request for creating a new thread_id -> Call this action after an user presses the "New Chat" button/load a new chat
+- Pass that thread_id into the /chat endpoint -> Receive a response
+
 # Backend structure
 
 ```

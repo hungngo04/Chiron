@@ -1,7 +1,7 @@
 import logging
 from typing import Literal, List
 
-from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.graph import MessagesState, END
 from langgraph.types import Command
 
@@ -34,40 +34,34 @@ class CreationSynthesisAgent(BaseAgent):
     def handle(self, state: MessagesState) -> Command[Literal["supervisor"]]:
         logger.debug("CreationSynthesisAgent handling new message state.")
 
-        messages = self._prepare_messages(state)
-        logger.debug(f"Prepared messages for LLM: {messages}")
+        conversations = []
 
-        response = self._invoke_llm(messages)
-        logger.info(f"Initial LLM response content: {response.content}")
-        logger.info(f"Initial LLM response tool calls: {response.tool_calls}")
+        conversations.append(SystemMessage(self.system_prompt))
+        conversations.extend(state["messages"])
+
+        response = self._invoke_llm(conversations)
 
         tool_messages = self._execute_tool_calls(response.tool_calls)
-        
-        if tool_messages:
-            logger.debug(f"Tool messages generated: {tool_messages}")
+        conversations.append(
+            AIMessage(content=response.content, tool_calls=response.tool_calls)
+        )
+        conversations.extend(tool_messages)
 
-            final_messages = [
-                HumanMessage(content=self.system_prompt),
-                HumanMessage(content=state["messages"][-1].content),
-                AIMessage(content=response.content, tool_calls=response.tool_calls),
-                *tool_messages,
-                HumanMessage(content="Now please provide a concise, factual final answer.")
-            ]
-            final_response = self._invoke_llm(final_messages)
-            logger.info(f"Final LLM response content: {final_response.content}")
-            final_answer = final_response.content
-        else:
-            final_answer = response.content
+        conversations.append(HumanMessage(content="Now provide a final answer."))
+        final_response = self._invoke_llm(conversations)
 
         assistant_message = self._create_assistant_message(
-            content=final_answer,
+            content=final_response.content,
             agent_name="creation_synthesis_agent",
             tool_results=tool_messages if tool_messages else []
         )
+        conversations.append(assistant_message)
+
+        conversations = self._remove_system_message(conversations)
 
         return Command(
             update={
-                "messages": [assistant_message]
+                "messages": conversations
             },
             goto=END,
         )

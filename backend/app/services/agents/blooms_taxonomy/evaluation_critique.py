@@ -32,7 +32,7 @@ class EvaluationCritiqueAgent(BaseAgent):
         )
 
     def handle(self, state: MessagesState) -> Command[Literal["supervisor"]]:
-        logger.debug("CreationSynthesisNode handling new message state.")
+        logger.debug("CreationSynthesisAgent handling new message state.")
 
         messages = self._prepare_messages(state)
         logger.debug(f"Prepared messages for LLM: {messages}")

@@ -47,7 +47,7 @@ class SupervisorAgent:
             "6) creation_synthesis: Brainstorming, designing projects, generating new ideas.\n"
             "7) study_skills: Advice on study methods, memorization, self-assessment strategies.\n"
             "8) fallback_agent: For questions that don’t fit any category above.\n\n"
-            "Choose only one category. If the question has been fully answered, respond with FINISH.\n\n"
+            # "Choose only one category. If the question has been fully answered, respond with FINISH.\n\n"
             "Return JSON in this format only:\n"
             "{\n"
             '  "next": "<worker_name_or_FINISH>"\n'
@@ -70,7 +70,11 @@ class SupervisorAgent:
 
         # Determine where to go next
         goto = response["next"]
+
+        if goto == "":
+            goto = "fallback_agent"
+
         if goto == "FINISH":
-            goto = END  # This signals the conversation is finished
+            goto = END
 
         return Command(goto=goto)

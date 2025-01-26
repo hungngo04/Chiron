@@ -1,12 +1,17 @@
+import uuid
+
 from fastapi import APIRouter, HTTPException
-from app.models.chatbot_model import ChatRequest, ChatResponse
+from app.models.chatbot_model import ChatRequest, ChatResponse, ChatGeneration
 from app.services.chatbot_service import get_chat_response
-from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-router = APIRouter(prefix="/chat", tags=["Chatbot"])
+generate_thread_id_router = APIRouter(prefix="/generate_thread_id", tags=["Chatbot_UUID_Gen"])
+@generate_thread_id_router.post("/", response_model=ChatGeneration)
+async def generate_thread_id() -> ChatGeneration:
+    return ChatGeneration(thread_id=str(uuid.uuid4()))
 
-@router.post("/")
-async def chat(request: ChatRequest):
+chat_router = APIRouter(prefix="/chat", tags=["Chatbot"])
+@chat_router.post("/", response_model=ChatResponse)
+async def chat(request: ChatRequest) -> ChatResponse:
     try:
         response_content = await get_chat_response(request)
         
@@ -21,4 +26,3 @@ async def chat(request: ChatRequest):
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
-    

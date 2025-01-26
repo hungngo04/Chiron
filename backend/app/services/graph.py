@@ -4,9 +4,8 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, StateGraph, START
 from langgraph.prebuilt import tools_condition
 from langgraph.graph import MessagesState
-from app.services.agents.chat_agent import available_tools
 from app.utils.helper import create_tool_node_with_fallback
-from app.core.settings import ModelSettings
+from app.core.settings import ModelSettings, ToolSettings
 
 from app.services.agents.supervisor import SupervisorAgent
 from app.services.agents.blooms_taxonomy.recall import RecallKnowledgeAgent
@@ -19,6 +18,7 @@ from app.services.agents.blooms_taxonomy.study_skills import StudySkillsAgent
 from app.services.agents.fallback.fallback import FallbackAgent
 
 model_settings = ModelSettings()
+tool_settings = ToolSettings()
 builder = StateGraph(MessagesState)
 logger = logging.getLogger(__name__)
 
@@ -46,7 +46,7 @@ builder.add_node("evaluation_critique_agent", evaluation_agent.handle)
 builder.add_node("creation_synthesis_agent", creation_agent.handle)
 builder.add_node("study_skills_agent", study_skills_agent.handle)
 builder.add_node("fallback_agent", fallback_agent.handle)
-builder.add_node("tools", create_tool_node_with_fallback(available_tools))
+builder.add_node("tools", create_tool_node_with_fallback(tool_settings.available_tools))
 
 # Add edges from expert agents to END
 builder.add_edge("recall_basic_knowledge_agent", END)

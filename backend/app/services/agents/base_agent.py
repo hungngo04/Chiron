@@ -1,7 +1,7 @@
 import logging
 from typing import List, Optional
 
-from langchain_core.messages import AIMessage, HumanMessage, ToolMessage, BaseMessage
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage, BaseMessage, SystemMessage
 from langgraph.graph import MessagesState
 from langchain_openai import ChatOpenAI
 
@@ -37,8 +37,6 @@ class BaseAgent:
         :return: A list of message dicts to be fed to the LLM.
         """
         logger.debug("Preparing messages for LLM.")
-
-        print("xxx Content xxx: ", state["messages"])
 
         return [
             {"role": "system", "content": self.system_prompt},
@@ -91,6 +89,20 @@ class BaseAgent:
                 logger.exception(f"Error invoking tool '{tool_name}': {e}")
 
         return tool_messages
+    
+    def _remove_system_message(self, conversations: List) -> List:
+        """
+        Remove SystemMessage from current response to pass to another agents, making sure that other agents don't be confused
+
+        :param conversations: A list of past conversations
+        :return: A removed list of conversations
+        """
+        for i in range(len(conversations) - 1, -1, -1):
+            if isinstance(conversations[i], SystemMessage):
+                del conversations[i]
+                break
+        
+        return conversations
     
     @staticmethod
     def _create_assistant_message(content: str, agent_name: str, tool_results) -> dict:
