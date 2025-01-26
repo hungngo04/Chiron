@@ -1,12 +1,16 @@
 .exam-board {
   font-family: Arial, sans-serif;
   padding: 20px;
+  background-color: #ffffff; /* Ensure white background */
+  border-radius: 8px; /* Rounded corners */
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Subtle shadow */
 }
 
 .exam-board h2 {
   text-align: left;
   font-size: 24px;
   margin-bottom: 20px;
+  color: #333333; 
 }
 
 .exam-table {
@@ -18,25 +22,27 @@
 .exam-table td {
   text-align: left;
   padding: 12px;
+  color: #333333; 
 }
 
 .exam-table th {
-  background-color: #f4f4f4;
+  background-color: #f4f4f4; 
   font-weight: bold;
   cursor: pointer; /* Makes header clickable */
+  border-bottom: 2px solid #dedede; 
 }
 
 .exam-table th span {
   display: inline-block;
-  width: 16px; /* Reserves space for the sorting icon */
+  width: 16px; 
 }
 
 .exam-table tbody tr:nth-child(even) {
-  background-color: #f9f9f9;
+  background-color: #f9f9f9; 
 }
 
 .exam-table tbody tr:hover {
-  background-color: #f1f1f1;
+  background-color: #f1f1f1; 
 }
 
 .status {
@@ -48,10 +54,12 @@
 
 .status.completed {
   color: white;
-  background-color: #4caf50;
+  background-color: #4caf50; 
 }
 
 .status.upcoming {
   color: white;
-  background-color: #2196f3;
+  background-color: #2196f3; 
 }
+
+
