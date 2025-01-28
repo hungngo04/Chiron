@@ -7,7 +7,8 @@ app = FastAPI(
     version="1.0.0",
 )
 
-app.include_router(chatbot.router)
+app.include_router(chatbot.chat_router)
+app.include_router(chatbot.generate_thread_id_router)
 
 @app.get("/")
 async def root():

@@ -5,6 +5,7 @@ import NavigationBar from "./ui/professor/Navigation-bar/NavigationBar";
 import ExamBoard from "./ui/common/ExamBoard";
 import ChatBox from "./ui/common/StudentChatBox/ChatBox";
 import ProfessorChat from "./ui/professor/Chat-function/ProfessorChat";
+import CourseCard from "./ui/common/CourseCard";
 
 export default function Home() {
   const [activeWindow, setActiveWindow] = useState<string | null>(null);
