@@ -25,7 +25,6 @@ const ProfessorChat = () => {
     { id: 10, title: "Instruction 10", description: "Description 10", tags: ["Security"] },
     { id: 11, title: "Instruction 11", description: "Description 11", tags: ["QA Testing"] },
     { id: 12, title: "Instruction 12", description: "Description 12", tags: ["Project Mgmt"] },
-    // Add more if needed...
   ]);
 
   // “Show all” toggles for the prompt library vs. main content
