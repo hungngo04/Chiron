@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.routers import chatbot
+from app.routers import chatbot, qdrant
 
 app = FastAPI(
     title="TATopia backend",
@@ -9,6 +9,7 @@ app = FastAPI(
 
 app.include_router(chatbot.chat_router)
 app.include_router(chatbot.generate_thread_id_router)
+app.include_router(qdrant.add_pdf_to_storage_router)
 
 @app.get("/")
 async def root():

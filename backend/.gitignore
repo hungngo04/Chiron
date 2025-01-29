@@ -1,3 +1,5 @@
 venv
 .env
 .langgraph_api
+
+qdrant_storage/*

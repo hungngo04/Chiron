@@ -1,6 +1,7 @@
 import uuid
 
 from fastapi import APIRouter, HTTPException
+
 from app.models.chatbot_model import ChatRequest, ChatResponse, ChatGeneration
 from app.services.chatbot_service import get_chat_response
 

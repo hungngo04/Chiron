@@ -1,15 +1,19 @@
 import logging
+import os
 
 from langchain_core.tools import tool
-from app.utils.helper import load_pdf
 from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_openai import OpenAIEmbeddings
+from langchain_qdrant import QdrantVectorStore
+
+from app.services.db.qdrant_service import QDClient
+from app.core.config import root_path
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 @tool
-def similarity_search_tool(query: str, file_path: str = '/Users/hungngo/Desktop/Work/StartupAITA/tatopia/backend/app/services/mock_pdf/3-ProofTechniques.pdf') -> str:
+def similarity_search_tool(query: str, collect_name: str = "test_docs") -> str:
     """
     Perform a similarity search for the given query using a PDF-based knowledge base.
 
@@ -20,15 +24,18 @@ def similarity_search_tool(query: str, file_path: str = '/Users/hungngo/Desktop/
     Returns:
         str: Concatenated results of the top matching pages.
     """
-    
-    # TODO: Handle dynamic pdf loader from databases
-    pages = load_pdf(file_path)
-
-    if not pages:
-        return "Failed to load the PDF document. Please check the file path or contents."
+      
 
     try:
-        vector_store = InMemoryVectorStore.from_documents(pages, OpenAIEmbeddings())
+        # TODO: Make this more general to accomodate any model
+        embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+        qdclient = QDClient(os.path.join(root_path, "qdrant_storage"))
+        vector_store = QdrantVectorStore(
+            client=qdclient.client,
+            collection_name=collect_name,
+            embedding=embeddings,
+        )
+        
         docs = vector_store.similarity_search(query, k=2)
         logging.info("Similarity search completed.")
 
