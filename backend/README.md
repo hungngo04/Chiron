@@ -2,15 +2,20 @@
 
 ```bash
 cd backend
+python -m venv ./venv  # Create a virtual environment
 
-python -m venv ./venv
+# Activate the virtual environment
+# On macOS/Linux:
+source venv/bin/activate
+# On Windows (Command Prompt):
+venv\Scripts\activate.bat
+# On Windows (PowerShell):
+venv\Scripts\Activate.ps1
 
+# Install dependencies
 pip install -r requirements.txt
 
-source venv/bin/activate
-OR
-C:\> <venv>\Scripts\activate.bat
-
+# Run the application
 uvicorn app.main:app --host 0.0.0.0 --port {port_number} --reload
 ```
 
@@ -20,7 +25,17 @@ Send a POST request to the `/add_pdf_to_storage` endpoint with the AddPDFRequest
 
 # Update the requirement list
 
-After installing a new package, use `pip freeze > requirements.txt` to update the requirements.txt file
+Download pipreqs using
+
+```bash
+pip install pipreqs
+```
+
+Use `pipreqs . --force` when you are in the `backend` directory
+
+OR
+
+After installing a new package, use `pip freeze > requirements.txt` to update the requirements.txt file (while you are in the `venv`)
 
 # Debug the AI chain in LangGraph platform
 
