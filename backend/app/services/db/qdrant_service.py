@@ -1,0 +1,155 @@
+import os
+import logging
+from uuid import uuid4
+from typing import List
+
+from langchain_qdrant import QdrantVectorStore
+from langchain.schema import Document
+from langchain_openai import OpenAIEmbeddings
+from qdrant_client import QdrantClient
+from qdrant_client.http.models import Distance, VectorParams
+
+from app.core.config import root_path
+from app.utils.helper import load_pdf
+from app.models.qdrant_model import AddPDFRequest
+
+logger = logging.getLogger(__name__)
+
+# TODO: make this more general for specific embeddings and models.
+def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
+    """
+    Adds a PDF to a Qdrant collection by processing its content into embeddings.
+
+    Args:
+        request (Any): The request object containing the following attributes:
+            - embed_model (str): The embedding model to use (e.g., "text-embedding-ada-002").
+            - collect_name (str): The name of the Qdrant collection.
+            - file_path (str): The file path to the PDF document.
+
+    Returns:
+        str: A message indicating the result of the operation.
+
+    Raises:
+        ValueError: If the PDF cannot be loaded or any other processing error occurs.
+    """
+    try:
+        # Extract fields from the request
+        embed_model = request.embed_model # embed_model = text-embedding-3-small
+        collect_name = request.collect_name # collect_name = test_docs
+        file_path = request.file_path # file_path = root_path + /qdrant_storage
+
+        # Initialize embeddings
+        embeddings = OpenAIEmbeddings(model=embed_model)
+
+        # Initialize Qdrant client
+        qdclient = QDClient(os.path.join(root_path, "qdrant_storage"))
+        qdclient.create_collection(collect_name)
+
+        # Load and process PDF pages
+        pages = load_pdf(file_path)
+        if not pages:
+            raise ValueError("Failed to load the PDF document. Please check the file path or contents.")
+
+        # Add pages to the Qdrant collection
+        qdclient.add_to_collection(collect_name, embeddings, pages)
+
+        return f"PDF '{file_path}' added to collection '{collect_name}' successfully."
+    
+    except Exception as e:
+        # Log and raise exceptions for better traceability
+        logger.exception(f"Error adding PDF to Qdrant collection: {e}")
+        raise ValueError(f"Failed to process PDF: {e}")
+    
+
+class QDClient:
+    def __init__(self, db_path: str):
+        """Initialize the local Qdrant client."""
+        try:
+            if not os.path.exists(db_path):
+                raise ValueError(f"The directory '{db_path}' does not exist.")
+            if not os.path.isdir(db_path):
+                raise ValueError(f"'{db_path}' is not a directory.")
+        
+        except ValueError as e:
+            logger.exception(f"Invalid path: {e}")
+            raise
+
+        self.client = QdrantClient(path=db_path)
+
+    def create_collection(self, collect_name: str) -> str:
+        """
+        Create a collection in Qdrant.
+        :param collect_name: Name of the collection to create.
+        :return: A success message.
+        """
+        try:
+            if not self.client.collection_exists(collect_name):
+                self.client.create_collection(
+                    collection_name=collect_name,
+                    vectors_config=VectorParams(size=1536, distance=Distance.COSINE),
+                )
+                return f"Collection {collect_name} created successfully"
+            
+            return f"Collection {collect_name} already exists"
+        
+        except Exception as e:
+            logger.exception(f"Failed to create collection: {e}")
+            raise ValueError(f"Error creating collection {collect_name}: {e}")
+
+    # TODO: Maybe add timeout for deletion
+    def delete_collection(self, collect_name: str) -> str:
+        """
+        Delete a collection in Qdrant.
+        :param collect_name: Name of the collection to delete.
+        :return: A success or failure message.
+        """
+        try:
+            if self.client.collection_exists(collect_name):
+                self.client.delete_collection(collection_name=collect_name)
+                return f"Collection {collect_name} deleted successfully"
+            
+            return f"Collection {collect_name} does not exist"
+        
+        except Exception as e:
+            logger.exception(f"Failed to delete collection: {e}")
+            raise ValueError(f"Error deleting collection {collect_name}: {e}")
+
+    def add_to_collection(self, collect_name: str, embeddings, pages: List[Document]) -> str:
+        """
+        Add documents to a collection in Qdrant.
+        :param collect_name: Name of the collection to add to.
+        :param embeddings: The embedding model to use.
+        :param pages: List of Document objects to add.
+        :return: A success message.
+        """
+        try:
+            # Initialize vector storage
+            vector_store = QdrantVectorStore(
+                client=self.client,
+                collection_name=collect_name,
+                embedding=embeddings,
+            )
+
+            # Create UUIDs for documents and add to vector storage
+            uuids = [str(uuid4()) for _ in range(len(pages))]
+            vector_store.add_documents(documents=pages, ids=uuids)
+            return f"Added {len(pages)} documents to collection {collect_name} successfully"
+        
+        except Exception as e:
+            logger.exception(f"Failed to add documents to collection: {e}")
+            raise ValueError(f"Error adding documents to collection {collect_name}: {e}")
+
+
+    # TODO: Store the metadata of the added PDFs to use here
+    def delete_from_collection(self):
+        # # Initialize vector storage
+        # vector_store = QdrantVectorStore(
+        #     client=self.client,
+        #     collection_name=collect_name,
+        #     embedding=embeddings,
+        # )
+        
+        # vector_store.delete(ids=[uuids[-1]])
+        pass
+
+

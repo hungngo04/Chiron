@@ -1,9 +1,11 @@
 # app/core/settings.py
 import os
 from dotenv import load_dotenv
-from app.services.tools import similarity_search_tool
 
-dotenv_path = os.path.join(os.path.dirname(__file__), "../../.env")
+from app.services.tools import similarity_search_tool
+from app.core.config import root_path
+
+dotenv_path = os.path.join(root_path, ".env")
 
 load_dotenv(dotenv_path)
 

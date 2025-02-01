@@ -13,7 +13,7 @@ def load_pdf(file_path: str) -> List[Dict[str, str]]:
         file_path (str): The path to the PDF file.
 
     Returns:
-        List[Dict[str, str]]: List of page contents.
+        List[Document]: List of page contents.
     """
     
     loader = PyPDFLoader(file_path)
