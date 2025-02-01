@@ -32,7 +32,8 @@ class ModelSettings:
         self.recall_model = os.getenv("RECALL_MODEL", "gpt-4o-mini")
         self.study_skills_model = os.getenv("STUDY_SKILLS_MODEL", "gpt-4o-mini")
         self.fallback_model = os.getenv("FALLBACK_MODEL", "gpt-4o-mini")
-
+        self.default_model = "gpt-4o-mini"
+        
     def __repr__(self):
         return (
             f"ModelSettings("

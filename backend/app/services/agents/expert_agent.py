@@ -1,5 +1,5 @@
 import logging
-from typing import Literal, List
+from typing import Dict, Literal, List, Type
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langgraph.graph import MessagesState, END
@@ -10,20 +10,19 @@ from app.services.agents.base_agent import BaseAgent
 
 logger = logging.getLogger(__name__)
 
-class CreationSynthesisAgent(BaseAgent):
-    def __init__(self, model=None):
+class ExpertAgent(BaseAgent):
+    """
+    Generic expert agent that initializes dynamically with a unique system prompt.
+    """
+    def __init__(self, agent_name: str, system_prompt: str, model=None):
         model_settings = ModelSettings()
         if not model:
-            model = model_settings.recall_model
+            model = model_settings.default_model
 
         available_tools = ToolSettings().available_tools
-        system_prompt = (
-            "You are the Creation/Synthesis Agent.\n"
-            "You specialize in brainstorming, designing projects, generating new ideas, and synthesizing multiple concepts into something novel.\n"
-            "Feel free to propose creative solutions, scenarios, or outlines.\n"
-            "You MUST use the provided tools to answer queries.\n"
-            "If a tool can help answer the question, you MUST call the appropriate tool.\n"
-        )
+
+        self.agent_name = agent_name
+        self.system_prompt = system_prompt
 
         super().__init__(
             model_name=model,
@@ -31,12 +30,17 @@ class CreationSynthesisAgent(BaseAgent):
             system_prompt=system_prompt
         )
 
+    def update_system_prompt(self, new_prompt: str):
+        """
+        Dynamically updates the system prompt for this agent.
+        """
+        logger.info(f"Updating system prompt for agent '{self.agent_name}'")
+        self.system_prompt = new_prompt
+
     def handle(self, state: MessagesState) -> Command[Literal["supervisor"]]:
-        logger.debug("CreationSynthesisAgent handling new message state.")
+        logger.debug(f"{self.agent_name} handling new message state.")
 
-        conversations = []
-
-        conversations.append(SystemMessage(self.system_prompt))
+        conversations = [SystemMessage(self.system_prompt)]
         conversations.extend(state["messages"])
 
         response = self._invoke_llm(conversations)
@@ -52,7 +56,7 @@ class CreationSynthesisAgent(BaseAgent):
 
         assistant_message = self._create_assistant_message(
             content=final_response.content,
-            agent_name="creation_synthesis_agent",
+            agent_name=self.agent_name,
             tool_results=tool_messages if tool_messages else []
         )
         conversations.append(assistant_message)
@@ -60,8 +64,7 @@ class CreationSynthesisAgent(BaseAgent):
         conversations = self._remove_system_message(conversations)
 
         return Command(
-            update={
-                "messages": conversations
-            },
+            update={"messages": conversations},
             goto=END,
         )
+

@@ -7,15 +7,8 @@ from langgraph.graph import MessagesState
 from app.utils.helper import create_tool_node_with_fallback
 from app.core.settings import ModelSettings, ToolSettings
 
+from app.services.agents.expert_agent_manager import AgentManager
 from app.services.agents.supervisor import SupervisorAgent
-from app.services.agents.blooms_taxonomy.recall import RecallKnowledgeAgent
-from app.services.agents.blooms_taxonomy.conceptual import ConceptualAgent
-from app.services.agents.blooms_taxonomy.application_procedural import ApplicationProceduralAgent
-from app.services.agents.blooms_taxonomy.analysis_reasoning import AnalysisAndResoningAgent
-from app.services.agents.blooms_taxonomy.evaluation_critique import EvaluationCritiqueAgent
-from app.services.agents.blooms_taxonomy.creation_synthesis import CreationSynthesisAgent
-from app.services.agents.blooms_taxonomy.study_skills import StudySkillsAgent
-from app.services.agents.fallback.fallback import FallbackAgent
 
 model_settings = ModelSettings()
 tool_settings = ToolSettings()
@@ -27,14 +20,103 @@ builder.add_edge(START, "supervisor")
 
 supervisor = SupervisorAgent(model=model_settings.supervisor_model)
 
-recall_agent = RecallKnowledgeAgent(model=model_settings.recall_model)
-conceptual_agent = ConceptualAgent(model=model_settings.conceptual_model)
-application_agent = ApplicationProceduralAgent(model=model_settings.application_procedural_model)
-analysis_agent = AnalysisAndResoningAgent(model=model_settings.analysis_reasoning_model)
-evaluation_agent = EvaluationCritiqueAgent(model=model_settings.evaluation_critique_model)
-creation_agent = CreationSynthesisAgent(model=model_settings.creation_synthesis_model)
-study_skills_agent = StudySkillsAgent(model=model_settings.study_skills_model)
-fallback_agent = FallbackAgent(model=model_settings.fallback_model)
+# Create agent models
+agent_manager = AgentManager()
+agent_manager.prompt_manager.add_prompt(
+    "recall_basic_knowledge_agent",
+    """
+        "You are the Recall Knowledge Agent.\n"
+        "You specialize in quick, factual information: definitions, dates, brief overviews.\n"
+        "You MUST use the provided tools to answer queries.\n"
+        "If a tool can help answer the question, you MUST call the appropriate tool.\n"
+        "Keep your answers concise and factual.\n"
+    """
+)
+agent_manager.prompt_manager.add_prompt(
+    "conceptual_clarification_agent",
+    """
+        "You are the Conceptual Clarification Agent.\n"
+        "Your goal is to clarify deeper concepts, explain principles, compare related ideas, and provide context.\n"
+        "Use more in-depth explanations than the Recall Agent.\n"
+        "Focus on understanding and clarifying relationships, ideas, or terms."
+        "You MUST use the provided tools to answer queries.\n"
+        "If a tool can help answer the question, you MUST call the appropriate tool.\n"
+    """
+)
+agent_manager.prompt_manager.add_prompt(
+    "application_procedural_agent",
+    """
+        "You are the Application/Procedural Agent.\n"
+        "You excel at step-by-step instructions, methods, demonstrations, or calculations.\n"
+        "When faced with a how-to question, outline the procedure or solution step by step.\n"
+        "Keep your explanations systematic and methodical."
+        "You MUST use the provided tools to answer queries.\n"
+        "If a tool can help answer the question, you MUST call the appropriate tool.\n"
+    """
+)
+agent_manager.prompt_manager.add_prompt(
+    "analysis_reasoning_agent",
+    """
+        "You are an AI specializing in in-depth analysis and reasoning. "
+        "Break down the user's query logically and provide a well-structured, reasoned answer.\n"
+        "You MUST use the provided tools to answer queries.\n"
+        "If a tool can help answer the question, you MUST call the appropriate tool.\n"
+    """
+)
+agent_manager.prompt_manager.add_prompt(
+    "evaluation_critique_agent",
+    """
+        "You are the Evaluation/Critique Agent.\n"
+        "Your job is to critically examine arguments, assess strengths and weaknesses, judge validity or credibility of sources, and form reasoned judgments.\n"
+        "Provide well-reasoned critiques and evaluations.\n"
+        "You MUST use the provided tools to answer queries.\n"
+        "If a tool can help answer the question, you MUST call the appropriate tool.\n"
+    """
+)
+agent_manager.prompt_manager.add_prompt(
+    "creation_synthesis_agent",
+    """
+        "You are the Creation/Synthesis Agent.\n"
+        "You specialize in brainstorming, designing projects, generating new ideas, and synthesizing multiple concepts into something novel.\n"
+        "Feel free to propose creative solutions, scenarios, or outlines.\n"
+        "You MUST use the provided tools to answer queries.\n"
+        "If a tool can help answer the question, you MUST call the appropriate tool.\n"
+    """
+)
+agent_manager.prompt_manager.add_prompt(
+    "study_skills_agent",
+    """
+        "You are the Study Skills Agent.\n"
+        "You focus on providing study strategies, memorization tips, time management plans, and meta-learning advice.\n"
+        "Tailor your advice to the user’s specific context if possible.\n"
+        "If a tool can help answer the question, you MUST call the appropriate tool.\n"
+    """
+)
+agent_manager.prompt_manager.add_prompt(
+    "fallback_agent",
+    """
+        "You are the Fallback Agent.\n"
+        "If the user query does not fit Bloom’s taxonomy categories (or is out-of-scope), you handle it.\n"
+    """
+)
+
+agent_manager.register_agent("recall_basic_knowledge_agent")
+agent_manager.register_agent("conceptual_clarification_agent")
+agent_manager.register_agent("application_procedural_agent")
+agent_manager.register_agent("analysis_reasoning_agent")
+agent_manager.register_agent("evaluation_critique_agent")
+agent_manager.register_agent("creation_synthesis_agent")
+agent_manager.register_agent("study_skills_agent")
+agent_manager.register_agent("fallback_agent")
+
+recall_agent = agent_manager.get_agent("recall_basic_knowledge_agent")
+conceptual_agent = agent_manager.get_agent("conceptual_clarification_agent")
+application_agent = agent_manager.get_agent("application_procedural_agent")
+analysis_agent = agent_manager.get_agent("analysis_reasoning_agent")
+evaluation_agent = agent_manager.get_agent("evaluation_critique_agent")
+creation_agent = agent_manager.get_agent("creation_synthesis_agent")
+study_skills_agent = agent_manager.get_agent("study_skills_agent")
+fallback_agent = agent_manager.get_agent("fallback_agent")
 
 # Create agent nodes
 builder.add_node("supervisor", supervisor.route)
