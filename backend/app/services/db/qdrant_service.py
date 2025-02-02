@@ -6,6 +6,7 @@ from typing import List
 from langchain_qdrant import QdrantVectorStore
 from langchain.schema import Document
 from langchain_openai import OpenAIEmbeddings
+from langchain_voyageai import VoyageAIEmbeddings
 from qdrant_client import QdrantClient
 from qdrant_client.http.models import Distance, VectorParams
 
@@ -39,14 +40,19 @@ def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
         file_path = request.file_path # file_path = root_path + /qdrant_storage
 
         # Initialize embeddings
-        embeddings = OpenAIEmbeddings(model=embed_model)
+        # embeddings = OpenAIEmbeddings(model=embed_model)
+        from app.core.settings import APIKeySettings
+        embeddings = VoyageAIEmbeddings(
+            voyage_api_key=APIKeySettings().voyage_embeddings, 
+            model="voyage-3-large"
+        )
 
         # Initialize Qdrant client
         qdclient = QDClient(os.path.join(root_path, "qdrant_storage"))
         qdclient.create_collection(collect_name)
 
         # Load and process PDF pages
-        pages = load_pdf(file_path)
+        pages = load_pdf(file_path, chunk_size=200, chunk_overlap=50)
         if not pages:
             raise ValueError("Failed to load the PDF document. Please check the file path or contents.")
 
@@ -86,7 +92,7 @@ class QDClient:
             if not self.client.collection_exists(collect_name):
                 self.client.create_collection(
                     collection_name=collect_name,
-                    vectors_config=VectorParams(size=1536, distance=Distance.COSINE),
+                    vectors_config=VectorParams(size=1024, distance=Distance.COSINE),
                 )
                 return f"Collection {collect_name} created successfully"
             
