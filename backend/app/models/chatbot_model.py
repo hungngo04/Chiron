@@ -1,5 +1,6 @@
-from pydantic import BaseModel
-from typing import List
+from pydantic import BaseModel, field_validator
+from typing import List, Union
+from datetime import datetime
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
@@ -15,3 +16,15 @@ class ChatResponse(BaseModel):
     response: str
     agent_name: str
     tool_results: List[ToolMessage]
+
+class Message(BaseModel):
+    role: str
+    content: Union[str, ChatResponse]  
+    timestamp: str
+    
+class HistoricalMessageRequest(BaseModel):
+    thread_id: str
+    user_id: str
+
+class HistoricalMessageResponse(BaseModel):
+    messages: List[Message]
