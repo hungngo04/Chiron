@@ -11,7 +11,15 @@ import {
   Viewer,
   Worker,
 } from "@react-pdf-viewer/core";
+
 import { defaultLayoutPlugin } from "@react-pdf-viewer/default-layout";
+
+import type {
+  ToolbarProps,
+  ToolbarSlot,
+  TransformToolbarSlot,
+} from "@react-pdf-viewer/toolbar";
+
 import {
   HighlightArea,
   highlightPlugin,
@@ -21,9 +29,14 @@ import {
   RenderHighlightsProps,
 } from "@react-pdf-viewer/highlight";
 
+import { SearchIcon } from "@react-pdf-viewer/search";
+
 import "@react-pdf-viewer/core/lib/styles/index.css";
 import "@react-pdf-viewer/default-layout/lib/styles/index.css";
 
+import SearchSidebar from "./ManualSearchSidebar";
+
+// TODO: Determine whether notes are needed in chat between student and AI. If so, learn how to integrate it properly.
 interface Note {
   id: number;
   content: string;
@@ -54,6 +67,7 @@ const PDFViewer: React.FC<HighlightExampleProps> = ({ fileUrl }) => {
     }
   };
 
+  // This renders the add a note tooltip after selecting text
   const renderHighlightTarget = (props: RenderHighlightTargetProps) => (
     <div
       style={{
@@ -79,6 +93,7 @@ const PDFViewer: React.FC<HighlightExampleProps> = ({ fileUrl }) => {
     </div>
   );
 
+  // This renders the selected/highlighted texts before doing something with the selected text
   const renderHighlightContent = (props: RenderHighlightContentProps) => {
     const addNote = () => {
       if (message !== "") {
@@ -130,6 +145,7 @@ const PDFViewer: React.FC<HighlightExampleProps> = ({ fileUrl }) => {
     );
   };
 
+  // Function that jumps to note
   const jumpToNote = (note: Note) => {
     activateTab(3);
     const notesContainer = notesContainerRef.current;
@@ -140,6 +156,7 @@ const PDFViewer: React.FC<HighlightExampleProps> = ({ fileUrl }) => {
     }
   };
 
+  // Renders the highlights for notes
   const renderHighlights = (props: RenderHighlightsProps) => (
     <div>
       {notes.map((note) => (
@@ -152,7 +169,7 @@ const PDFViewer: React.FC<HighlightExampleProps> = ({ fileUrl }) => {
                 style={Object.assign(
                   {},
                   {
-                    background: "yellow",
+                    background: "blue",
                     opacity: 0.4,
                   },
                   props.getCssProperties(area, props.rotation)
@@ -223,14 +240,44 @@ const PDFViewer: React.FC<HighlightExampleProps> = ({ fileUrl }) => {
     </div>
   );
 
+  // Removing search, open file, and switch theme from default toolbar
+  const transform: TransformToolbarSlot = (slot: ToolbarSlot) => ({
+    ...slot,
+    ShowSearchPopover: () => <></>,
+    Open: () => <></>,
+    SwitchTheme: () => <></>,
+    SwitchThemeMenuItem: () => <></>,
+  });
+
+  const renderToolbar = (
+    Toolbar: (props: ToolbarProps) => React.ReactElement
+  ) => <Toolbar>{renderDefaultToolbar(transform)}</Toolbar>;
+
   const defaultLayoutPluginInstance = defaultLayoutPlugin({
-    sidebarTabs: (defaultTabs) =>
-      defaultTabs.concat({
+    renderToolbar,
+    sidebarTabs: () => [
+      {
         content: sidebarNotes,
         icon: <MessageIcon />,
         title: "Notes",
-      }),
+      },
+      {
+        content: (
+          <SearchSidebar
+            searchPluginInstance={
+              defaultLayoutPluginInstance.toolbarPluginInstance
+                .searchPluginInstance
+            }
+          />
+        ),
+        icon: <SearchIcon />,
+        title: "Search",
+      },
+    ],
   });
+
+  const { renderDefaultToolbar } =
+    defaultLayoutPluginInstance.toolbarPluginInstance;
   const { activateTab } = defaultLayoutPluginInstance;
 
   return (
