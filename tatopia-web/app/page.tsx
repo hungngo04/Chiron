@@ -1,9 +1,11 @@
 import PDFViewer from "./ui/common/pdf-viewer/PDFViewer";
-import ChatBox from "./ui/common/StudentChatBox/ChatBox";
+import ChatBox from "./ui/common/student-chatbox/ChatBox";
+import UploadMaterial from "./ui/professor/upload-material/UploadMaterial";
 
 export default function Home() {
   return (
     <div>
+      <UploadMaterial />
       {/* <ExamBoard /> */}
       <PDFViewer fileUrl={"https://arxiv.org/pdf/1708.08021"} />
       {/* ChatBox example usage */}
