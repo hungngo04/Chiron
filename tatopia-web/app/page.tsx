@@ -6,6 +6,7 @@ import ExamBoard from "./ui/common/ExamBoard";
 import ChatBox from "./ui/common/StudentChatBox/ChatBox";
 import ProfessorChat from "./ui/professor/Chat-function/ProfessorChat";
 import CourseCard from "./ui/common/CourseCard";
+import UploadMaterial from "./ui/professor/Materials/UploadMaterial";
 
 export default function Home() {
   const [activeWindow, setActiveWindow] = useState<string | null>(null);
@@ -20,6 +21,10 @@ export default function Home() {
         return <ExamBoard />;
       case "AI Chatbot":
         return <ProfessorChat />;
+      case "Course Plan":
+        return <UploadMaterial />;
+      case "Exam Board":
+        return <CourseCard />;
       default:
         return <div>Select an option from the navigation bar.</div>;
     }

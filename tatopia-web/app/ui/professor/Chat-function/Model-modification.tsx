@@ -125,25 +125,7 @@ const ModelModification: React.FC = () => {
       {/* LEFT COLUMN: PROMPT LIBRARY */}
       <div className="prompt-library">
         <div className="library-header">
-          <h2>Prompt Library</h2>
-
-          <div className="tabs">
-            <button
-              className={`tab ${activeTab === "My prompts" ? "active" : ""}`}
-              onClick={() => handleTabClick("My prompts")}
-            >
-              My prompts
-            </button>
-            <button
-              className={`tab ${
-                activeTab === "Model's Selections" ? "active" : ""
-              }`}
-              onClick={() => handleTabClick("Model's Selections")}
-            >
-              Model's Selections
-            </button>
-          </div>
-
+          <h2>Model's Selection</h2>
           <div className="search-bar">
             <input type="text" placeholder="Search in the community..." />
           </div>

@@ -68,11 +68,9 @@
   
   /* Prompt List */
   .prompt-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    max-height: 50vh;
-    overflow-y: auto;
+    flex-grow: 1;
+    overflow-y: auto; /* Enables scroll inside the prompt list */
+    max-height: 300px; /* Limit height for scrolling */;
   }
   .prompt-item {
     display: flex;
@@ -225,4 +223,30 @@
   .prompt-list::-webkit-scrollbar-thumb:hover {
     background: #a0aec0;
   }
+  .prompt-list {
+    max-height: 300px;  /* Adjust the height as needed */
+    overflow-y: auto;   /* Enables vertical scrolling */
+    scrollbar-width: thin;  /* For Firefox */
+    scrollbar-color: #ccc transparent;
+  }
   
+  /* Scrollbar styling for Webkit browsers (Chrome, Safari) */
+  .prompt-list::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  .prompt-list::-webkit-scrollbar-thumb {
+    background-color: #bbb;
+    border-radius: 10px;
+  }
+  
+  .prompt-list::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollable-bottom {
+    max-height: 150px; /* Adjustable bottom section height */
+    overflow-y: auto; /* Enables vertical scrolling */
+    border-top: 1px solid #ddd; /* Optional: visual separation */
+    padding: 10px;
+  }
