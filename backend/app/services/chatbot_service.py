@@ -1,5 +1,6 @@
 import os
 import uuid
+import json
 import logging
 from dotenv import load_dotenv
 from typing import List, Dict, Optional
@@ -7,8 +8,6 @@ from collections import defaultdict
 
 from app.services.graph import app
 from app.core.settings import OPENAI_API_KEY, ANTH_API_KEY
-
-from langchain_core.messages import HumanMessage, AIMessage
 
 import uuid
 
@@ -36,16 +35,12 @@ def _collect_text_event(event: dict, seen_messages: set) -> Optional[str]:
 
     return message.pretty_repr(html=False)
 
+import json
+import logging
+
 def _collect_metadata_event(event: dict, seen_messages: set) -> Optional[Dict[str, Optional[str]]]:
     """
     Collect the metadata from the event's message. Metadata contains agent_name and tool_results.
-
-    Args:
-        event (dict): Event containing message data.
-        seen_messages (set): Set of already seen message IDs.
-
-    Returns:
-        Optional[Dict[str, Optional[str]]]: The collected metadata, if new.
     """
     logging.info("Collecting metadata from event")
     if not isinstance(event, dict):
@@ -77,7 +72,14 @@ def _collect_metadata_event(event: dict, seen_messages: set) -> Optional[Dict[st
         if isinstance(tool_call_result, list) and len(tool_call_result) > 0:
             first_tool_call = tool_call_result[0]
             tool_results = first_tool_call.get('tool_results', [])
-            if not isinstance(tool_results, list):
+            # If tool_results is a string, try to parse it as JSON to obtain a list
+            if isinstance(tool_results, str):
+                try:
+                    tool_results = json.loads(tool_results)
+                except Exception as e:
+                    logging.warning(f"Could not parse tool_results as JSON: {e}")
+                    tool_results = []
+            elif not isinstance(tool_results, list):
                 logging.warning(f"Invalid tool_results format: {tool_results}")
                 tool_results = []  # Fallback to an empty list
 
@@ -115,14 +117,7 @@ def _sanitize_response_text(response_text: str) -> str:
 async def get_chat_response(request):
     """
     Generate a chatbot response based on the user's message.
-
-    Args:
-        request: Incoming user request object with a message attribute.
-
-    Returns:
-        str: The chatbot's response.
     """
-
     user_message = request.message
     user_id = request.user_id
     thread_id = request.thread_id
@@ -131,16 +126,12 @@ async def get_chat_response(request):
         return "Invalid input. Please provide a valid message."
 
     try:
-        thread_id = thread_id
-
         config = {
             "configurable": {
                 "student_id": "3442 587242",
                 "thread_id": thread_id,
             }
         }
-
-        # print("==== State history ====\n", list(app.get_state_history(config)))
 
         seen_messages = set()
         events = app.stream(
@@ -155,13 +146,16 @@ async def get_chat_response(request):
             "user_message": user_message,
             "response_thread_id": thread_id
         }
+        agent_name = None
+        tool_results = []
         for event in events:
             text = _collect_text_event(event, seen_messages)
             metadata = _collect_metadata_event(event, seen_messages)
 
-            if (metadata):
+            if metadata:
                 agent_name = metadata.get('agent_name')
                 tool_results = metadata.get('tool_results')
+                print("===== Tool results =====\n", tool_results)
 
             debug_info["tool_events"].append(event)
             if text:
