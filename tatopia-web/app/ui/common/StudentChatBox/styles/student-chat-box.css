@@ -4,7 +4,7 @@
   max-height: fit-content;
   overflow-y: auto;
   scroll-behavior: smooth;
-  max-height: calc(100vh - 20px); 
+  max-height: calc(100vh - 100px); 
   /* border: 1px solid #e0e0e0; */
   /* border-radius: 12px; */
   background-color: #fff; /* Optional: white background */
@@ -54,4 +54,54 @@
   border-radius: 1rem;
   align-self: flex-start;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Input container stays fixed at the bottom */
+.chatInputContainer {
+  position: absolute;
+  padding: 1rem;
+  width: 38rem;
+  bottom: 0.5rem;
+  display: flex;
+
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+  width: 38rem;
+
+}
+
+/* Input field styling */
+.chatInput {
+  width: 100%;
+  border: none;
+  font-size: 14px;
+  resize: none; 
+  outline: none;
+  margin-top: 0;
+}
+
+.chatInput::placeholder {
+  color: #aaa;
+}
+
+/* Send button styling */
+.sendButton {
+  background-color: #6f42c1;
+  color: #fff;
+  padding: 0.8rem;
+  border: none;
+  height: 40px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.sendButton:hover {
+  background-color: #5b33a7;
 }
