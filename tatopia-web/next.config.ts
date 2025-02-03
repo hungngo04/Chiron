@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
       test: /\.svg$/,
       use: ["@svgr/webpack"],
     });
+    config.externals.push({ canvas: 'commonjs canvas' })
     return config;
   },
 };

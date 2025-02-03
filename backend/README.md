@@ -1,16 +1,41 @@
 # Run the backend
 
 ```bash
+cd backend
+python -m venv ./venv  # Create a virtual environment
+
+# Activate the virtual environment
+# On macOS/Linux:
+source venv/bin/activate
+# On Windows (Command Prompt):
+venv\Scripts\activate.bat
+# On Windows (PowerShell):
+venv\Scripts\Activate.ps1
+
+# Install dependencies
 pip install -r requirements.txt
 
-source venv/bin/activate
-
+# Run the application
 uvicorn app.main:app --host 0.0.0.0 --port {port_number} --reload
 ```
 
+# Extract and store embeddings in local vector storage
+
+Send a POST request to the `/add_pdf_to_storage` endpoint with the AddPDFRequest body structure (models folder)
+
 # Update the requirement list
 
-After installing a new package, use ```pip freeze > requirements.txt``` to update the requirements.txt file
+Download pipreqs using
+
+```bash
+pip install pipreqs
+```
+
+Use `pipreqs . --force` when you are in the `backend` directory
+
+OR
+
+After installing a new package, use `pip freeze > requirements.txt` to update the requirements.txt file (while you are in the `venv`)
 
 # Debug the AI chain in LangGraph platform
 
@@ -20,7 +45,7 @@ langgraph dev
 
 # View all the available endpoints
 
-In order to view all the available endpoints, go to ```http://127.0.0.1:{port_number}/docs#/```
+In order to view all the available endpoints, go to `http://127.0.0.1:{port_number}/docs#/`
 
 # Workflow
 
@@ -33,36 +58,42 @@ In order to view all the available endpoints, go to ```http://127.0.0.1:{port_nu
 backend/
 │
 ├── app/
-│   ├── main.py                 # FastAPI entry point
-│   ├── routers/                # Directory for API routes
+│   ├── main.py                     # FastAPI entry point
+│   ├── routers/                    # Directory for API routes
 │   │   ├── __init__.py
-│   │   └── chatbot.py          # Route for chatbot-related logic
-│   ├── services/               # LangGraph and external service logic
+|   |   ├── qdrant.py               # Route for vectordb-related logic
+│   │   └── chatbot.py              # Route for chatbot-related logic
+│   ├── services/                   # LangGraph and external service logic
 │   │   ├── __init__.py
-│   │   └── agents/    
+│   │   └── agents/
             └── blooms_taxonomy/
                 └── analysis_reasoning.py
                 └── recall.py
                 └── ... (expert agents)
             └── fallback/
                 └── fallback.py
+        └── db/
+            └── qdrant_service.py   # Handler for vectorizing/adding pdf to vector db/storage
 │   │   └── chatbot_service.py
 │   │   └── chat_agent.py
 │   │   └── chatbot_state.py
-│   │   └── graph.py            # Define LangGraph graph
-│   │   └── tools.py            # Langchain tools
-│   ├── models/                 # Pydantic models for request/response
+│   │   └── graph.py                # Define LangGraph graph
+│   │   └── tools.py                # Langchain tools
+│   ├── models/                     # Pydantic models for request/response
 │   │   ├── __init__.py
 │   │   └── chatbot_model.py
-│   ├── core/                   # Configuration and constants
+│   ├── core/                       # Configuration and constants
 │   │   └── settings.py
-│   └── utils/                  # Helper functions, middleware
+│   └── utils/                      # Helper functions, middleware
 │       └── logger.py
-└── requirements.txt            # Dependency management
+        └── helper.py
+        └── chatbot_helper.py
+├── local_storage/                  # Local storage for materials/PDFs
+├── qdrant_storage/                 # Local vector storage
+└── requirements.txt                # Dependency management
 ```
 
 # TODO
-Database Connection using SQLAlchemy/Tortoise ORM
 
 Authentication using OAuth2 with JWT - fastapi.security
 

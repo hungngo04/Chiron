@@ -1,44 +1,83 @@
 "use client";
 
-import React, { useState } from "react";
-import NavigationBar from "./ui/professor/Navigation-bar/NavigationBar"; 
-import ExamBoard from "./ui/common/ExamBoard";
+import PDFViewer from "./ui/common/pdf-viewer/PDFViewer";
 import ChatBox from "./ui/common/StudentChatBox/ChatBox";
-import ProfessorChat from "./ui/professor/Chat-function/ProfessorChat";
-import CourseCard from "./ui/common/CourseCard";
-import UploadMaterial from "./ui/professor/Materials/UploadMaterial";
+import { useState } from "react";
 
 export default function Home() {
-  const [activeWindow, setActiveWindow] = useState<string | null>(null);
+  const [messages, setMessages] = useState([
+    {
+      id: 2,
+      role: "ai",
+      name: "AI Assistant",
+      time: "2:46 PM",
+      text: "Hey there! I'm your AI teaching assistant. What's your question?",
+    },
+  ]);
 
-  const handleNavigationClick = (section: string) => {
-    setActiveWindow(section);
-  };
+  const handleSendMessage = async (message: string) => {
+    // Create and add the student's message
+    const newMessage = {
+      id: Date.now(),
+      role: "student",
+      name: "Chang Min Bark",
+      time: new Date().toLocaleTimeString(),
+      text: message,
+    };
+    setMessages((prevMessages) => [...prevMessages, newMessage]);
 
-  const renderActiveComponent = () => {
-    switch (activeWindow) {
-      case "Exam Board":
-        return <ExamBoard />;
-      case "AI Chatbot":
-        return <ProfessorChat />;
-      case "Course Plan":
-        return <UploadMaterial />;
-      case "Exam Board":
-        return <CourseCard />;
-      default:
-        return <div>Select an option from the navigation bar.</div>;
+    try {
+      const response = await fetch("http://127.0.0.1:8002/chat/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          user_id: "user123",
+          thread_id: "02b78c47-a50b-4176-97bc-10722f7786d5",
+          message: message,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to send message");
+      }
+
+      // Parse the JSON response
+      const responseData = await response.json();
+      console.log("Parsed response data:", responseData);
+
+      // Destructure the expected fields from the response
+      const { response: aiResponse, agent_name, tool_results } = responseData;
+
+      // Check if we have a valid response
+      if (aiResponse) {
+        const aiMessage = {
+          id: Date.now() + 1,
+          role: "ai",
+          name: agent_name || "TATopia Assistant",
+          time: new Date().toLocaleTimeString(),
+          text: aiResponse,
+          toolResults: tool_results,
+        };
+        
+        setMessages((prevMessages) => [...prevMessages, aiMessage]);
+
+        // TODO - CM: Parse tool_results and update PDF highlight here
+        if (tool_results) {
+          console.log(tool_results)
+        }
+          
+      }
+    } catch (error) {
+      console.error("Error sending message:", error);
     }
   };
 
   return (
-    <div style={{ display: "flex" }}>
-      {/* Navigation bar */}
-      <NavigationBar onClick={handleNavigationClick} />
-
-      {/* Main content */}
-      <div style={{ flexGrow: 1, padding: "20px", overflowY: "auto" }}>
-        {renderActiveComponent()}
-      </div>
+    <div>
+      {/* <PDFViewer fileUrl={"https://arxiv.org/pdf/1708.08021"} /> */}
+      <ChatBox messages={messages} onSendMessage={handleSendMessage} />
     </div>
   );
 }
