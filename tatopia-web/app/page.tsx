@@ -27,7 +27,7 @@ export default function Home() {
     setMessages((prevMessages) => [...prevMessages, newMessage]);
 
     try {
-      const response = await fetch("http://127.0.0.1:8002/chat/", {
+      const response = await fetch("http://127.0.0.1:8001/chat/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
