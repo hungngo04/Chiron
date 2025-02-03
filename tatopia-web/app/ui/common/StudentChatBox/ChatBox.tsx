@@ -3,6 +3,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './styles/student-chat-box.css'; // Import global CSS
 
+import Image from 'next/image';
+import StudentIcon from '../../../lib/icons/changmin.png';
+import AiIcon from '../../../lib/icons/chat-icon.png';
+
 interface ChatMessage {
   id: string | number;
   role: 'student' | 'ai';
@@ -46,8 +50,16 @@ const ChatBox: React.FC<ChatBoxProps> = ({ messages, onSendMessage }) => {
             }
           >
             <div className="chatProfile">
-              <div className="avatar">
+            <div className="avatar">
+              <div className="avatar-img">
+                <Image
+                  src={message.role === 'student' ? StudentIcon : AiIcon}
+                  alt={`${message.role} icon`}
+                  width={24}
+                  height={24}
+                />
               </div>
+            </div>
               <div className="name">
                 <h5>{message.name}</h5>
               </div>
