@@ -1,11 +1,16 @@
 from langchain_core.messages import ToolMessage
 from langchain_core.runnables import RunnableLambda
 from langchain_community.document_loaders import PyPDFLoader
+from langchain.text_splitter import SpacyTextSplitter
+from langchain.schema import Document
 from typing import List, Dict, Optional
 
 from langgraph.prebuilt import ToolNode
 
-def load_pdf(file_path: str) -> List[Dict[str, str]]:
+import spacy
+spacy.load("en_core_web_sm")
+
+def load_pdf(file_path: str, chunk_size: int = 1000, chunk_overlap: int = 200) -> List[Dict[str, str]]:
     """
     Load the PDF and return the list of pages.
 
@@ -17,10 +22,26 @@ def load_pdf(file_path: str) -> List[Dict[str, str]]:
     """
     
     loader = PyPDFLoader(file_path)
-    pages = []
-    for page in loader.lazy_load():
-        pages.append(page)
-    return pages
+    pages = loader.load()
+
+    text_splitter = SpacyTextSplitter(
+        chunk_size=chunk_size,
+        chunk_overlap=chunk_overlap
+    )
+
+    all_chunks = []
+    for page_doc in pages:
+        chunks = text_splitter.split_text(page_doc.page_content)
+        for chunk in chunks:
+            all_chunks.append(
+                Document(
+                    page_content=chunk, 
+                    metadata=page_doc.metadata
+                )
+            )
+
+    return all_chunks
+
 
 def handle_tool_error(state) -> dict:
     error = state.get("error")

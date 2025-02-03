@@ -1,10 +1,12 @@
 import logging
 import os
+import json
 
 from langchain_core.tools import tool
 from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_openai import OpenAIEmbeddings
-from langchain_qdrant import QdrantVectorStore
+from langchain_voyageai import VoyageAIEmbeddings
+from langchain_qdrant import QdrantVectorStore, RetrievalMode
 
 from app.services.db.qdrant_service import QDClient
 from app.core.config import root_path
@@ -13,7 +15,7 @@ from app.core.config import root_path
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 @tool
-def similarity_search_tool(query: str, collect_name: str = "test_docs") -> str:
+def similarity_search_tool(query: str, collect_name: str = "test_docs") -> list:
     """
     Perform a similarity search for the given query using a PDF-based knowledge base.
 
@@ -25,25 +27,34 @@ def similarity_search_tool(query: str, collect_name: str = "test_docs") -> str:
         str: Concatenated results of the top matching pages.
     """
       
-
     try:
         # TODO: Make this more general to accomodate any model
-        embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+        # embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+        from app.core.settings import APIKeySettings
+        embeddings = VoyageAIEmbeddings(
+            voyage_api_key=APIKeySettings().voyage_embeddings, 
+            model="voyage-3-large"
+        )
         qdclient = QDClient(os.path.join(root_path, "qdrant_storage"))
         vector_store = QdrantVectorStore(
             client=qdclient.client,
             collection_name=collect_name,
             embedding=embeddings,
+            retrieval_mode=RetrievalMode.DENSE,
         )
         
-        docs = vector_store.similarity_search(query, k=2)
+        docs = vector_store.similarity_search(query, k=5)
+
         logging.info("Similarity search completed.")
 
         if not docs:
             return "No relevant documents found."
 
-        results = "\n\n".join([f'Page {doc.metadata["page"]}: {doc.page_content[:300]}...' for doc in docs])
-        return results
+        results = []
+        for doc in docs:
+            results.append(f'Page {doc.metadata["page"]}: {doc.page_content}')
+        
+        return json.dumps(results)
 
     except Exception as e:
         logging.error(f"Error during similarity search: {e}")

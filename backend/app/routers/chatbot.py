@@ -1,9 +1,12 @@
 import uuid
-
+import datetime
 from fastapi import APIRouter, HTTPException
+from typing import List
 
-from app.models.chatbot_model import ChatRequest, ChatResponse, ChatGeneration
+from app.models.chatbot_model import ChatRequest, ChatResponse, ChatGeneration, HistoricalMessageRequest, HistoricalMessageResponse, Message
 from app.services.chatbot_service import get_chat_response
+
+message_store: List[Message] = []
 
 generate_thread_id_router = APIRouter(prefix="/generate_thread_id", tags=["Chatbot_UUID_Gen"])
 @generate_thread_id_router.post("/", response_model=ChatGeneration)
@@ -14,16 +17,43 @@ chat_router = APIRouter(prefix="/chat", tags=["Chatbot"])
 @chat_router.post("/", response_model=ChatResponse)
 async def chat(request: ChatRequest) -> ChatResponse:
     try:
+        # Add user message to list. TODO: Add to database
+        user_message = Message(
+            role="user",
+            content=request.message,
+            timestamp=datetime.datetime.now(datetime.UTC).strftime('%B %d %Y - %H:%M:%S')
+        )
+        message_store.append(user_message)
+
         response_content = await get_chat_response(request)
         
         response_text = response_content.get("content")
         agent_name = response_content.get("agent_name")
         tool_results = response_content.get("tool_results")
 
-        return ChatResponse(
+        chat_response = ChatResponse(
             response = response_text if response_text else "",
             agent_name = agent_name if agent_name else "",
             tool_results = tool_results if tool_results else []
         )
+
+        bot_message = Message(
+            role="bot",
+            content=chat_response,
+            timestamp=datetime.datetime.now(datetime.UTC).strftime('%B %d %Y - %H:%M:%S')
+        )
+        message_store.append(bot_message)
+        return chat_response
+    
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+messages_router = APIRouter(prefix="/messages", tags=["Chatbot"])
+@messages_router.get("/all", response_model=HistoricalMessageResponse)
+async def get_all_messages() -> HistoricalMessageResponse:
+    try:
+        return HistoricalMessageResponse(messages=message_store)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+# TODO: Implement persistence with a database instead of in-memory storage
