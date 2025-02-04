@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { ClipLoader } from "react-spinners"; // Import the spinner
+import { ClipLoader } from "react-spinners"; 
 import "./UploadMaterial.css";
 import "../../globals.css";
 
@@ -158,7 +158,7 @@ const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
           </label>
         </div>
 
-        <button className="upload-btn" onClick={handleUpload} disabled={isUploading}>
+        <button className="upload-btn" onClick={() => handleUpload(selectedFiles)} disabled={isUploading}>
         {isUploading ? (
           <ClipLoader color="#ffffff" size={20} /> // Show spinner when loading
         ) : (
