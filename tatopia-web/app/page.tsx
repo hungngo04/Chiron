@@ -1,15 +1,12 @@
 "use client";
-
-<<<<<<< HEAD
 import Link from "next/link";
-=======
 import React, { useState } from "react";
 import ChatBox from "./ui/common/StudentChatBox/ChatBox";
-import ProfessorChat from "./ui/professor/Chat-function/ProfessorChat";
+import ProfessorChat from "./professor/Chat-function/ProfessorChat/ProfessorChat";
 import CourseCard from "./ui/common/CourseCard";
-import UploadMaterial from "./ui/professor/Materials/UploadMaterial";
+import UploadMaterial from "./professor/Materials/UploadMaterial";
 import ExamBoard from "./ui/common/ExamBoard";
-import NavigationBar from "./ui/professor/Navigation-bar/NavigationBar";
+import NavigationBar from "./professor/Navigation-bar/NavigationBar";
 export default function Home() {
   const [activeWindow, setActiveWindow] = useState<string | null>(null);
   const handleNavigationClick = (section: string) => {
@@ -50,7 +47,6 @@ import { useState } from "react";
 export default function Home() {
   return (
     <div>
-<<<<<<< HEAD
       <h1>Welcome to the Next.js App</h1>
       <Link href="/student">
         <button>Go to Student Chat</button>
@@ -82,10 +78,8 @@ export default function Home() {
 
       <p></p>
 
-=======
       {/* <PDFViewer fileUrl={"https://arxiv.org/pdf/1708.08021"} /> 
       <ChatBox messages={messages} onSendMessage={handleSendMessage} />
->>>>>>> fd2170e ( working on the part)
     </div>
   );
 }

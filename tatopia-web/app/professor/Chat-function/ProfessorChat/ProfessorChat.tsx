@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import "./ProfessorChat.css";
 import "../ModelModification/Model-modification.css";
-import ModelModification from "../ModelModification/page";
+import ModelModification from "../ModelModification/Model-modification";
 
 interface Prompt {
   id: number;
