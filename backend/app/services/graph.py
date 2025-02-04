@@ -102,6 +102,21 @@ agent_manager.prompt_manager.add_prompt(
     """
 )
 
+agent_manager.prompt_manager.add_prompt(
+    "system_prompt_polishing_agent",
+    """
+    You are the System Prompt Polishing Agent.
+    Your role is to review and refine a raw system prompt provided by a user.
+    
+    Instructions:
+    1. Examine the prompt for clarity, coherence, and safety.
+    2. Remove or neutralize any harmful, unsafe, or disallowed content.
+    3. Correct grammatical errors and enhance the clarity of the prompt.
+    4. Preserve the user’s original intent as much as possible.
+    5. Return only the polished system prompt.
+    """
+)
+
 agent_manager.register_agent("recall_basic_knowledge_agent")
 agent_manager.register_agent("conceptual_clarification_agent")
 agent_manager.register_agent("application_procedural_agent")

@@ -28,3 +28,10 @@ class HistoricalMessageRequest(BaseModel):
 
 class HistoricalMessageResponse(BaseModel):
     messages: List[Message]
+
+class PromptPolishingRequest(BaseModel):
+    input_prompt: str
+    
+class PromptPolishingResponse(BaseModel):
+    polished_response: str
+    
