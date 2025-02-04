@@ -3,8 +3,19 @@ import datetime
 from fastapi import APIRouter, HTTPException
 from typing import List
 
-from app.models.chatbot_model import ChatRequest, ChatResponse, ChatGeneration, HistoricalMessageRequest, HistoricalMessageResponse, Message
+from langgraph.graph import MessagesState
+
+from app.models.chatbot_model import (
+    ChatRequest, 
+    ChatResponse, 
+    ChatGeneration, 
+    HistoricalMessageResponse, 
+    Message,
+    PromptPolishingRequest,
+    PromptPolishingResponse
+)
 from app.services.chatbot_service import get_chat_response
+from app.services.agents.system_prompt_agent import SystemPromptPolishingAgent
 
 message_store: List[Message] = []
 
@@ -12,6 +23,25 @@ generate_thread_id_router = APIRouter(prefix="/generate_thread_id", tags=["Chatb
 @generate_thread_id_router.post("/", response_model=ChatGeneration)
 async def generate_thread_id() -> ChatGeneration:
     return ChatGeneration(thread_id=str(uuid.uuid4()))
+
+prompt_polishing_router = APIRouter(prefix="/prompt_polishing", tags=["Prompt"])
+@prompt_polishing_router.post("/", response_model=PromptPolishingResponse)
+async def polish_response(request: PromptPolishingRequest) -> PromptPolishingResponse:
+    prompt_polishing_agent = SystemPromptPolishingAgent()
+    raw_state: MessagesState = {
+        "messages": [
+            {"role": "user", "content": request.input_prompt}
+        ]
+    }
+    
+    polished_prompt = prompt_polishing_agent.polish(raw_state)
+    print("Polished prompt:", polished_prompt["polished"])
+
+    response = PromptPolishingResponse(
+        polished_response = polished_prompt["polished"]
+    )
+
+    return response
 
 chat_router = APIRouter(prefix="/chat", tags=["Chatbot"])
 @chat_router.post("/", response_model=ChatResponse)
