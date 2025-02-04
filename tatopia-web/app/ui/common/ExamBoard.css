@@ -1,5 +1,5 @@
 .exam-board {
-  font-family: Arial, sans-serif;
+  font-family: var(--font-roboto);
   padding: 20px;
   background-color: #ffffff; /* Ensure white background */
   border-radius: 8px; /* Rounded corners */
