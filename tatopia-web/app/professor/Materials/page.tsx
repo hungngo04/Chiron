@@ -1,6 +1,8 @@
 "use client";
 import React, { useState } from "react";
+import { ClipLoader } from "react-spinners"; // Import the spinner
 import "./UploadMaterial.css";
+import "../../globals.css";
 
 interface FileItem {
   id: number;
@@ -16,41 +18,54 @@ const UploadMaterial = () => {
   const [renamingFile, setRenamingFile] = useState<number | null>(null);
   const [renameInput, setRenameInput] = useState("");
   const [previewFile, setPreviewFile] = useState<FileItem | null>(null);
+  const [isUploading, setIsUploading] = useState(false); // Loading state
 
-  // File Type Icons
-  const getFileIcon = (type: string) => {
-    if (type.includes("pdf")) return "📕"; // PDF Icon
-    if (type.includes("doc") || type.includes("docx")) return "📄"; // DOCX Icon
-    if (type.includes("mp4")) return "🎬"; // Video Icon
-    return "📁"; // Default Icon
+  // Simulate file upload
+  const handleUpload = (filesArray: FileItem[]) => {
+    if (!Array.isArray(filesArray)) return; // Ensure it's an array
+    setIsUploading(true); // Start loading
+    setTimeout(() => {
+      setSelectedFiles((prevFiles) => [...prevFiles, ...filesArray]); // Add files after upload completes
+      setIsUploading(false); // Stop loading
+    }, 3000);
   };
+  
+// Handle File Selection
+const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  if (event.target.files) {
+    const filesArray: FileItem[] = Array.from(event.target.files).map((file, index) => ({
+      id: selectedFiles.length + index,
+      name: file.name,
+      type: file.type,
+      path: `./${file.name}`,
+    }));
 
-  // Handle File Selection
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files) {
-      const filesArray = Array.from(event.target.files).map((file, index) => ({
-        id: selectedFiles.length + index,
-        name: file.name,
-        type: file.type,
-        path: `./${file.name}`,
-      }));
-      setSelectedFiles([...selectedFiles, ...filesArray]);
-    }
-  };
+    handleUpload(filesArray); // Pass array correctly
+  }
+};
 
   // Handle Drag and Drop
   const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     setIsDragging(false);
     if (event.dataTransfer.files) {
-      const filesArray = Array.from(event.dataTransfer.files).map((file, index) => ({
+      const filesArray: FileItem[] = Array.from(event.dataTransfer.files).map((file, index) => ({
         id: selectedFiles.length + index,
         name: file.name,
         type: file.type,
         path: `./${file.name}`,
       }));
-      setSelectedFiles([...selectedFiles, ...filesArray]);
+  
+      handleUpload(filesArray); // Pass array correctly
     }
+  };
+  
+  // File Type Icons
+  const getFileIcon = (type: string) => {
+    if (type.includes("pdf")) return "📕"; // PDF Icon
+    if (type.includes("doc") || type.includes("docx")) return "📄"; // DOCX Icon
+    if (type.includes("mp4")) return "🎬"; // Video Icon
+    return "📁"; // Default Icon
   };
 
   // Handle Rename on Double Click
@@ -88,7 +103,7 @@ const UploadMaterial = () => {
     <div className="upload-material-container">
       {/* Left Panel - Uploaded Files */}
       <div className="left-panel">
-        <h3 className="panel-title">Uploaded Files</h3>
+        <h3 className="panel-title">Browsed files</h3>
         <div className="file-list">
           {selectedFiles.length > 0 ? (
             selectedFiles.map((file) => (
@@ -117,7 +132,7 @@ const UploadMaterial = () => {
 
       {/* Right Panel - Upload Section */}
       <div className="right-panel">
-        <h2 className="upload-title">Upload New Material for <strong>[INSERT CLASS NAME]</strong></h2>
+        <h2 className="upload-title">Upload new material for <strong>CSCI 311</strong></h2>
 
         <label className="input-label">File Name</label>
         <input type="text" placeholder="Enter file name" className="text-input" />
@@ -143,7 +158,13 @@ const UploadMaterial = () => {
           </label>
         </div>
 
-        <button className="upload-btn">Upload Material</button>
+        <button className="upload-btn" onClick={handleUpload} disabled={isUploading}>
+        {isUploading ? (
+          <ClipLoader color="#ffffff" size={20} /> // Show spinner when loading
+        ) : (
+          "Upload Material"
+        )}
+      </button>
 
         {/* Display uploaded files like Google Drive folders */}
         <div className="google-drive-layout">

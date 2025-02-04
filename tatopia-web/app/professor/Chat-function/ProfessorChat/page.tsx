@@ -1,8 +1,8 @@
 "use client";
 import React, { useState } from "react";
 import "./ProfessorChat.css";
-import "./Model-modification.css";
-import ModelModification from "./Model-modification";
+import "../ModelModification/Model-modification.css";
+import ModelModification from "../ModelModification/page";
 
 interface Prompt {
   id: number;
