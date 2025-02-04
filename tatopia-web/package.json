@@ -17,15 +17,26 @@
     "@react-pdf-viewer/core": "^3.12.0",
     "@react-pdf-viewer/default-layout": "^3.12.0",
     "@react-pdf-viewer/highlight": "^3.12.0",
+    "@splinetool/react-spline": "^4.0.0",
     "canvas": "^3.0.1",
+<<<<<<< HEAD
+=======
+    "clsx": "^2.1.1",
+>>>>>>> fd2170e ( working on the part)
     "date-fns": "^4.1.0",
-    "next": "15.1.3",
+    "framer-motion": "^12.0.11",
+    "lucide-react": "^0.474.0",
+    "next": "^15.2.0-canary.39",
     "pdfjs-dist": "^3.4.120",
     "react": "^19.0.0",
     "react-calendar": "^5.1.0",
     "react-dom": "^19.0.0",
     "react-pdf-highlighter": "^8.0.0-rc.0",
+<<<<<<< HEAD
     "react-spinners": "^0.15.0"
+=======
+    "react-router-dom": "^7.1.5"
+>>>>>>> fd2170e ( working on the part)
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
