@@ -4,7 +4,7 @@
   max-height: fit-content;
   overflow-y: auto;
   scroll-behavior: smooth;
-  max-height: calc(100vh - 100px); 
+  max-height: calc(100vh - 100px);
   /* border: 1px solid #e0e0e0; */
   /* border-radius: 12px; */
   background-color: #fff; /* Optional: white background */
@@ -44,7 +44,7 @@
   line-height: 1.25;
   color: #666f8d;
 }
-  
+
 .messageBubble {
   margin: 8px 0;
   padding: 1rem 1.3rem;
@@ -66,15 +66,13 @@
 .chatInputContainer {
   position: absolute;
   padding: 1rem;
-  width: 38rem;
+  width: 27rem;
   bottom: 0.5rem;
   display: flex;
 
   background-color: #fff;
   border-radius: 12px;
   box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
-  width: 38rem;
-
 }
 
 /* Input field styling */
@@ -82,7 +80,7 @@
   width: 100%;
   border: none;
   font-size: 14px;
-  resize: none; 
+  resize: none;
   outline: none;
   margin-top: 0;
 }
