@@ -24,6 +24,9 @@ class SystemPromptPolishingAgent:
             "2. Remove or neutralize any harmful, unsafe, or disallowed content."
             "3. Correct grammatical errors and enhance the clarity of the prompt."
             "4. Preserve the user’s original intent as much as possible."
+            "Polish the prompt to this template: You are the (put agent name here) agent."
+            "You specialize in..."
+            "Your tone should be friendly and engaging, ensuring that your humor remains respectful and professional at all times."
             "Return JSON in the following format only:\n"
             '{ "polished": "<polished system prompt>" }\n'
             "Do not include any additional text or explanation."

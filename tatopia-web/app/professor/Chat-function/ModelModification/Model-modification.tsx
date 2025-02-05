@@ -35,27 +35,6 @@ const ModelModification: React.FC = () => {
         "Strong contextual understanding and long-document processing.",
       stats: { likes: "13.9K", date: "Jan 20, 2024", user: "User" },
     },
-    {
-      id: 3,
-      name: "Gemini (Google DeepMind)",
-      description:
-        "Integrates text and image understanding for multimodal tasks.",
-      stats: { likes: "8.6K", date: "Dec 19, 2023", user: "User" },
-    },
-    {
-      id: 4,
-      name: "LLaMA 2 (Meta)",
-      description:
-        "Open-source, suitable for fine-tuning with PDFs and text data.",
-      stats: { likes: "4.7K", date: "Dec 2, 2023", user: "User" },
-    },
-    {
-      id: 5,
-      name: "PaLM 2 (Google)",
-      description:
-        "Multilingual and multimodal processing for reading complex documents.",
-      stats: { likes: "1,256", date: "Jan 24, 2024", user: "by User" },
-    },
   ]);
 
   // For editing a model card
@@ -63,21 +42,27 @@ const ModelModification: React.FC = () => {
   const [editName, setEditName] = useState("");
   const [editDesc, setEditDesc] = useState("");
 
+  // State to keep track of selected category IDs
+  const [selectedCategories, setSelectedCategories] = useState<number[]>([]);
+
   // For the left “Categories”
   const categories = [
-    { id: 1, label: "ChatGPT 4.0", count: "1.5k" },
-    { id: 2, label: "Claude (Anthropic)", count: "897" },
-    { id: 3, label: "Gemini (Google DeepMind)", count: "693" },
-    { id: 4, label: "LLaMA 2 (Meta)", count: "627" },
-    { id: 5, label: "PaLM 2 (Google)", count: "502" },
-    { id: 6, label: "BLIP-2 (Salesforce)", count: "488" },
-    { id: 7, label: "Donut (OCR Model by NAVER)", count: "379" },
-    { id: 8, label: "Tesseract OCR (Open-source)", count: "408" },
+    { id: 1, label: "Recall knowledge agent", count: "1.5k" },
+    { id: 2, label: "Conceptual clarification agent", count: "897" },
+    { id: 3, label: "Analysis reasoning agent", count: "897" },
+    { id: 4, label: "Syllabus questions agent", count: "897" },
   ];
 
   /* ------------------------ Left Pane Handlers ------------------------- */
   const handleTabClick = (tab: "My prompts" | "Model's Selections") =>
     setActiveTab(tab);
+
+  // Handle checkbox changes for category selection
+  const handleCategoryChange = (categoryId: number, checked: boolean) => {
+    setSelectedCategories((prev) =>
+      checked ? [...prev, categoryId] : prev.filter((id) => id !== categoryId)
+    );
+  };
 
   /* ------------------------ Right Pane Handlers ------------------------ */
   // Start editing a model
@@ -127,33 +112,45 @@ const ModelModification: React.FC = () => {
       {/* LEFT COLUMN: PROMPT LIBRARY */}
       <div className="prompt-library">
         <div className="library-header">
-          <h2>Model's Selection</h2>
+          <h2>Agent Selection</h2>
           <div className="search-bar">
-            <input type="text" placeholder="Search in the community..." />
+            <input type="text" placeholder="Search..." />
           </div>
         </div>
 
         <div className="categories-container">
-          <h4 className="categories-title">Categories</h4>
+          <h4 className="categories-title">Added expert agents</h4>
           <div className="categories-grid">
             {categories.map((cat) => (
-              <div key={cat.id} className="category-card">
-                <div className="folder-icon">📁</div>
+              <div
+                key={cat.id}
+                className={`category-card ${
+                  selectedCategories.includes(cat.id) ? "selected" : ""
+                }`}
+              >
+                {/* Checkbox for selecting/deselecting the category */}
+                <input
+                  type="checkbox"
+                  checked={selectedCategories.includes(cat.id)}
+                  onChange={(e) =>
+                    handleCategoryChange(cat.id, e.target.checked)
+                  }
+                />
+                {/* <div className="folder-icon">📁</div> */}
                 <div className="category-info">
                   <span className="category-label">{cat.label}</span>
-                  <span className="category-count">{cat.count}</span>
+                  {/* <span className="category-count">{cat.count}</span> */}
                 </div>
-                <div className="arrow-icon">→</div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="create-template">Create new template</div>
+        <div className="create-template">Save</div>
       </div>
 
       {/* RIGHT COLUMN: MODEL LIST */}
-      <div className="model-list-column">
+      {/* <div className="model-list-column">
         <div className="model-list-header">
           <h3>Development</h3>
           <p>List of plug-ins and integrated model</p>
@@ -213,7 +210,7 @@ const ModelModification: React.FC = () => {
         <div className="add-model">
           <button onClick={addModel}>+ Add Model</button>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 };
