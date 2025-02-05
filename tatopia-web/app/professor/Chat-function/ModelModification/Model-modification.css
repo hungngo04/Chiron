@@ -16,7 +16,7 @@ body {
   
   /* ------ LEFT COLUMN: PROMPT LIBRARY ------ */
   .prompt-library {
-    width: 30%;
+    width: 100%;
     background: #ffffff;
     border-right: 1px solid #e4e4e4;
     display: flex;
@@ -103,6 +103,10 @@ body {
     cursor: pointer;
     transition: background 0.2s;
   }
+
+  /* .category-card input{
+    margin-right: 10px;
+  } */
   
   .category-card:hover {
     background: #f4f6fa;
@@ -176,6 +180,12 @@ body {
     justify-content: space-between;
     transition: background 0.2s;
   }
+
+  .category-card input[type="checkbox"] {
+    margin-right: 20px;
+  }
+  
+
   .model-card:hover {
     background: #f4f6fa;
   }
