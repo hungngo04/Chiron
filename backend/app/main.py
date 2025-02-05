@@ -10,7 +10,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000"],  # Adjust as necessary
+    allow_origins=["http://localhost:3000", "http://localhost:3001"],  # Adjust as necessary
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -21,6 +21,7 @@ app.include_router(chatbot.generate_thread_id_router)
 app.include_router(qdrant.add_pdf_to_storage_router)
 app.include_router(material.bulk_upload_material_to_bulk_storage_router)
 app.include_router(chatbot.messages_router)
+app.include_router(chatbot.prompt_polishing_router)
 
 @app.get("/")
 async def root():
