@@ -1,23 +1,23 @@
 "use client";
 import React, { useState } from "react";
-import "./model-modification.css";
+import "./Model-modification.css";
 
 interface ModelItem {
   id: number;
   name: string;
   description: string;
   stats: {
-    likes: string;   // e.g. "14.5K"
-    date: string;    // e.g. "Jan 24, 2024"
-    user: string;    // e.g. "User"
+    likes: string; // e.g. "14.5K"
+    date: string; // e.g. "Jan 24, 2024"
+    user: string; // e.g. "User"
   };
 }
 
 const ModelModification: React.FC = () => {
   // Tabs on the left
-  const [activeTab, setActiveTab] = useState<"My prompts" | "Model's Selections">(
-    "My prompts"
-  );
+  const [activeTab, setActiveTab] = useState<
+    "My prompts" | "Model's Selections"
+  >("My prompts");
 
   // Model items on the right
   const [models, setModels] = useState<ModelItem[]>([
@@ -31,7 +31,8 @@ const ModelModification: React.FC = () => {
     {
       id: 2,
       name: "Claude (Anthropic)",
-      description: "Strong contextual understanding and long-document processing.",
+      description:
+        "Strong contextual understanding and long-document processing.",
       stats: { likes: "13.9K", date: "Jan 20, 2024", user: "User" },
     },
   ]);
@@ -75,9 +76,7 @@ const ModelModification: React.FC = () => {
   const saveEdit = (id: number) => {
     setModels((prev) =>
       prev.map((m) =>
-        m.id === id
-          ? { ...m, name: editName, description: editDesc }
-          : m
+        m.id === id ? { ...m, name: editName, description: editDesc } : m
       )
     );
     setEditingId(null);
@@ -194,10 +193,7 @@ const ModelModification: React.FC = () => {
                 </div>
               </div>
               <div className="model-card-actions">
-                <button
-                  className="edit-btn"
-                  onClick={() => startEdit(model)}
-                >
+                <button className="edit-btn" onClick={() => startEdit(model)}>
                   Edit
                 </button>
                 <button
