@@ -8,7 +8,6 @@ import {
   SearchPlugin,
 } from "@react-pdf-viewer/search";
 
-// This is a search sidebar written for React hooks for an API call
 enum SearchStatus {
   NotSearchedYet,
   Searching,
@@ -17,12 +16,12 @@ enum SearchStatus {
 
 interface SearchSidebarProps {
   searchPluginInstance: SearchPlugin;
-  apiEndpoint: string;
+  toolResultsContent: string[] | null;
 }
 
 const SearchSidebar: React.FC<SearchSidebarProps> = ({
   searchPluginInstance,
-  apiEndpoint,
+  toolResultsContent,
 }) => {
   const [searchStatus, setSearchStatus] = React.useState(
     SearchStatus.NotSearchedYet
@@ -31,49 +30,42 @@ const SearchSidebar: React.FC<SearchSidebarProps> = ({
   const [keyword, setKeyword] = React.useState("");
   const searchRef = React.useRef<RenderSearchProps | null>(null);
 
-  // Fetch the keyword from the API when apiEndpoint is called(?)
-  // TODO: -> Introduce keyword state update in /chat api endpoint
+  // Automatically update keyword and trigger search when toolResultsContent updates
   React.useEffect(() => {
-    const fetchKeyword = async () => {
-      try {
-        const response = await fetch(apiEndpoint);
-        const data = await response.json();
-        if (data.keyword) {
-          setKeyword(data.keyword);
-        }
-      } catch (error) {
-        console.error("Error fetching keyword:", error);
-      }
-    };
-    fetchKeyword();
-  }, [apiEndpoint]);
+    if (toolResultsContent && searchRef.current) {
+      console.log("Updating search keyword:", toolResultsContent);
+      searchRef.current.setKeyword(toolResultsContent[0]);
+      setKeyword(toolResultsContent[0]);
+    }
+  }, [toolResultsContent]);
 
-  // Runs when keyword is updated (I think)
+  // Automatically search when the keyword updates
   React.useEffect(() => {
     if (keyword && searchRef.current) {
+      console.log("Starting search for:", keyword);
       setSearchStatus(SearchStatus.Searching);
-      searchRef.current.setKeyword(keyword);
+
       searchRef.current.search().then((matches) => {
+        console.log(`Found ${matches.length} results for "${keyword}"`);
         setSearchStatus(SearchStatus.FoundResults);
         setMatches(matches);
       });
     }
   }, [keyword]);
 
+  // Process search result
   const renderMatchSample = (match: Match) => {
-    const wordsBefore = match.pageText.substr(match.startIndex - 20, 20);
-    let words = wordsBefore.split(" ");
-    words.shift();
-    const begin = words.length === 0 ? wordsBefore : words.join(" ");
-
-    const wordsAfter = match.pageText.substr(match.endIndex, 60);
-    words = wordsAfter.split(" ");
-    words.pop();
-    const end = words.length === 0 ? wordsAfter : words.join(" ");
+    const wordsAfter = match.pageText
+      .substring(match.endIndex, match.endIndex + 60)
+      .split(" ");
+    wordsAfter.pop();
+    const end =
+      wordsAfter.length === 0
+        ? match.pageText.substring(match.endIndex, match.endIndex + 60)
+        : wordsAfter.join(" ");
 
     return (
       <div>
-        {begin}
         <span style={{ backgroundColor: "rgb(0, 255, 42)" }}>
           {match.pageText.substring(match.startIndex, match.endIndex)}
         </span>
@@ -82,6 +74,7 @@ const SearchSidebar: React.FC<SearchSidebarProps> = ({
     );
   };
 
+  // Fix jump to match
   return (
     <searchPluginInstance.Search>
       {(renderSearchProps: RenderSearchProps) => {
@@ -108,8 +101,9 @@ const SearchSidebar: React.FC<SearchSidebarProps> = ({
             )}
             {searchStatus === SearchStatus.FoundResults && (
               <>
-                {matches.length === 0 && "Not found"}
-                {matches.length > 0 && (
+                {matches.length === 0 ? (
+                  "Not found"
+                ) : (
                   <>
                     <div
                       style={{
@@ -153,7 +147,7 @@ const SearchSidebar: React.FC<SearchSidebarProps> = ({
                               marginBottom: ".5rem",
                             }}
                           >
-                            <div>#{index + 1}</div>
+                            <div>Here is the related information!</div>
                             <div
                               style={{
                                 color: "rgba(0, 0, 0, .5)",
@@ -176,7 +170,9 @@ const SearchSidebar: React.FC<SearchSidebarProps> = ({
                               overflowWrap: "break-word",
                               padding: ".5rem",
                             }}
-                            onClick={() => jumpToMatch(index + 1)}
+                            onClick={() => {
+                              jumpToMatch(index + 1);
+                            }}
                           >
                             {renderMatchSample(match)}
                           </div>

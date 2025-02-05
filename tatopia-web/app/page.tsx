@@ -1,7 +1,5 @@
 "use client";
-import Link from "next/link";
 import React, { useState } from "react";
-import ChatBox from "./ui/common/StudentChatBox/ChatBox";
 import ProfessorChat from "./professor/Chat-function/ProfessorChat/ProfessorChat";
 import CourseCard from "./ui/common/CourseCard";
 import UploadMaterial from "./professor/Materials/UploadMaterial";
@@ -37,50 +35,3 @@ export default function Home() {
     </div>
   );
 }
-
-{/*
-import PDFViewer from "./ui/common/pdf-viewer/PDFViewer";
-import ChatBox from "./ui/common/StudentChatBox/ChatBox";
-import { useState } from "react";
->>>>>>> fd2170e ( working on the part)
-
-export default function Home() {
-  return (
-    <div>
-      <h1>Welcome to the Next.js App</h1>
-      <Link href="/student">
-        <button>Go to Student Chat</button>
-      </Link>
-
-      <p></p>
-
-      <Link href="/professor/Chat-function/ModelModification">
-        <button>Go to Model Modification</button>
-      </Link>
-
-      <p></p>
-
-      <Link href="/professor/Chat-function/ProfessorChat">
-        <button>Go to ProfessorChat</button>
-      </Link>
-
-      <p></p>
-
-      <Link href="/professor/Materials">
-        <button>Go to Materials</button>
-      </Link>
-
-      <p></p>
-
-      <Link href="/professor/Navigation-bar">
-        <button>Go to Navigation-bar</button>
-      </Link>
-
-      <p></p>
-
-      {/* <PDFViewer fileUrl={"https://arxiv.org/pdf/1708.08021"} /> 
-      <ChatBox messages={messages} onSendMessage={handleSendMessage} />
-    </div>
-  );
-}
-*/}
