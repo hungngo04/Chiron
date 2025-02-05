@@ -43,7 +43,7 @@ def similarity_search_tool(query: str, collect_name: str = "test_docs") -> list:
             retrieval_mode=RetrievalMode.DENSE,
         )
         
-        docs = vector_store.similarity_search(query, k=5)
+        docs = vector_store.similarity_search(query, k=1)
 
         logging.info("Similarity search completed.")
 
@@ -52,7 +52,7 @@ def similarity_search_tool(query: str, collect_name: str = "test_docs") -> list:
 
         results = []
         for doc in docs:
-            results.append(f'Page {doc.metadata["page"]}: {doc.page_content}')
+            results.append(f'{doc.page_content}')
         
         return json.dumps(results)
 
