@@ -1,23 +1,23 @@
 "use client";
 import React, { useState } from "react";
-import "./model-modification.css";
+import "./Model-modification.css";
 
 interface ModelItem {
   id: number;
   name: string;
   description: string;
   stats: {
-    likes: string;   // e.g. "14.5K"
-    date: string;    // e.g. "Jan 24, 2024"
-    user: string;    // e.g. "User"
+    likes: string; // e.g. "14.5K"
+    date: string; // e.g. "Jan 24, 2024"
+    user: string; // e.g. "User"
   };
 }
 
 const ModelModification: React.FC = () => {
   // Tabs on the left
-  const [activeTab, setActiveTab] = useState<"My prompts" | "Model's Selections">(
-    "My prompts"
-  );
+  const [activeTab, setActiveTab] = useState<
+    "My prompts" | "Model's Selections"
+  >("My prompts");
 
   // Model items on the right
   const [models, setModels] = useState<ModelItem[]>([
@@ -31,25 +31,29 @@ const ModelModification: React.FC = () => {
     {
       id: 2,
       name: "Claude (Anthropic)",
-      description: "Strong contextual understanding and long-document processing.",
+      description:
+        "Strong contextual understanding and long-document processing.",
       stats: { likes: "13.9K", date: "Jan 20, 2024", user: "User" },
     },
     {
       id: 3,
       name: "Gemini (Google DeepMind)",
-      description: "Integrates text and image understanding for multimodal tasks.",
+      description:
+        "Integrates text and image understanding for multimodal tasks.",
       stats: { likes: "8.6K", date: "Dec 19, 2023", user: "User" },
     },
     {
       id: 4,
       name: "LLaMA 2 (Meta)",
-      description: "Open-source, suitable for fine-tuning with PDFs and text data.",
+      description:
+        "Open-source, suitable for fine-tuning with PDFs and text data.",
       stats: { likes: "4.7K", date: "Dec 2, 2023", user: "User" },
     },
     {
       id: 5,
       name: "PaLM 2 (Google)",
-      description: "Multilingual and multimodal processing for reading complex documents.",
+      description:
+        "Multilingual and multimodal processing for reading complex documents.",
       stats: { likes: "1,256", date: "Jan 24, 2024", user: "by User" },
     },
   ]);
@@ -87,9 +91,7 @@ const ModelModification: React.FC = () => {
   const saveEdit = (id: number) => {
     setModels((prev) =>
       prev.map((m) =>
-        m.id === id
-          ? { ...m, name: editName, description: editDesc }
-          : m
+        m.id === id ? { ...m, name: editName, description: editDesc } : m
       )
     );
     setEditingId(null);
@@ -147,9 +149,7 @@ const ModelModification: React.FC = () => {
           </div>
         </div>
 
-        <div className="create-template">
-          Create new template
-        </div>
+        <div className="create-template">Create new template</div>
       </div>
 
       {/* RIGHT COLUMN: MODEL LIST */}
@@ -196,10 +196,7 @@ const ModelModification: React.FC = () => {
                 </div>
               </div>
               <div className="model-card-actions">
-                <button
-                  className="edit-btn"
-                  onClick={() => startEdit(model)}
-                >
+                <button className="edit-btn" onClick={() => startEdit(model)}>
                   Edit
                 </button>
                 <button
