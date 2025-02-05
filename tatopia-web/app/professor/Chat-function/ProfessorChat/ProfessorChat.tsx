@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import "./ProfessorChat.css";
+import { ClipLoader } from "react-spinners"; 
 import "../ModelModification/Model-modification.css";
 import ModelModification from "../ModelModification/Model-modification";
 
@@ -35,6 +36,10 @@ const ProfessorChat = () => {
   const [editTitle, setEditTitle] = useState("");
   const [editDesc, setEditDesc] = useState("");
   const [editTags, setEditTags] = useState("");
+  const [isUploading, setIsUploading] = useState(false); // Loading state
+  
+  // New state to control adding a new prompt
+  const [isAdding, setIsAdding] = useState(false);
 
   /* ------------------------------ Left Pane Handlers ------------------------------ */
 
@@ -45,15 +50,58 @@ const ProfessorChat = () => {
   const toggleShowAllLeft = () => setShowAllLeft(!showAllLeft);
   const toggleShowAllMain = () => setShowAllMain(!showAllMain);
 
-  // Add a new instruction to the list
+  // Modify addInstruction so that it opens the input box for new prompt
   const addInstruction = () => {
-    const newInstr: Prompt = {
-      id: instructions.length + 1,
-      title: `Instruction ${instructions.length + 1}`,
-      description: "Newly added instruction text.",
-      tags: ["Development"],
-    };
-    setInstructions([...instructions, newInstr]);
+    setIsAdding(true);
+    setEditTitle("");
+    setEditDesc("");
+    setEditTags("");
+  };
+
+  const submitAgents = () => {
+    
+  }
+
+  // Function to save the new prompt
+  const saveNewPrompt = async () => {
+    try {
+      setIsUploading(true)
+      const response = await fetch("http://127.0.0.1:8001/prompt_polishing", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ input_prompt: `${editDesc} agent name: ${editTitle}` }),
+      });
+
+      if (!response.ok) {
+        throw new Error("API call failed");
+      }
+
+      const apiResult = await response.json();
+      // Extract the polished response from the API result
+      const polishedResponse = apiResult.polished_response;
+
+      const newPrompt: Prompt = {
+        id: instructions.length ? Math.max(...instructions.map((i) => i.id)) + 1 : 1,
+        title: editTitle || `Instruction ${instructions.length + 1}`,
+        description: polishedResponse, // Use the polished response from the API
+        tags: editTags.split(",").map((tag) => tag.trim()).filter(Boolean),
+      };
+
+      setInstructions([...instructions, newPrompt]);
+      setIsAdding(false);
+    } catch (error) {
+      console.error("Error calling API:", error);
+      // Optionally, handle the error in the UI.
+    } finally {
+      setIsUploading(false)
+    }
+  };
+
+  // Cancel adding new prompt
+  const cancelNewPrompt = () => {
+    setIsAdding(false);
   };
 
   // Delete an instruction from the list
@@ -138,7 +186,12 @@ const ProfessorChat = () => {
                   <div className="prompt-actions">
                     {editingId === inst.id ? (
                       <>
-                        <button className="save-btn" onClick={() => saveEdit(inst.id)}>Save</button>
+                        <button
+                          className="save-btn"
+                          onClick={() => saveEdit(inst.id)}
+                        >
+                         Save
+                        </button>
                         <button className="cancel-btn" onClick={cancelEdit}>Cancel</button>
                       </>
                     ) : (
@@ -150,11 +203,53 @@ const ProfessorChat = () => {
                   </div>
                 </li>
               ))}
+              
+              {/* Render input fields for new prompt if adding */}
+              {isAdding && (
+                <li className="prompt-item">
+                  <div className="edit-fields">
+                    <input
+                      className="edit-input"
+                      placeholder="Expert agent name"
+                      value={editTitle}
+                      onChange={(e) => setEditTitle(e.target.value)}
+                    />
+                    <textarea
+                      className="edit-input"
+                      placeholder="Instruction for the expert agent. We will polish it automatically"
+                      value={editDesc}
+                      onChange={(e) => setEditDesc(e.target.value)}
+                      rows="6"
+                      cols="100"
+                    />
+                    <input
+                      className="edit-input"
+                      placeholder="Tags (comma separated)"
+                      value={editTags}
+                      onChange={(e) => setEditTags(e.target.value)}
+                    />
+                  </div>
+                  <div className="prompt-actions">
+                    {/* <button className="save-btn" onClick={saveNewPrompt}>Save</button> */}
+
+                    <button
+                          className="save-btn"
+                          onClick={saveNewPrompt}
+                          disabled={isUploading}
+                        >
+                          {isUploading ? <ClipLoader color="blue" size={20} /> : "Save"}
+                        </button>
+
+
+                    <button className="cancel-btn" onClick={cancelNewPrompt}>Cancel</button>
+                  </div>
+                </li>
+              )}
             </ul>
   
-
             {/* Buttons below the list */}
-            <button className="add-new-btn" onClick={addInstruction}>+ Add New</button>
+            {!isAdding && <button className="add-new-btn" onClick={addInstruction}>+ Add New</button>}
+            {!isAdding && <button className="add-new-btn" onClick={submitAgents}>Submit</button>}
             {filteredInstructions.length > 3 && <button className="more-btn" onClick={toggleShowAllLeft}>{showAllLeft ? "Show Less" : "More"}</button>}
           </>
         ) : (
@@ -166,7 +261,7 @@ const ProfessorChat = () => {
       <div className="main-content">
         {activeTab === "My Prompts" ? (
           <>
-            <h1>Instruction Analysis</h1>
+            <h1>Create expert agents</h1>
             {displayedMainPrompts.map((inst) => (
               <div key={inst.id} className="instruction">
                 <h3>{inst.title}</h3>
