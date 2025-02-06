@@ -43,16 +43,20 @@ class ExpertAgent(BaseAgent):
         conversations = [SystemMessage(self.system_prompt)]
         conversations.extend(state["messages"])
 
-        response = self._invoke_llm(conversations)
-
+        # Forcing tool calls to search in the documents
+        response = self._invoke_llm(conversations, is_tool_calls=True)
         tool_messages = self._execute_tool_calls(response.tool_calls)
+
         conversations.append(
             AIMessage(content=response.content, tool_calls=response.tool_calls)
         )
         conversations.extend(tool_messages)
 
         conversations.append(HumanMessage(content="Now provide a final answer."))
-        final_response = self._invoke_llm(conversations)
+
+        print("Current conversation state: \n", conversations)
+
+        final_response = self._invoke_llm(conversations, is_tool_calls=False)
 
         assistant_message = self._create_assistant_message(
             content=final_response.content,
@@ -67,4 +71,3 @@ class ExpertAgent(BaseAgent):
             update={"messages": conversations},
             goto=END,
         )
-

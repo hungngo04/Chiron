@@ -25,7 +25,7 @@ class BaseAgent:
         """
         self.model_name = model_name
         self.available_tools = available_tools if available_tools else []
-        self.llm = ChatOpenAI(model=model_name).bind_tools(self.available_tools)
+        self.llm = ChatOpenAI(model=model_name)
         self.system_prompt = system_prompt
 
     def _prepare_messages(self, state: MessagesState) -> List[dict]:
@@ -43,7 +43,7 @@ class BaseAgent:
             {"role": "user", "content": state["messages"][-1].content}
         ]
 
-    def _invoke_llm(self, messages: List[BaseMessage]) -> AIMessage:
+    def _invoke_llm(self, messages: List[BaseMessage], is_tool_calls: bool) -> AIMessage:
         """
         Invoke the LLM with the given messages and return the AIMessage response.
 
@@ -51,6 +51,12 @@ class BaseAgent:
         :return: An AIMessage containing the LLM's response and any tool calls.
         """
         logger.debug("Invoking LLM with provided messages.")
+
+        if is_tool_calls:
+            self.llm = self.llm.bind_tools(self.available_tools, tool_choice="any")
+        else:
+            self.llm = self.llm.bind_tools(self.available_tools)
+        
         return self.llm.invoke(messages)
 
     def _execute_tool_calls(self, tool_calls: List[dict]) -> List[ToolMessage]:
