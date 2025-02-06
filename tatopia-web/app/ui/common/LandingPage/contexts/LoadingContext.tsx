@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+"use client";
 
+import React, { createContext, useContext, useState, useCallback } from 'react';
 interface LoadingContextType {
   isLoading: boolean;
   setLoading: (loading: boolean) => void;
@@ -18,7 +19,7 @@ export const LoadingProvider = ({ children }: { children: React.ReactNode }) => 
   return (
     <LoadingContext.Provider value={{ isLoading, setLoading: setIsLoading, showLoading, hideLoading }}>
       {children}
-    </LoadingContext.Provider>
+    </ LoadingContext.Provider>
   );
 };
 

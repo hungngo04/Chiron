@@ -1,8 +1,9 @@
+"use client";
 import React, { useEffect } from 'react';
 import Spline from '@splinetool/react-spline';
-import { useLoading } from '../contexts/LoadingContext';
+import { useLoading } from './contexts/LoadingContext';
 
-export const SplineScene = () => {
+const SplineScene = () => {
   const { showLoading, hideLoading } = useLoading();
 
   useEffect(() => {
@@ -25,3 +26,5 @@ export const SplineScene = () => {
     </div>
   );
 };
+
+export default SplineScene;

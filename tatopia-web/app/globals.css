@@ -1,6 +1,9 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f6e6e6;
+  --foreground: #f5f5f5;
+  --primary-color: #240045;
+  --secondary-color: #214b8f;
+  --accent-color: #dad4df;
   --font-geist-sans: 'Geist', sans-serif;
   --font-geist-mono: 'Geist Mono', monospace;
   --font-inter: 'Inter', sans-serif;
@@ -10,41 +13,125 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #090909;
+    --foreground: #e0e0e0;
   }
 }
 
-html,
-body {
+html, body {
+  width: 100%;
   height: 100%;
-  max-width: 100vw;
-  overflow-x: hidden;
-  margin: 0;
-  padding: 0;
+  overflow-x: hidden; /* Ensure no horizontal scroll */
+  overflow-y: auto; /* Allow vertical scrolling */
+  font-family: var(--font-inter);
 }
-
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: var(--font-archivo);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
 * {
   box-sizing: border-box;
   padding: 0;
   margin: 0;
 }
-
 a {
-  color: inherit;
+  color: var(--primary-color);
   text-decoration: none;
+  transition: color 0.3s ease-in-out;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
+a:hover {
+  color: var(--secondary-color);
+}
+
+
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 20px; /* Adjust this value as needed */
+  transition: all 0.3s ease-in-out;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 12;
+}
+
+a {
+  color: var(--primary-color);
+  text-decoration: none;
+  transition: color 0.3s ease-in-out;
+}
+
+a:hover {
+  color: var(--secondary-color);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1e1e1e;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--primary-color);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-color);
+}
+
+/* Smooth Animations */
+button, a {
+  transition: all 0.3s ease-in-out;
+}
+
+/* Shadows & Glows */
+.shadow-glow {
+  box-shadow: 0px 0px 20px rgba(183, 148, 244, 0.4);
+}
+
+.shadow-glow-lg {
+  box-shadow: 0px 0px 30px rgba(183, 148, 244, 0.6);
+}
+
+/* Containers */
+.container {
+  width: 90%;
+  max-width: 1200px;
+  margin: auto;
+  padding: 2rem 0;
+}
+
+/* Button Styles */
+.button {
+  display: inline-block;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  transition: all 0.3s ease-in-out;
+}
+
+.button:hover {
+  background: var(--secondary-color);
+  box-shadow: 0px 0px 15px rgba(59, 130, 246, 0.5);
+}
+
+.button.secondary {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--primary-color);
+}
+
+.button.secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--secondary-color);
 }

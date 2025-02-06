@@ -1,86 +1,25 @@
 "use client";
-import Link from "next/link";
-import React, { useState } from "react";
-import ChatBox from "./ui/common/StudentChatBox/ChatBox";
-import ProfessorChat from "./professor/Chat-function/ProfessorChat/ProfessorChat";
-import CourseCard from "./ui/common/CourseCard";
-import UploadMaterial from "./professor/Materials/UploadMaterial";
-import ExamBoard from "./ui/common/ExamBoard";
-import NavigationBar from "./professor/Navigation-bar/NavigationBar";
-export default function Home() {
-  const [activeWindow, setActiveWindow] = useState<string | null>(null);
-  const handleNavigationClick = (section: string) => {
-    setActiveWindow(section);
-  };
-  const renderActiveComponent = () => {
-    switch (activeWindow) {
-      case "Exam Board":
-        return <ExamBoard />;
-      case "AI Chatbot":
-        return <ProfessorChat />;
-      case "Enrolled Courses":
-        return <UploadMaterial />;
-      case "Exam Board":
-        return <CourseCard />;
-      default:
-        return <div>Select an option from the navigation bar.</div>;
-    }
-  };
+
+import React, { Suspense } from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { LoadingProvider } from './ui/common/LandingPage/contexts/LoadingContext';
+import { LoadingSpline } from './ui/common/LandingPage/LoadingSpline';
+import { HomePage } from './ui/common/LandingPage/pages/HomePage';
+import  StudentLogin  from './ui/common/LandingPage/pages/StudentLogin';
+import  ProfessorLogin  from './ui/common/LandingPage/pages/ProfessorLogin';
+
+export default function App() {
   return (
-    <div style={{ display: "flex" }}>
-      {/* Navigation bar */}
-      <NavigationBar onClick={handleNavigationClick} />
-      {/* Main content */}
-      <div style={{ flexGrow: 1, padding: "20px", overflowY: "auto" }}>
-        {renderActiveComponent()}
-      </div>
-    </div>
+    <LoadingProvider>
+      <Router>
+        <Suspense fallback={<LoadingSpline />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/student-login" element={<StudentLogin />} />
+            <Route path="/professor-login" element={<ProfessorLogin />} />
+          </Routes>
+        </Suspense>
+      </Router>
+    </LoadingProvider>
   );
 }
-
-{/*
-import PDFViewer from "./ui/common/pdf-viewer/PDFViewer";
-import ChatBox from "./ui/common/StudentChatBox/ChatBox";
-import { useState } from "react";
->>>>>>> fd2170e ( working on the part)
-
-export default function Home() {
-  return (
-    <div>
-      <h1>Welcome to the Next.js App</h1>
-      <Link href="/student">
-        <button>Go to Student Chat</button>
-      </Link>
-
-      <p></p>
-
-      <Link href="/professor/Chat-function/ModelModification">
-        <button>Go to Model Modification</button>
-      </Link>
-
-      <p></p>
-
-      <Link href="/professor/Chat-function/ProfessorChat">
-        <button>Go to ProfessorChat</button>
-      </Link>
-
-      <p></p>
-
-      <Link href="/professor/Materials">
-        <button>Go to Materials</button>
-      </Link>
-
-      <p></p>
-
-      <Link href="/professor/Navigation-bar">
-        <button>Go to Navigation-bar</button>
-      </Link>
-
-      <p></p>
-
-      {/* <PDFViewer fileUrl={"https://arxiv.org/pdf/1708.08021"} /> 
-      <ChatBox messages={messages} onSendMessage={handleSendMessage} />
-    </div>
-  );
-}
-*/}
