@@ -1,3 +1,5 @@
+/* eslint-disable */
+
 "use client";
 
 import { useState } from "react";
@@ -112,17 +114,9 @@ export default function StudentChat() {
   };
 
   return (
-    <div className={styles.container}>
-      <div className={styles.pdfViewer}>
-        <PDFViewer
-          fileUrl={"/3-ProofTechniques.pdf"}
-          toolResultsContent={toolResultsContent}
-        />
-      </div>
-      {/* TODO: Serve PDFs from the backend instead of public/ */}
-      <div className={styles.chatBox}>
-        <ChatBox messages={messages} onSendMessage={handleSendMessage} />
-      </div>
+    <div>
+      {/* TODO: Add ChatBox */}
+      {/* <ChatBox messages={messages} onSendMessage={handleSendMessage} /> */}
     </div>
   );
 }

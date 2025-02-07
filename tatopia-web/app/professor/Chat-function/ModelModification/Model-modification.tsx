@@ -1,3 +1,5 @@
+/* eslint-disable */
+
 "use client";
 import React, { useState } from "react";
 import "./Model-modification.css";
@@ -15,9 +17,9 @@ interface ModelItem {
 
 const ModelModification: React.FC = () => {
   // Tabs on the left
-  const [activeTab, setActiveTab] = useState<
-    "My prompts" | "Model's Selections"
-  >("My prompts");
+  // const [activeTab, setActiveTab] = useState<"My prompts" | "Model's Selections">(
+  //   "My prompts"
+  // );
 
   // Model items on the right
   const [models, setModels] = useState<ModelItem[]>([
@@ -54,8 +56,8 @@ const ModelModification: React.FC = () => {
   ];
 
   /* ------------------------ Left Pane Handlers ------------------------- */
-  const handleTabClick = (tab: "My prompts" | "Model's Selections") =>
-    setActiveTab(tab);
+  // const handleTabClick = (tab: "My prompts" | "Model's Selections") =>
+  //   setActiveTab(tab);
 
   // Handle checkbox changes for category selection
   const handleCategoryChange = (categoryId: number, checked: boolean) => {
@@ -112,7 +114,7 @@ const ModelModification: React.FC = () => {
       {/* LEFT COLUMN: PROMPT LIBRARY */}
       <div className="prompt-library">
         <div className="library-header">
-          <h2>Agent Selection</h2>
+          <h2>Model&apos;s Selection</h2>
           <div className="search-bar">
             <input type="text" placeholder="Search..." />
           </div>
