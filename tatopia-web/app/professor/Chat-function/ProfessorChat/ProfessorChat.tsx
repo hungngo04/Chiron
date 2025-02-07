@@ -219,8 +219,8 @@ const ProfessorChat = () => {
                       placeholder="Instruction for the expert agent. We will polish it automatically"
                       value={editDesc}
                       onChange={(e) => setEditDesc(e.target.value)}
-                      rows="6"
-                      cols="100"
+                      rows={6}
+                      cols={100}
                     />
                     <input
                       className="edit-input"
