@@ -9,7 +9,7 @@ import AiIcon from '../../../lib/icons/chat-icon.png';
 
 interface ChatMessage {
   id: string | number;
-  role: 'student' | 'ai';
+  role: "student" | "ai";
   name: string;
   time: string;
   text: string;

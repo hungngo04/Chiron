@@ -14,7 +14,7 @@ export const Hero = () => {
       </p>
       <div className="hero-buttons">
         <button className="btn primary">Get Started</button>
-        <button className="btn secondary">Learn More</button>
+        <button className="btn secondary">Interested? Contact us!</button>
       </div>
     </div>
   );

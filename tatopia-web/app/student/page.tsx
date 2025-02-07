@@ -1,3 +1,5 @@
+/* eslint-disable */
+
 "use client";
 
 import ChatBox from "../ui/common/StudentChatBox/ChatBox";
@@ -69,7 +71,8 @@ export default function StudentChat() {
 
   return (
     <div>
-      <ChatBox messages={messages} onSendMessage={handleSendMessage} />
+      {/* TODO: Add ChatBox */}
+      {/* <ChatBox messages={messages} onSendMessage={handleSendMessage} /> */}
     </div>
   );
 }

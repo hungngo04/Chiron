@@ -1,7 +1,5 @@
 import React from 'react';
 import Spline from '@splinetool/react-spline';
-import { motion } from 'framer-motion';
-import { GraduationCap, Users, Bot, Layout } from 'lucide-react';
 import "./styles/LoadingSpline.css";
 export const LoadingSpline = () => {
   return (

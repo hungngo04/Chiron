@@ -3,7 +3,7 @@ import React, { useEffect } from 'react';
 import Spline from '@splinetool/react-spline';
 import { useLoading } from './contexts/LoadingContext';
 
-const SplineScene = () => {
+export const SplineScene = () => {
   const { showLoading, hideLoading } = useLoading();
 
   useEffect(() => {

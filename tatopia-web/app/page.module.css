@@ -1,13 +1,13 @@
 .container {
   position: relative; /* Ensure stacking respects relative positioning */
-  width: 100%;
+  /* width: 100%; */
   height: auto; /* Adjust height to fit content dynamically */
   display: flex;
   flex-direction: column; /* Stack components vertically */
   align-items: center;
   justify-content: flex-start;
   gap: 20px; /* Space between components */
-  padding: 20px; /* Optional padding around the container */
+  /* padding: 20px; Optional padding around the container */
   background-color: var(--background);
 }
 

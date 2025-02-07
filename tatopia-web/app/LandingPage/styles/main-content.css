@@ -1,16 +1,20 @@
 /* MainContent.css - Luxury Styling with High-End Effects */
+.nav-bar {
+  position: relative;
+  margin-bottom: 10rem;
+}
+
 .main-content {
-    position: absolute;
-    top: 50%;
+    margin-top: 12rem;
     left: 50%;
     transform: translate(-50%, -50%);
     text-align: center;
-    z-index: 10;
-    max-width: 800px;
     padding: 20px;
     color: white;
+    position: relative;
+    z-index: 2;
   }
-  
+
   .main-title {
     display: flex;
     align-items: center;
@@ -48,7 +52,6 @@
   .main-description {
     font-size: 1.2rem;
     color: rgba(255, 255, 255, 0.9);
-    max-width: 600px;
     margin: 0 auto 20px;
     text-shadow: 0px 0px 10px rgba(255, 255, 255, 0.2);
   }

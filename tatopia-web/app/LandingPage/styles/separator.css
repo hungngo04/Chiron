@@ -1,0 +1,11 @@
+.separator {
+    width: 50%;
+    height: 4px; /* Adjust thickness */
+    background: radial-gradient(circle, #ff79c6 25%, transparent 25%);
+    background-size: 15px 10px; /* Size of each dot */
+    background-repeat: repeat-x; /* Repeat horizontally */
+    border-radius: 2px; /* Optional: Rounded edges for the dots */
+    display: block;
+    margin-bottom: 5rem;
+    }
+  

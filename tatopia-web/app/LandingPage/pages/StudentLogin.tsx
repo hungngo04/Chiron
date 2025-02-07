@@ -3,7 +3,6 @@ import SplineScene from "../SplineScene";
 import { LoginForm } from "../LoginForm";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { GraduationCap, Users, Bot, Layout } from 'lucide-react';
 
 import "../styles/StudentLogin.css";
 interface StudentLoginProps {

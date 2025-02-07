@@ -5,23 +5,23 @@ import { Brain, Lightbulb, Users, Target } from 'lucide-react';
 const features = [
   {
     icon: <Brain className="feature-icon" />,
-    title: 'Smart Learning',
-    description: 'Adaptive AI that understands your learning style and pace.'
+    title: 'Controlled Reliability',
+    description: 'Upload materials and control Chiron\'s sources of information'
   },
   {
     icon: <Lightbulb className="feature-icon" />,
-    title: 'Instant Support',
-    description: '24/7 assistance for all your academic queries.'
+    title: 'Persistent Memory',
+    description: 'Never forgets any details from past conversations'
   },
   {
     icon: <Users className="feature-icon" />,
-    title: 'Collaborative',
-    description: 'Seamless interaction between students and professors.'
+    title: 'Personal Touch',
+    description: 'Tailored responses based on each student\'s characteristics'
   },
   {
     icon: <Target className="feature-icon" />,
-    title: 'Focused Growth',
-    description: 'Personalized learning paths for optimal progress.'
+    title: 'Track Performance',
+    description: 'Gain insights into your students\' comprehension'
   }
 ];
 
