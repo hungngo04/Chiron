@@ -18,7 +18,10 @@ export const HomePage = () => {
 
   return (
     <div className="homepage-container">
-      <div className="background-overlay"></div>
+      <video id="background-video" autoPlay muted loop>
+        <source src="/Video/vid.mp4" type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
       <SplineScene />
       <Navigation />
       <MainContent />
@@ -30,10 +33,8 @@ export const HomePage = () => {
           <button className="ai-powered" onClick={scrollToVideoSection}>AI Powered for Professors</button>
           <button className="ai-powered" onClick={scrollToVideoSection}>AI Powered for Students</button>
         </div>
-          <div className="video-section-1ß">
-          <video className="feature-video" controls>
-            <source src="your-video.mp4" type="video/mp4" />
-          </video>
+        <div className="video-section-1"> {/* Increased size */}
+          <img className="feature-video" src="/Video/Graph.png" alt="Graph Manipulation" />
         </div>
 
         <div className="instruction-section">
@@ -56,16 +57,16 @@ export const HomePage = () => {
 
         <div className="video-section" ref={videoSectionRef}>
           <video className="feature-video" controls>
-            <source src="your-video1.mp4" type="video/mp4" />
+            <source src="/Video/Upload Knowledge Demo Video - Step 1.mp4" type="video/mp4" />
           </video>
           <video className="feature-video" controls>
-            <source src="your-video2.mp4" type="video/mp4" />
+            <source src="/Video/Create expert agents - Step 2.mp4" type="video/mp4" />
           </video>
           <video className="feature-video" controls>
-            <source src="your-video3.mp4" type="video/mp4" />
+            <source src="/Video/Select added agents - Step 3.mp4" type="video/mp4" />
           </video>
           <video className="feature-video" controls>
-            <source src="your-video4.mp4" type="video/mp4" />
+            <source src="/Video/Step 4.mp4" type="video/mp4" />
           </video>
         </div>
       </div>
