@@ -29,12 +29,12 @@ import {
   RenderHighlightsProps,
 } from "@react-pdf-viewer/highlight";
 
-import { SearchIcon } from "@react-pdf-viewer/search";
+import { SearchIcon, searchPlugin } from "@react-pdf-viewer/search";
 
 import "@react-pdf-viewer/core/lib/styles/index.css";
 import "@react-pdf-viewer/default-layout/lib/styles/index.css";
 
-import SearchSidebar from "./ManualSearchSidebar";
+import SearchSidebar from "./APISearchSidebar";
 
 // TODO: Determine whether notes are needed in chat between student and AI. If so, learn how to integrate it properly.
 interface Note {
@@ -46,18 +46,22 @@ interface Note {
 
 interface HighlightExampleProps {
   fileUrl: string;
+  toolResultsContent: string[] | null;
 }
 
-const PDFViewer: React.FC<HighlightExampleProps> = ({ fileUrl }) => {
-  const [message, setMessage] = React.useState("");
-  const [notes, setNotes] = React.useState<Note[]>([]);
-  const notesContainerRef = React.useRef<HTMLDivElement | null>(null);
-  let noteId = notes.length;
-
-  const noteEles: Map<number, HTMLElement> = new Map();
+const PDFViewer: React.FC<HighlightExampleProps> = ({
+  fileUrl,
+  toolResultsContent,
+}) => {
   const [currentDoc, setCurrentDoc] = React.useState<PdfJs.PdfDocument | null>(
     null
   );
+  const [message, setMessage] = React.useState("");
+
+  const [notes, setNotes] = React.useState<Note[]>([]);
+  const notesContainerRef = React.useRef<HTMLDivElement | null>(null);
+  let noteId = notes.length;
+  const noteEles: Map<number, HTMLElement> = new Map();
 
   const handleDocumentLoad = (e: DocumentLoadEvent) => {
     setCurrentDoc(e.doc);
@@ -67,6 +71,66 @@ const PDFViewer: React.FC<HighlightExampleProps> = ({ fileUrl }) => {
     }
   };
 
+  // NON-NOTES STUFF ================================================
+  // Removing search, open file, and switch theme from default toolbar
+  const transform: TransformToolbarSlot = (slot: ToolbarSlot) => ({
+    ...slot,
+    ShowSearchPopover: () => <></>,
+    Open: () => <></>,
+    SwitchTheme: () => <></>,
+    SwitchThemeMenuItem: () => <></>,
+  });
+
+  // Render toolbar on top
+  const renderToolbar = (
+    Toolbar: (props: ToolbarProps) => React.ReactElement
+  ) => <Toolbar>{renderDefaultToolbar(transform)}</Toolbar>;
+
+  // Initialize searchPlugin with multiple keywords
+  const searchPluginInstance = searchPlugin({
+    keyword: toolResultsContent || [], // Pass array of keywords
+  });
+
+  // Initialize default layout plugin
+  const defaultLayoutPluginInstance = defaultLayoutPlugin({
+    renderToolbar,
+    sidebarTabs: () => [
+      {
+        content: sidebarNotes,
+        icon: <MessageIcon />,
+        title: "Notes",
+      },
+      {
+        content: (
+          <SearchSidebar
+            searchPluginInstance={
+              defaultLayoutPluginInstance.toolbarPluginInstance
+                .searchPluginInstance
+            }
+            toolResultsContent={toolResultsContent}
+          />
+        ),
+        icon: <SearchIcon />,
+        title: "Search",
+      },
+    ],
+  });
+
+  // Default toolbar configs
+  const { renderDefaultToolbar } =
+    defaultLayoutPluginInstance.toolbarPluginInstance;
+  const { activateTab } = defaultLayoutPluginInstance;
+
+  // Update search keyords (AI Tool results)
+  React.useEffect(() => {
+    if (toolResultsContent) {
+      console.log("Updating search keywords:", toolResultsContent);
+      activateTab(1);
+      searchPluginInstance.highlight(toolResultsContent); // Multi-keyword highlight
+    }
+  }, [toolResultsContent]);
+
+  // NOTES STUFF ================================================
   // This renders the add a note tooltip after selecting text
   const renderHighlightTarget = (props: RenderHighlightTargetProps) => (
     <div
@@ -74,8 +138,8 @@ const PDFViewer: React.FC<HighlightExampleProps> = ({ fileUrl }) => {
         background: "#eee",
         display: "flex",
         position: "absolute",
-        left: `${props.selectionRegion.left}%`,
-        top: `${props.selectionRegion.top + props.selectionRegion.height}%`,
+        left: props.selectionRegion.left,
+        top: props.selectionRegion.top + props.selectionRegion.height,
         transform: "translate(0, 8px)",
         zIndex: 1,
       }}
@@ -116,8 +180,8 @@ const PDFViewer: React.FC<HighlightExampleProps> = ({ fileUrl }) => {
           borderRadius: "2px",
           padding: "8px",
           position: "absolute",
-          left: `${props.selectionRegion.left}%`,
-          top: `${props.selectionRegion.top + props.selectionRegion.height}%`,
+          left: props.selectionRegion.left,
+          top: props.selectionRegion.top + props.selectionRegion.height,
           zIndex: 1,
         }}
       >
@@ -147,7 +211,7 @@ const PDFViewer: React.FC<HighlightExampleProps> = ({ fileUrl }) => {
 
   // Function that jumps to note
   const jumpToNote = (note: Note) => {
-    activateTab(3);
+    activateTab(1);
     const notesContainer = notesContainerRef.current;
     const noteElement = noteEles.get(note.id);
 
@@ -182,6 +246,7 @@ const PDFViewer: React.FC<HighlightExampleProps> = ({ fileUrl }) => {
     </div>
   );
 
+  // Highlight (with Notes) Plugin Stuff
   const highlightPluginInstance = highlightPlugin({
     renderHighlightTarget,
     renderHighlightContent,
@@ -240,48 +305,8 @@ const PDFViewer: React.FC<HighlightExampleProps> = ({ fileUrl }) => {
     </div>
   );
 
-  // Removing search, open file, and switch theme from default toolbar
-  const transform: TransformToolbarSlot = (slot: ToolbarSlot) => ({
-    ...slot,
-    ShowSearchPopover: () => <></>,
-    Open: () => <></>,
-    SwitchTheme: () => <></>,
-    SwitchThemeMenuItem: () => <></>,
-  });
-
-  const renderToolbar = (
-    Toolbar: (props: ToolbarProps) => React.ReactElement
-  ) => <Toolbar>{renderDefaultToolbar(transform)}</Toolbar>;
-
-  const defaultLayoutPluginInstance = defaultLayoutPlugin({
-    renderToolbar,
-    sidebarTabs: () => [
-      {
-        content: sidebarNotes,
-        icon: <MessageIcon />,
-        title: "Notes",
-      },
-      {
-        content: (
-          <SearchSidebar
-            searchPluginInstance={
-              defaultLayoutPluginInstance.toolbarPluginInstance
-                .searchPluginInstance
-            }
-          />
-        ),
-        icon: <SearchIcon />,
-        title: "Search",
-      },
-    ],
-  });
-
-  const { renderDefaultToolbar } =
-    defaultLayoutPluginInstance.toolbarPluginInstance;
-  const { activateTab } = defaultLayoutPluginInstance;
-
   return (
-    <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.worker.min.js">
+    <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js">
       <div
         style={{
           border: "1px solid rgba(0, 0, 0, 0.3)",
@@ -291,7 +316,11 @@ const PDFViewer: React.FC<HighlightExampleProps> = ({ fileUrl }) => {
       >
         <Viewer
           fileUrl={fileUrl}
-          plugins={[highlightPluginInstance, defaultLayoutPluginInstance]}
+          plugins={[
+            highlightPluginInstance,
+            searchPluginInstance,
+            defaultLayoutPluginInstance,
+          ]}
           onDocumentLoad={handleDocumentLoad}
         />
       </div>

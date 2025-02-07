@@ -9,7 +9,7 @@ add_pdf_to_storage_router = APIRouter(prefix="/add_pdf_to_storage", tags=["PDF M
 @add_pdf_to_storage_router.post("/", response_model=AddPDFResponse)
 async def add_pdf_to_storage(request: AddPDFRequest):
     try:
-        result = qdrant_add_pdf_to_storage(request)
+        result = await qdrant_add_pdf_to_storage(request)
         return AddPDFResponse(
             status = "success",
             details = result
