@@ -1,20 +1,20 @@
-"use client"
+"use client";
 
-import React, { useRef, useCallback, memo } from 'react';
-import Navigation from '../Navigation';
-import { MainContent } from '../MainContent';
-import { Features } from '../Features';
-import { SectionTitle } from '../SectionTitle';
-import { StepByStep } from '../StepByStep';
-import { Separator } from '../Separator';
-import '../styles/HomePage.css';
+import React, { useRef, useCallback, memo } from "react";
+import Navigation from "../Navigation";
+import { MainContent } from "../MainContent";
+import { Features } from "../Features";
+import { SectionTitle } from "../SectionTitle";
+import { StepByStep } from "../StepByStep";
+import { Separator } from "../Separator";
+import "../styles/Homepage.css";
 
 export const HomePage = () => {
   const stepOneRef = useRef<HTMLDivElement | null>(null);
 
   const scrollToStepOne = useCallback(() => {
     if (stepOneRef.current) {
-      stepOneRef.current.scrollIntoView({ behavior: 'smooth' });
+      stepOneRef.current.scrollIntoView({ behavior: "smooth" });
     }
   }, []);
 
@@ -35,7 +35,7 @@ export const HomePage = () => {
       <div className="nav-bar">
         <Navigation />
       </div>
-      
+
       <div className="content-container">
         {/* Pass the scroll function as a prop */}
         <MainContent scrollToViewSection={scrollToStepOne} />
@@ -44,7 +44,6 @@ export const HomePage = () => {
       <div className="separator">
         <Separator />
       </div>
-
 
       <div className="section-title-container">
         <SectionTitle title="Chiron offers" />
@@ -58,11 +57,9 @@ export const HomePage = () => {
         <Separator />
       </div>
 
-
       <div className="section-title-container">
         <SectionTitle title="Simple Steps to Get Started" />
       </div>
-
 
       <div className="step-by-step">
         <StepByStep stepOneRef={stepOneRef} />

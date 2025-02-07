@@ -1,17 +1,17 @@
-"use client"
+"use client";
 
-import React, { useRef, useCallback, memo } from 'react';
-import Navigation from '../../Navigation';
-import { PendingContent } from '../../PendingContent';
-import { Separator } from '../../Separator';
-import '../../styles/HomePage.css';
+import React, { useRef, useCallback, memo } from "react";
+import Navigation from "../../Navigation";
+import { PendingContent } from "../../PendingContent";
+import { Separator } from "../../Separator";
+import "../../styles/Homepage.css";
 
 const PendingStudent = () => {
   const stepOneRef = useRef<HTMLDivElement | null>(null);
 
   const scrollToStepOne = useCallback(() => {
     if (stepOneRef.current) {
-      stepOneRef.current.scrollIntoView({ behavior: 'smooth' });
+      stepOneRef.current.scrollIntoView({ behavior: "smooth" });
     }
   }, []);
 
@@ -32,9 +32,12 @@ const PendingStudent = () => {
       <div className="nav-bar">
         <Navigation />
       </div>
-      
+
       <div className="content-container">
-        <PendingContent scrollToViewSection={scrollToStepOne} pageName = "Student" />
+        <PendingContent
+          scrollToViewSection={scrollToStepOne}
+          pageName="Student"
+        />
       </div>
 
       <div className="separator">
