@@ -12,7 +12,8 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  /* background: linear-gradient(135deg, #01015a, #540863, #210129) !important; */
+  padding: 0 20px;
+  margin-top: 10rem;
 }
 
 .nav-bar {
@@ -24,20 +25,20 @@ body {
 }
 
 #background-video {
-  position: fixed; /* Stays in place */
+  position: fixed;
   top: 0;
   left: 0;
   object-fit: cover;
-  z-index: -1; /* Behind other content */
+  z-index: -1;
 }
 
-#background-video video{
-  object-fit: fill !important;
-  overflow: hidden !important;
-  min-width: 100vw; min-height: 100vh;
+#background-video video {
+  object-fit: fill;
+  min-width: 100vw;
+  min-height: 100vh;
 }
 
-/* ... other styles ... */
+/* Remove duplicate or unused styles */
 
 .video-section-1 { /* Increased size */
   width: 80%; /* Adjust as needed */
@@ -267,10 +268,10 @@ body {
 .navigation-bar {
   position: fixed;
   top: 0;
-  /* width: 100%; */
+  width: 100%;
   display: flex;
   justify-content: space-between;
-  padding: 15px 30px;
+  padding: 15px 20px;
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(10px);
   z-index: 100;
@@ -311,5 +312,118 @@ body {
 
 .glow-effect {
   animation: glow 1.5s infinite alternate;
+}
+
+/* Base responsive container adjustments */
+.homepage-container {
+  padding: 0 20px; /* Add padding for smaller screens */
+}
+
+/* Responsive navigation */
+.navigation-bar {
+  width: 100%;
+  left: 0;
+  padding: 15px 20px;
+}
+
+@media screen and (max-width: 768px) {
+  .nav-bar {
+    margin-bottom: 60px;
+  }
+
+  .nav-buttons {
+    gap: 10px;
+  }
+
+  .nav-btn {
+    padding: 8px 15px;
+    font-size: 14px;
+  }
+}
+
+/* Responsive video sections */
+@media screen and (max-width: 1024px) {
+  .video-section-1,
+  .feature-video {
+    width: 90%;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  /* .homepage-container {
+    min-height: 100vh;
+  } */
+
+  .video-section-1,
+  .feature-video {
+    width: 95%;
+  }
+
+  .video-section {
+    padding: 40px 0;
+    gap: 30px;
+  }
+}
+
+/* Responsive instruction section */
+@media screen and (max-width: 768px) {
+  .instruction-section {
+    padding: 30px 15px;
+  }
+
+  .section-title {
+    font-size: 28px;
+  }
+
+  .instruction-steps {
+    gap: 15px;
+  }
+
+  .step {
+    width: 100%;
+    max-width: 400px;
+  }
+
+  .step h3 {
+    font-size: 20px;
+  }
+
+  .step p {
+    font-size: 14px;
+  }
+}
+
+/* Responsive landing section */
+@media screen and (max-width: 768px) {
+  .landing-container {
+    padding-top: 40px;
+  }
+
+  .landing-header {
+    flex-direction: column;
+    gap: 15px;
+    padding: 20px 0;
+  }
+
+  .ai-powered {
+    padding: 12px 25px;
+    font-size: 16px;
+  }
+}
+
+/* Small screen adjustments */
+@media screen and (max-width: 480px) {
+  .homepage-container {
+    padding: 0 10px;
+  }
+
+  .section-title {
+    font-size: 24px;
+  }
+
+  .video-section {
+    padding: 30px 0;
+    gap: 20px;
+  }
 }
 

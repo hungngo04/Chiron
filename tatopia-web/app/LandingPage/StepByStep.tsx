@@ -43,7 +43,7 @@ export const StepByStep: React.FC<StepByStepProps> = ({ stepOneRef }) => {
           }
         });
       },
-      { threshold: 0.7 } // Adjust this value to control when the video should start/stop
+      { threshold: 0.8 }
     );
 
     videoRefs.current.forEach((video) => {
