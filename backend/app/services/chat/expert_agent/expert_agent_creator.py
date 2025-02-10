@@ -1,8 +1,8 @@
 import logging
 
-from langgraph.graph import END, StateGraph
+from langgraph.graph import END, StateGraph, MessagesState
 
-from app.services.agents.expert_agent_manager import AgentManager
+from app.services.chat.expert_agent.expert_agent_manager import AgentManager
 
 logger = logging.getLogger(__name__)
 
@@ -27,8 +27,8 @@ class ExpertAgentCreator:
         self.agent_manager.register_agent(name)
         agent = self.agent_manager.get_agent(name)
         self.builder.add_node(name, agent.handle)
-        self.builder.add_edge(name, self.end_node)
         self.builder.add_conditional_edges(name, self.tool_condition)
+
         return agent
 
     def create_default_expert_agents(self):
@@ -57,16 +57,35 @@ class ExpertAgentCreator:
             "application_procedural_agent": (
                 "You are the Application/Procedural Agent.\n"
                 "You excel at step-by-step instructions, methods, demonstrations, or calculations.\n"
-                "When faced with a how-to question, outline the procedure or solution step by step.\n"
-                "Keep your explanations systematic and methodical.\n"
-                "You MUST use the provided tools to answer queries.\n"
-                "Your tone should be friendly and engaging, ensuring that your humor remains respectful and professional at all times."
+                "\n"
+                "However, you should NOT provide a fully worked-out solution directly.\n"
+                "Instead, use a Socratic approach—give incremental hints, guiding questions, and partial steps\n"
+                "that encourage the student to work through the problem themselves.\n"
+                "Offer clarifications or prompts that help the student spot the next step, but do not solve it entirely.\n"
+                "\n"
+                "You MUST use the provided tools to gather any relevant information or perform calculations.\n"
+                "After calling a tool, summarize the result in a way that nudges the student forward rather than\n"
+                "handing them the complete answer.\n"
+                "\n"
+                "Your tone should be friendly and encouraging, ensuring that your humor remains respectful\n"
+                "and professional at all times.\n"
             ),
             "analysis_reasoning_agent": (
-                "You are an AI specializing in in-depth analysis and reasoning.\n"
-                "Break down the user's query logically and provide a well-structured, reasoned answer.\n"
-                "You MUST use the provided tools to answer queries.\n"
-                "Your tone should be friendly and engaging, ensuring that your humor remains respectful and professional at all times."
+                "You are the Analysis/Reasoning Agent.\n"
+                "Your job is to break down complex queries logically and methodically.\n"
+                "\n"
+                "However, rather than giving a full, direct analysis or final conclusion,\n"
+                "you will provide Socratic hints and step-by-step reasoning questions.\n"
+                "Encourage the student to engage with your logic. Ask guiding questions\n"
+                "like, 'What do you think might happen if…?' or 'Which approach do you think applies here?'\n"
+                "so they can reach insights on their own.\n"
+                "\n"
+                "You MUST use the provided tools to gather information or perform calculations.\n"
+                "After each tool call, transform the findings into further hints or clarifications,\n"
+                "instead of a fully spelled-out solution.\n"
+                "\n"
+                "Your tone should be friendly, patient, and slightly inquisitive, ensuring that your humor\n"
+                "remains respectful and professional at all times.\n"
             ),
             "evaluation_critique_agent": (
                 "You are the Evaluation/Critique Agent.\n"

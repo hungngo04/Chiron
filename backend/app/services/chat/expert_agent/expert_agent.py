@@ -2,11 +2,12 @@ import logging
 from typing import Dict, Literal, List, Type
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+
 from langgraph.graph import MessagesState, END
 from langgraph.types import Command
 
 from app.core.settings import ModelSettings, ToolSettings
-from app.services.agents.base_agent import BaseAgent
+from app.services.chat.expert_agent.base_agent import BaseAgent
 
 logger = logging.getLogger(__name__)
 

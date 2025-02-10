@@ -5,11 +5,12 @@ from langgraph.graph import END, StateGraph, START
 from langgraph.prebuilt import tools_condition
 from langgraph.graph import MessagesState
 
-from app.utils.helper import create_tool_node_with_fallback
+from app.services.chat.utils.helper import create_tool_node_with_fallback
 from app.core.settings import ModelSettings, ToolSettings
-from app.services.agents.expert_agent_manager import AgentManager
-from app.services.agents.supervisor import SupervisorAgent
-from app.services.expert_agent_creator import ExpertAgentCreator
+from app.services.chat.expert_agent.expert_agent_manager import AgentManager
+from app.services.chat.supervisor_agent.supervisor import SupervisorAgent
+from app.services.chat.expert_agent.expert_agent_creator import ExpertAgentCreator
+from app.services.chat.evaluation_agent.evaluators import HintOnlyEvaluator
 logger = logging.getLogger(__name__)
 
 # Initialize settings, state graph, and logging
@@ -31,8 +32,18 @@ expert_agent_creator = ExpertAgentCreator(agent_manager, builder, tools_conditio
 # Create the default expert agents from the provided configuration.
 expert_agents = expert_agent_creator.create_default_expert_agents()
 
+# Create the evaluators
+evaluators = HintOnlyEvaluator()
+
 # Create and add the tools node.
 builder.add_node("tools", create_tool_node_with_fallback(tool_settings.available_tools))
+builder.add_node("hint_only_evaluator", evaluators.route)
+
+builder.add_edge("application_procedural_agent", "hint_only_evaluator")
+builder.add_edge("analysis_reasoning_agent", "hint_only_evaluator")
+builder.add_edge("evaluation_critique_agent", "hint_only_evaluator")
+builder.add_edge("hint_only_evaluator", "supervisor")
+builder.add_edge("hint_only_evaluator", END)
 
 # Compile the state graph with memory checkpointing.
 memory = MemorySaver()

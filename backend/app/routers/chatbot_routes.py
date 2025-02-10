@@ -14,9 +14,9 @@ from app.models.chatbot_model import (
     PromptPolishingRequest,
     PromptPolishingResponse
 )
-from app.services.chatbot_service import ChatService
-from app.services.agents.system_prompt_agent import SystemPromptPolishingAgent
-from app.services.graph import app
+from app.services.chat.utils.chatbot_service import ChatService
+from app.services.chat.other_agents.system_prompt_agent import SystemPromptPolishingAgent
+from app.services.chat.langgraph.graph import app
 
 message_store: List[Message] = []
 

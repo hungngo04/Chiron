@@ -9,7 +9,7 @@ from app.utils.helper import create_tool_node_with_fallback
 from app.core.settings import ModelSettings, ToolSettings
 
 from app.services.agents.supervisor import SupervisorAgent
-from backend.app.services.expert_agent_creator import CustomizedAgents
+from backend.app.services.chat.expert_agent.expert_agent_creator import CustomizedAgents
 
 class GraphCreator:
     """

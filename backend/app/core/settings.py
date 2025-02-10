@@ -2,7 +2,7 @@
 import os
 from dotenv import load_dotenv
 
-from app.services.tools import similarity_search_tool
+from app.services.chat.tool.tools import similarity_search_tool
 from app.core.config import root_path
 
 dotenv_path = os.path.join(root_path, ".env")

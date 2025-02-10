@@ -11,7 +11,7 @@ from qdrant_client import QdrantClient
 from qdrant_client.http.models import Distance, VectorParams
 
 from app.core.config import root_path
-from app.utils.helper import load_pdf
+from app.services.chat.utils.helper import load_pdf
 from app.models.qdrant_model import AddPDFRequest
 
 logger = logging.getLogger(__name__)
