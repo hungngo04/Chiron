@@ -14,8 +14,9 @@ from app.models.chatbot_model import (
     PromptPolishingRequest,
     PromptPolishingResponse
 )
-from app.services.chatbot_service import get_chat_response
+from app.services.chatbot_service import ChatService
 from app.services.agents.system_prompt_agent import SystemPromptPolishingAgent
+from app.services.graph import app
 
 message_store: List[Message] = []
 
@@ -46,6 +47,8 @@ async def polish_response(request: PromptPolishingRequest) -> PromptPolishingRes
 chat_router = APIRouter(prefix="/chat", tags=["Chatbot"])
 @chat_router.post("/", response_model=ChatResponse)
 async def chat(request: ChatRequest) -> ChatResponse:
+    chat_service = ChatService(app)
+
     try:
         # Add user message to list. TODO: Add to database
         user_message = Message(
@@ -55,7 +58,7 @@ async def chat(request: ChatRequest) -> ChatResponse:
         )
         message_store.append(user_message)
 
-        response_content = await get_chat_response(request)
+        response_content = await chat_service.get_chat_response(request)
         
         response_text = response_content.get("content")
         agent_name = response_content.get("agent_name")
