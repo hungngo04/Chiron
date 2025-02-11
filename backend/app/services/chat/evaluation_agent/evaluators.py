@@ -23,7 +23,7 @@ class HintOnlyEvaluator:
         self.llm = ChatOpenAI(model=model_settings.supervisor_model)
         self.system_prompt = (
             "You are an evaluator agent tasked with evaluating the answer provided by the expert agent based on this criteria:"
-            "Does this answer provide only vague hints or suggestions without directly answering the question"
+            "Does this answer provide only hints or suggestions without directly answering the question"
             "Return 1 if it does, 0 if it doesn't:\n"
             "No extra text or explanation."
         )
@@ -41,7 +41,7 @@ class HintOnlyEvaluator:
         is_hint_only = response.is_hint_only
 
         if is_hint_only:
-            goto = "FINISH"
+            goto = END
         else:
             goto = "supervisor" 
 

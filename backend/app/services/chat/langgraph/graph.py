@@ -42,8 +42,8 @@ builder.add_node("hint_only_evaluator", evaluators.route)
 builder.add_edge("application_procedural_agent", "hint_only_evaluator")
 builder.add_edge("analysis_reasoning_agent", "hint_only_evaluator")
 builder.add_edge("evaluation_critique_agent", "hint_only_evaluator")
-builder.add_edge("hint_only_evaluator", "supervisor")
-builder.add_edge("hint_only_evaluator", END)
+# builder.add_edge("hint_only_evaluator", "supervisor")
+# builder.add_edge("hint_only_evaluator", END)
 
 # Compile the state graph with memory checkpointing.
 memory = MemorySaver()
