@@ -16,6 +16,8 @@ from app.models.chatbot_model import (
 )
 from app.services.chatbot_service import get_chat_response
 from app.services.agents.system_prompt_agent import SystemPromptPolishingAgent
+from fastapi import Depends
+from fastapi.security import OAuth2PasswordBearer
 
 message_store: List[Message] = []
 
