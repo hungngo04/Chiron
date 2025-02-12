@@ -8,6 +8,7 @@ from langgraph.types import Command
 
 from app.core.settings import ModelSettings, ToolSettings
 from app.services.chat.expert_agent.base_agent import BaseAgent
+from app.models.message_states import CustomMessageState
 
 logger = logging.getLogger(__name__)
 
@@ -38,7 +39,7 @@ class ExpertAgent(BaseAgent):
         logger.info(f"Updating system prompt for agent '{self.agent_name}'")
         self.system_prompt = new_prompt
 
-    def handle(self, state: MessagesState) -> Command[Literal["supervisor"]]:
+    def handle(self, state: CustomMessageState) -> Command[Literal["supervisor"]]:
         logger.debug(f"{self.agent_name} handling new message state.")
 
         conversations = [SystemMessage(self.system_prompt)]
@@ -69,6 +70,9 @@ class ExpertAgent(BaseAgent):
         conversations = self._remove_system_message(conversations)
 
         return Command(
-            update={"messages": conversations},
-            goto=END,
+            update={
+                "messages": conversations, 
+                "previous_agent": self.agent_name
+            },
+            goto=END # TODO - Hung: Return to END for now. Later, define a clear node to return to.
         )

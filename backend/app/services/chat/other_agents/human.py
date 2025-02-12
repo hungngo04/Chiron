@@ -1,28 +1,27 @@
-# from langgraph.graph import MessagesState
-# from langgraph.types import Command, interrupt
-# from app.services.chat.utils.chatbot_service import config
+from typing import Literal
 
-# def human_node(
-#     state: MessagesState
-# ) -> Command[Literal["analysis_reasoning_agent", "evaluation_critique_agent", "application_procedural_agent", "human"]]:
-#     """A node for collecting user input."""
+from langgraph.graph import MessagesState
+from langgraph.types import Command, interrupt
 
-#     user_input = interrupt(value="Ready for user input.")
+from app.models.message_states import CustomMessageState
 
-#     langgraph_triggers = config["metadata"]["langgraph_triggers"]
-#     if len(langgraph_triggers) != 1:
-#         raise AssertionError("Expected exactly 1 trigger in human node")
+def human_node(state: CustomMessageState) -> Command[Literal["analysis_reasoning_agent", "application_procedural_agent"]]:
+    """A node for collecting user input."""
 
-#     active_agent = langgraph_triggers[0].split(":")[1]
+    user_input = interrupt(value="Ready for user input.")
 
-#     return Command(
-#         update={
-#             "messages": [
-#                 {
-#                     "role": "human",
-#                     "content": user_input,
-#                 }
-#             ]
-#         },
-#         goto=active_agent,
-#     )
+    print("------ State in human node ------\n", state)
+
+    previous_agent = state["previous_agent"]
+
+    return Command(
+        update={
+            "messages": [
+                {
+                    "role": "human",
+                    "content": user_input,
+                }
+            ]
+        },
+        goto=previous_agent,
+    )

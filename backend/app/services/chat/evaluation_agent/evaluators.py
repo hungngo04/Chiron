@@ -7,6 +7,7 @@ from langgraph.graph import MessagesState, END
 from langgraph.types import Command
 
 from app.core.settings import OPENAI_API_KEY, ANTH_API_KEY, ModelSettings
+from app.models.message_states import CustomMessageState
 
 class HintResponse(BaseModel):
     is_hint_only: bool = Field(description="Does this answer provide only vague hints or suggestions without directly answering the question?")
@@ -28,21 +29,33 @@ class HintOnlyEvaluator:
             "No extra text or explanation."
         )
 
-    def route(self, state: MessagesState):
+    def route(self, state: CustomMessageState):
         """
         Reads the conversation so far (state), uses the LLM to choose the next worker,
         and returns a Command that either goes to that worker or ends the flow.
         """
+        print("------ State in hint only evaluator ------\n", state)
         last_msg = state["messages"][-1].content
 
+        messages = [
+            ("system", self.system_prompt),
+            ("human", last_msg)
+        ]
+
         # Invoke the LLM with the required structured output
-        response = self.llm.with_structured_output(HintResponse).invoke(last_msg)
+        response = self.llm.with_structured_output(HintResponse).invoke(messages)
 
         is_hint_only = response.is_hint_only
 
         if is_hint_only:
             goto = END
         else:
-            goto = "supervisor" 
+            goto = "conversational_redirector" 
 
-        return Command(goto=goto)
+        return Command(
+            update={
+                "messages": state["messages"],
+                "previous_agent": state["previous_agent"]
+            },
+            goto=goto
+        )

@@ -1,4 +1,5 @@
 import logging
+from typing import Annotated, List, TypedDict
 
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, StateGraph, START
@@ -11,12 +12,16 @@ from app.services.chat.expert_agent.expert_agent_manager import AgentManager
 from app.services.chat.supervisor_agent.supervisor import SupervisorAgent
 from app.services.chat.expert_agent.expert_agent_creator import ExpertAgentCreator
 from app.services.chat.evaluation_agent.evaluators import HintOnlyEvaluator
+from app.services.chat.other_agents.human import human_node
+from app.models.message_states import CustomMessageState
+from app.services.chat.other_agents.conversational_redirector import ConversationalRedirector
+
 logger = logging.getLogger(__name__)
 
 # Initialize settings, state graph, and logging
 model_settings = ModelSettings()
 tool_settings = ToolSettings()
-builder = StateGraph(MessagesState)
+builder = StateGraph(CustomMessageState)
 builder.add_edge(START, "supervisor")
 
 # Create and add the supervisor agent
@@ -35,13 +40,17 @@ expert_agents = expert_agent_creator.create_default_expert_agents()
 # Create the evaluators
 evaluators = HintOnlyEvaluator()
 
+# Create the conversational redirector
+conversational_redirector = ConversationalRedirector()
+
 # Create and add the tools node.
 builder.add_node("tools", create_tool_node_with_fallback(tool_settings.available_tools))
 builder.add_node("hint_only_evaluator", evaluators.route)
+builder.add_node("human", human_node)
+builder.add_node("conversational_redirector", conversational_redirector.route)
 
 builder.add_edge("application_procedural_agent", "hint_only_evaluator")
 builder.add_edge("analysis_reasoning_agent", "hint_only_evaluator")
-builder.add_edge("evaluation_critique_agent", "hint_only_evaluator")
 # builder.add_edge("hint_only_evaluator", "supervisor")
 # builder.add_edge("hint_only_evaluator", END)
 

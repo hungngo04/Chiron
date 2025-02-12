@@ -43,7 +43,7 @@ def similarity_search_tool(query: str, collect_name: str = "test_docs") -> list:
             retrieval_mode=RetrievalMode.DENSE,
         )
         
-        docs_with_scores = vector_store.similarity_search_with_score(query, k=1)
+        docs_with_scores = vector_store.similarity_search_with_score(query, k=2)
 
         logging.info("Similarity search completed.")
 
@@ -61,7 +61,7 @@ def similarity_search_tool(query: str, collect_name: str = "test_docs") -> list:
                     # "score": score
                 )
         
-        return json.dumps(results)
+        return results
 
     except Exception as e:
         logging.error(f"Error during similarity search: {e}")
