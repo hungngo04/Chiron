@@ -16,6 +16,7 @@ LANGSMITH_ENDPOINT = os.getenv("LANGSMITH_ENDPOINT")
 LANGSMITH_API_KEY = os.getenv("LANGSMITH_API_KEY")
 LANGSMITH_PROJECT = os.getenv("LANGSMITH_PROJECT")
 VOYAGE_EMBEDDINGS_API_KEY = os.getenv("VOYAGE_EMBEDDINGS_API_KEY")
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
 
 os.environ["OPENAI_API_KEY"] = OPENAI_API_KEY if OPENAI_API_KEY else ""
 os.environ["ANTH_API_KEY"] = ANTH_API_KEY if ANTH_API_KEY else ""
@@ -27,6 +28,7 @@ os.environ["LANGSMITH_PROJECT"] = LANGSMITH_PROJECT
 class APIKeySettings:
     def __init__(self):
         self.voyage_embeddings = VOYAGE_EMBEDDINGS_API_KEY
+        self.qdrant_api = QDRANT_API_KEY
 
 class ModelSettings:
     def __init__(self):
