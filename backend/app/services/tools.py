@@ -35,7 +35,7 @@ def similarity_search_tool(query: str, collect_name: str = "test_docs") -> list:
             voyage_api_key=APIKeySettings().voyage_embeddings, 
             model="voyage-3-large"
         )
-        qdclient = QDClient(os.path.join(root_path, "qdrant_storage"))
+        qdclient = QDClient("https://14c45e7d-8915-4ddf-9c53-a5505ed60ba9.europe-west3-0.gcp.cloud.qdrant.io", APIKeySettings().qdrant_api)
         vector_store = QdrantVectorStore(
             client=qdclient.client,
             collection_name=collect_name,
