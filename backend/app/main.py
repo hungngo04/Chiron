@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.routers import chatbot, qdrant, material
+from app.routers import chatbot, qdrant, material, auth
 
 app = FastAPI(
     title="TATopia backend",
@@ -22,6 +22,7 @@ app.include_router(qdrant.add_pdf_to_storage_router)
 app.include_router(material.bulk_upload_material_to_bulk_storage_router)
 app.include_router(chatbot.messages_router)
 app.include_router(chatbot.prompt_polishing_router)
+app.include_router(auth.auth_router)
 
 @app.get("/")
 async def root():

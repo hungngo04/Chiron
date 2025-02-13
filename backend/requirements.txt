@@ -12,3 +12,4 @@ python-dotenv==1.0.1
 qdrant_client==1.13.2
 spacy==3.6.1
 typing_extensions==4.12.2
+# en-core-web-sm==3.8.0

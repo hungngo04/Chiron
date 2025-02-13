@@ -12,6 +12,11 @@ venv\Scripts\activate.bat
 # On Windows (PowerShell):
 venv\Scripts\Activate.ps1
 
+
+
+install the fastapi:
+ pip install fastapi
+pip install python-dotenv
 # Install dependencies
 pip install -r requirements.txt
 
