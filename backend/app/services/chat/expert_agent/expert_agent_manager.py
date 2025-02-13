@@ -1,8 +1,8 @@
 import logging
 from typing import Dict, List
 
-from app.services.agents.expert_agent import ExpertAgent
-from app.services.agents.system_prompt_manger import SystemPromptManager
+from app.services.chat.expert_agent.expert_agent import ExpertAgent
+from app.services.chat.expert_agent.system_prompt_manger import SystemPromptManager
 
 logger = logging.getLogger(__name__)
 

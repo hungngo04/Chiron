@@ -1,16 +1,17 @@
+from typing import List, Dict
+
+from langgraph.prebuilt import ToolNode
+from langchain_voyageai import VoyageAIEmbeddings
+from langchain_experimental.text_splitter import SemanticChunker
 from langchain_core.messages import ToolMessage
 from langchain_core.runnables import RunnableLambda
 from langchain_community.document_loaders import PyPDFLoader
-from langchain.text_splitter import SpacyTextSplitter
 from langchain.schema import Document
-from typing import List, Dict, Optional
-
-from langgraph.prebuilt import ToolNode
 
 import spacy
 spacy.load("en_core_web_sm")
 
-def load_pdf(file_path: str, chunk_size: int = 1000, chunk_overlap: int = 200) -> List[Dict[str, str]]:
+def load_pdf(file_path: str) -> List[Dict[str, str]]:
     """
     Load the PDF and return the list of pages.
 
@@ -24,9 +25,17 @@ def load_pdf(file_path: str, chunk_size: int = 1000, chunk_overlap: int = 200) -
     loader = PyPDFLoader(file_path)
     pages = loader.load()
 
-    text_splitter = SpacyTextSplitter(
-        chunk_size=chunk_size,
-        chunk_overlap=chunk_overlap
+    from app.core.settings import APIKeySettings
+    embeddings = VoyageAIEmbeddings(
+        voyage_api_key=APIKeySettings().voyage_embeddings, 
+        model="voyage-3-large"
+    )
+
+    text_splitter = SemanticChunker(
+        embeddings,
+        breakpoint_threshold_type="percentile",
+        breakpoint_threshold_amount=60,
+        min_chunk_size=50,
     )
 
     all_chunks = []
@@ -40,8 +49,9 @@ def load_pdf(file_path: str, chunk_size: int = 1000, chunk_overlap: int = 200) -
                 )
             )
 
-    return all_chunks
+    # print("------ All chunks: ------ \n", all_chunks)
 
+    return all_chunks
 
 def handle_tool_error(state) -> dict:
     error = state.get("error")
