@@ -15,6 +15,11 @@ venv\Scripts\Activate.ps1
 # Install dependencies
 pip install -r requirements.txt
 
+#if this  not working, install this then install dependecies
+pip install thinc --no-build-isolation
+python -m pip install --upgrade pip setuptools wheel
+
+
 # Run the application
 uvicorn app.main:app --host 0.0.0.0 --port {port_number} --reload
 ```
