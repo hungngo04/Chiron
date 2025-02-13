@@ -43,7 +43,12 @@ class ExpertAgent(BaseAgent):
         logger.debug(f"{self.agent_name} handling new message state.")
 
         conversations = [SystemMessage(self.system_prompt)]
+
+        print("------ State in expert agent debugging ------\n", conversations)
+
         conversations.extend(state["messages"])
+
+        print("------ State in expert agent debugging 2------\n", conversations)
 
         # Forcing tool calls to search in the documents
         response = self._invoke_llm(conversations, is_tool_calls=True)
@@ -69,10 +74,15 @@ class ExpertAgent(BaseAgent):
 
         conversations = self._remove_system_message(conversations)
 
+        if self.agent_name == "application_procedural_agent" or self.agent_name == "analysis_reasoning_agent":
+            goto = "hint_only_evaluator"
+        else:
+            goto = END
+
         return Command(
             update={
                 "messages": conversations, 
                 "previous_agent": self.agent_name
             },
-            goto=END # TODO - Hung: Return to END for now. Later, define a clear node to return to.
+            goto=goto # TODO - Hung: Return to END for now. Later, define a clear node to return to.
         )

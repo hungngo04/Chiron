@@ -31,7 +31,12 @@ def load_pdf(file_path: str) -> List[Dict[str, str]]:
         model="voyage-3-large"
     )
 
-    text_splitter = SemanticChunker(embeddings)
+    text_splitter = SemanticChunker(
+        embeddings,
+        breakpoint_threshold_type="percentile",
+        breakpoint_threshold_amount=60,
+        min_chunk_size=50,
+    )
 
     all_chunks = []
     for page_doc in pages:
@@ -43,6 +48,8 @@ def load_pdf(file_path: str) -> List[Dict[str, str]]:
                     metadata=page_doc.metadata
                 )
             )
+
+    # print("------ All chunks: ------ \n", all_chunks)
 
     return all_chunks
 

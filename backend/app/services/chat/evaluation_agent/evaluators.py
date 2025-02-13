@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 
 from langchain_openai import ChatOpenAI
 from langgraph.graph import MessagesState, END
+from langchain_core.messages import HumanMessage
 from langgraph.types import Command
 
 from app.core.settings import OPENAI_API_KEY, ANTH_API_KEY, ModelSettings
@@ -50,7 +51,8 @@ class HintOnlyEvaluator:
         if is_hint_only:
             goto = END
         else:
-            goto = "conversational_redirector" 
+            goto = state["previous_agent"]
+            state["messages"].append(HumanMessage(content="The previous answer provided the whole answer. Please provide only a hint or a suggestion."))
 
         return Command(
             update={
