@@ -12,7 +12,7 @@ from qdrant_client import QdrantClient
 from qdrant_client.http.models import Distance, VectorParams
 
 from app.core.config import root_path
-from app.utils.helper import load_pdf
+from app.services.chat.utils.helper import load_pdf
 from app.models.qdrant_model import AddPDFRequest
 
 logger = logging.getLogger(__name__)
@@ -53,7 +53,7 @@ async def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
         qdclient.create_collection(collect_name)
 
         # Load and process PDF pages
-        pages = load_pdf(file_path, chunk_size=200, chunk_overlap=50)
+        pages = load_pdf(file_path)
         if not pages:
             raise ValueError("Failed to load the PDF document. Please check the file path or contents.")
 

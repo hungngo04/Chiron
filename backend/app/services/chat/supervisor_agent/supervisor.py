@@ -6,6 +6,7 @@ from langgraph.graph import MessagesState, END
 from langgraph.types import Command
 
 from app.core.settings import OPENAI_API_KEY, ANTH_API_KEY, ModelSettings
+from app.models.message_states import CustomMessageState
 
 members = [
     "recall_basic_knowledge_agent",
@@ -46,16 +47,10 @@ class SupervisorAgent:
             "5) evaluation_critique: Judging, assessing methods, critiquing positions or sources.\n"
             "6) creation_synthesis: Brainstorming, designing projects, generating new ideas.\n"
             "7) study_skills: Advice on study methods, memorization, self-assessment strategies.\n"
-            "8) fallback_agent: For questions that don’t fit any category above.\n\n"
-            # "Choose only one category. If the question has been fully answered, respond with FINISH.\n\n"
-            "Return JSON in this format only:\n"
-            "{\n"
-            '  "next": "<worker_name_or_FINISH>"\n'
-            "}\n"
-            "No extra text or explanation."
+            "8) fallback_agent: For questions that don’t fit any category above.\n"
         )
 
-    def route(self, state: MessagesState) -> Command[Literal[*members, "__end__"]]:
+    def route(self, state: CustomMessageState) -> Command[Literal[*members, "__end__"]]:
         """
         Reads the conversation so far (state), uses the LLM to choose the next worker,
         and returns a Command that either goes to that worker or ends the flow.
