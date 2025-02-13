@@ -53,6 +53,7 @@ class Chat(BaseModel):
     student_ID: str
     date_created: str
     class_ID: str
+    has_messages: bool = False
     messages: List[ChatMessage]
 
 class Material(BaseModel):

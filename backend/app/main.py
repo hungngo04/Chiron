@@ -1,7 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
 from app.core.database import connect_to_mongo, close_mongo_connection
-from app.routers import qdrant_routes, material_routes, chatbot_routes, mongodb_routes
+from app.routers.file_storage import material_routes, qdrant_routes
+from app.routers.chatbot import chatbot_routes
+from app.routers.common import common_routes
 
 app = FastAPI(
     title="TATopia backend",
@@ -23,7 +26,7 @@ app.include_router(qdrant_routes.add_pdf_to_storage_router)
 app.include_router(material_routes.bulk_upload_material_to_bulk_storage_router)
 app.include_router(chatbot_routes.messages_router)
 app.include_router(chatbot_routes.prompt_polishing_router)
-app.include_router(mongodb_routes.chiron_db_routes)
+app.include_router(common_routes.chiron_db_routes)
 
 @app.get("/")
 async def root():
