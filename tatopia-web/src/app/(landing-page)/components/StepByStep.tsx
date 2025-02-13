@@ -15,13 +15,13 @@ const steps = [
   {
     title: "Step 3",
     description: "The professor assigns created TAs to share it with students",
-    video_src: "/videos/Select added agents - Step 3.mov",
+    video_src: "/videos/Select added agents - Step 3.mp4",
   },
   {
     title: "Step 4",
     description:
       "The student asks a question, and—bam!—an answer with highlighted sources magically appears!",
-    video_src: "/videos/Step 4.mov",
+    video_src: "/videos/Step 4.mp4",
   },
 ];
 
