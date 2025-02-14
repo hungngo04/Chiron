@@ -72,6 +72,7 @@ class BaseAgent:
         logger.info("Processing tool calls in BaseAgent.")
         tool_messages = []
 
+        # tool_calls example:  [{'name': 'similarity_search_tool', 'args': {'query': 'proof by contrapositive', 'collect_name': 'test_docs'}, 'id': 'call_eZKNqNBpaKbYb3fdOGXi4iqk', 'type': 'tool_call'}]
         for call in tool_calls:
             tool_name = call.get('name')
             tool_args = call.get('args', {})
@@ -84,12 +85,16 @@ class BaseAgent:
             
             logger.debug(f"Invoking tool '{tool_name}' with args: {tool_args}")
             try:
-                tool_result = tool.invoke(tool_args)
+                tool_result = tool.invoke(tool_args) # tool_result is a list of strings
+                # print("------ Tool result ------\n", tool_result)
                 tool_message = ToolMessage(
-                    content=str(tool_result),
+                    content=tool_result,
                     tool_call_id=tool_id,
                     name=tool_name
                 )
+
+                # print("------ Tool message ------\n", tool_message) # content was converted to a string representation of a list of strings
+                # print("------ Content as list: ------\n", tool_message.content)
                 tool_messages.append(tool_message)
             except Exception as e:
                 logger.exception(f"Error invoking tool '{tool_name}': {e}")
@@ -111,7 +116,7 @@ class BaseAgent:
         return conversations
     
     @staticmethod
-    def _create_assistant_message(content: str, agent_name: str, tool_results) -> dict:
+    def _create_assistant_message(content: str, agent_name: str, tool_results: List[str]) -> dict:
         """
         Constructs a standardized assistant message dictionary with metadata.
 

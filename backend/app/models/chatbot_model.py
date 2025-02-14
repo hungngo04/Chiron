@@ -20,7 +20,7 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     response: str
     agent_name: str
-    tool_results: List[ToolMessage]
+    tool_results: List[str]
 
 class Message(BaseModel):
     role: str
