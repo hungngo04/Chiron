@@ -4,11 +4,17 @@ from passlib.context import CryptContext
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 mock_users_db = {
-    "user": {
-        "username": "user",
+    "professor": {
+        "username": "professor",
         "password": pwd_context.hash("password"),  # Hash the stored password
-        "email": "user@example.com",
-        "role": "user"
+        "email": "prof@example.com",
+        "role": "professor"
+    },
+    "student": {
+        "username": "student",
+        "password": pwd_context.hash("password"),  # Hash the stored password
+        "email": "stud@example.com",
+        "role": "student"
     },
     "admin": {
         "username": "admin",

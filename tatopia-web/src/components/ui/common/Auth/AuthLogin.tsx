@@ -2,10 +2,10 @@ import React, { useState } from "react";
 import "./AuthLogin.css";
 
 interface AuthProps {
-  onLoginSuccess: (token: string) => void;
+  onLoginSuccess: () => void;
 }
 
-const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
+const AuthLogin: React.FC<AuthProps> = ({ onLoginSuccess }) => {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -26,15 +26,18 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
           username,
           password,
         }),
+        credentials: "include",
       });
 
       if (response.ok) {
         const data = await response.json();
-        onLoginSuccess(data.access_token);
+        console.log(data); // Print out successful login
+        onLoginSuccess();
       } else {
         setError("Invalid username or password");
       }
     } catch (error) {
+      console.error(error);
       setError("Something went wrong. Please try again.");
     } finally {
       setLoading(false);
@@ -72,4 +75,4 @@ const Auth: React.FC<AuthProps> = ({ onLoginSuccess }) => {
   );
 };
 
-export default Auth;
+export default AuthLogin;

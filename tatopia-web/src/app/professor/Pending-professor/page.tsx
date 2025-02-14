@@ -5,8 +5,9 @@ import Navigation from "../../(landing-page)/components/Navigation";
 import { PendingContent } from "../../(landing-page)/components/PendingContent";
 import { Separator } from "../../(landing-page)/components/Separator";
 import "./page.css";
-import Auth from "../../Auth/AuthLogin";
+import AuthLogin from "../../../components/ui/common/Auth/AuthLogin";
 
+// TODO: Add logout in some page
 const PendingProfessor = () => {
   const stepOneRef = useRef<HTMLDivElement | null>(null);
 
@@ -24,10 +25,11 @@ const PendingProfessor = () => {
   ));
   BackgroundVideo.displayName = "BackgroundVideo";
 
-  const handleLoginSuccess = (token: string) => {
-    console.log("Login successful, token:", token);
-    // Handle login success, e.g., store the token, redirect to another page, etc.
+  const handleLoginSuccess = () => {
+    console.log("Login successful, token:");
+    // TODO: Handle login success, e.g. redirect to another page, etc.
   };
+
   return (
     <div className="homepage-container">
       <div id="background-video">
@@ -47,10 +49,10 @@ const PendingProfessor = () => {
       <div className="separator">
         <Separator />
         <div ref={stepOneRef}>
-        <Auth onLoginSuccess={handleLoginSuccess} />
+          <AuthLogin onLoginSuccess={handleLoginSuccess} />
+        </div>
       </div>
     </div>
-  </div>
   );
 };
 

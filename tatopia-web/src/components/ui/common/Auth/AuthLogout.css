@@ -1,0 +1,21 @@
+/* Logout Button Styling */
+.auth-logout-button {
+  width: 100%;
+  padding: 10px;
+  background: #d32f2f; /* Red color for logout */
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.auth-logout-button:hover {
+  background: #b71c1c; /* Darker red */
+}
+
+.auth-logout-button:disabled {
+  background: #4b0082;
+  cursor: not-allowed;
+}
