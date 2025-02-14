@@ -7,7 +7,7 @@ import { Features } from "./components/Features";
 import { SectionTitle } from "./components/SectionTitle";
 import { StepByStep } from "./components/StepByStep";
 import { Separator } from "./components/Separator";
-import "./Homepage.css";
+import "./HomePage.css";
 
 export const HomePage = () => {
   const stepOneRef = useRef<HTMLDivElement | null>(null);

@@ -1,11 +1,8 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import "./styles/student-chat-box.css"; // Import global CSS
-
 import Image from "next/image";
-import StudentIcon from "../../../lib/icons/changmin.png";
-import AiIcon from "../../../lib/icons/chat-icon.png";
+import "./ChatBox.css"; // Ensure global styles are in `_app.tsx` or properly handled
 
 export interface ChatMessage {
   id: string | number;
@@ -20,21 +17,22 @@ interface ChatBoxProps {
   onSendMessage: (message: string) => Promise<void>;
 }
 
+// TODO: Properly use CSS modules here
 const ChatBox: React.FC<ChatBoxProps> = ({ messages, onSendMessage }) => {
   const [inputMessage, setInputMessage] = useState("");
   const chatBoxRef = useRef<HTMLDivElement>(null);
 
-  // Function to scroll to the bottom whenever messages change
+  // Scroll to bottom when messages update
   useEffect(() => {
     if (chatBoxRef.current) {
       chatBoxRef.current.scrollTop = chatBoxRef.current.scrollHeight;
     }
-  }, [messages]); // Runs whenever messages change
+  }, [messages]);
 
   const handleSendMessage = async () => {
     if (inputMessage.trim() !== "") {
-      await onSendMessage(inputMessage);
       setInputMessage("");
+      await onSendMessage(inputMessage);
     }
   };
 
@@ -44,19 +42,23 @@ const ChatBox: React.FC<ChatBoxProps> = ({ messages, onSendMessage }) => {
         {messages.map((message) => (
           <div
             key={message.id}
-            className={
-              "messageBubble " +
-              (message.role === "student" ? "studentBubble" : "aiBubble")
-            }
+            className={`messageBubble ${
+              message.role === "student" ? "studentBubble" : "aiBubble"
+            }`}
           >
             <div className="chatProfile">
               <div className="avatar">
                 <div className="avatar-img">
                   <Image
-                    src={message.role === "student" ? StudentIcon : AiIcon}
+                    src={
+                      message.role === "student"
+                        ? "/icons/changmin.png"
+                        : "/icons/chat-icon.png"
+                    }
                     alt={`${message.role} icon`}
                     width={24}
                     height={24}
+                    priority
                   />
                 </div>
               </div>
@@ -72,7 +74,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({ messages, onSendMessage }) => {
         ))}
       </div>
 
-      {/* Input Box for Sending Messages */}
+      {/* Input Box */}
       <div className="chatInputContainer">
         <input
           type="text"

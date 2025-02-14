@@ -2,7 +2,7 @@
 import os
 from dotenv import load_dotenv
 
-from app.services.tools import similarity_search_tool
+from app.services.chat.tool.tools import similarity_search_tool
 from app.core.config import root_path
 
 dotenv_path = os.path.join(root_path, ".env")
@@ -16,6 +16,8 @@ LANGSMITH_ENDPOINT = os.getenv("LANGSMITH_ENDPOINT")
 LANGSMITH_API_KEY = os.getenv("LANGSMITH_API_KEY")
 LANGSMITH_PROJECT = os.getenv("LANGSMITH_PROJECT")
 VOYAGE_EMBEDDINGS_API_KEY = os.getenv("VOYAGE_EMBEDDINGS_API_KEY")
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
+MONGODB_CONNECTION_STRING = os.getenv("MONGODB_CONNECTION_STRING")
 
 os.environ["OPENAI_API_KEY"] = OPENAI_API_KEY if OPENAI_API_KEY else ""
 os.environ["ANTH_API_KEY"] = ANTH_API_KEY if ANTH_API_KEY else ""
@@ -27,6 +29,8 @@ os.environ["LANGSMITH_PROJECT"] = LANGSMITH_PROJECT
 class APIKeySettings:
     def __init__(self):
         self.voyage_embeddings = VOYAGE_EMBEDDINGS_API_KEY
+        self.qdrant_api = QDRANT_API_KEY
+        self.mongodb_connection_string = MONGODB_CONNECTION_STRING
 
 class ModelSettings:
     def __init__(self):

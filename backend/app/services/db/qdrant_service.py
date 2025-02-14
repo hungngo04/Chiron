@@ -1,5 +1,6 @@
 import os
 import logging
+import validators
 from uuid import uuid4
 from typing import List
 
@@ -11,13 +12,13 @@ from qdrant_client import QdrantClient
 from qdrant_client.http.models import Distance, VectorParams
 
 from app.core.config import root_path
-from app.utils.helper import load_pdf
+from app.services.chat.utils.helper import load_pdf
 from app.models.qdrant_model import AddPDFRequest
 
 logger = logging.getLogger(__name__)
 
 # TODO: make this more general for specific embeddings and models.
-def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
+async def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
     """
     Adds a PDF to a Qdrant collection by processing its content into embeddings.
 
@@ -48,11 +49,11 @@ def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
         )
 
         # Initialize Qdrant client
-        qdclient = QDClient(os.path.join(root_path, "qdrant_storage"))
+        qdclient = QDClient("https://14c45e7d-8915-4ddf-9c53-a5505ed60ba9.europe-west3-0.gcp.cloud.qdrant.io", APIKeySettings().qdrant_api)
         qdclient.create_collection(collect_name)
 
         # Load and process PDF pages
-        pages = load_pdf(file_path, chunk_size=200, chunk_overlap=50)
+        pages = load_pdf(file_path)
         if not pages:
             raise ValueError("Failed to load the PDF document. Please check the file path or contents.")
 
@@ -68,19 +69,17 @@ def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
     
 
 class QDClient:
-    def __init__(self, db_path: str):
-        """Initialize the local Qdrant client."""
+    def __init__(self, cloud_path: str, api_key_str: str):
+        """Initialize the Qdrant cloud client."""
         try:
-            if not os.path.exists(db_path):
-                raise ValueError(f"The directory '{db_path}' does not exist.")
-            if not os.path.isdir(db_path):
-                raise ValueError(f"'{db_path}' is not a directory.")
+            if not validators.url(cloud_path):
+                raise ValueError(f"The cloud url '{cloud_path}' is not valid.")
         
         except ValueError as e:
             logger.exception(f"Invalid path: {e}")
             raise
 
-        self.client = QdrantClient(path=db_path)
+        self.client = QdrantClient(url=cloud_path, api_key=api_key_str)
 
     def create_collection(self, collect_name: str) -> str:
         """

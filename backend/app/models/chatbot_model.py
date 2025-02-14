@@ -4,6 +4,11 @@ from datetime import datetime
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
+class CustomizedToolMessage(BaseModel):
+    content: List[str]
+    tool_call_id: str
+    name: str
+
 class ChatGeneration(BaseModel):
     thread_id: str
     
@@ -34,4 +39,3 @@ class PromptPolishingRequest(BaseModel):
     
 class PromptPolishingResponse(BaseModel):
     polished_response: str
-

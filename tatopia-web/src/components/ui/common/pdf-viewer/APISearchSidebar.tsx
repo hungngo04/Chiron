@@ -27,31 +27,26 @@ const SearchSidebar: React.FC<SearchSidebarProps> = ({
     SearchStatus.NotSearchedYet
   );
   const [matches, setMatches] = React.useState<Match[]>([]);
-  const [keyword, setKeyword] = React.useState("");
+  // const [keyword, setKeyword] = React.useState("");
   const searchRef = React.useRef<RenderSearchProps | null>(null);
 
+  // TODO: Improve so that it can return multiple results (Chang Min)
+  // REACT HOOKS (useEffect) ========================================
   // Automatically update keyword and trigger search when toolResultsContent updates
   React.useEffect(() => {
     if (toolResultsContent && searchRef.current) {
       console.log("Updating search keyword:", toolResultsContent);
-      searchRef.current.setKeyword(toolResultsContent[0]);
-      setKeyword(toolResultsContent[0]);
-    }
-  }, [toolResultsContent]);
-
-  // Automatically search when the keyword updates
-  React.useEffect(() => {
-    if (keyword && searchRef.current) {
-      console.log("Starting search for:", keyword);
       setSearchStatus(SearchStatus.Searching);
-
-      searchRef.current.search().then((matches) => {
-        console.log(`Found ${matches.length} results for "${keyword}"`);
+      // searchRef.current.setKeyword(toolResultsContent[0]);
+      // setKeyword(toolResultsContent[0]);
+      searchPluginInstance.highlight(toolResultsContent).then((matches) => {
+        // console.log(`Found ${matches.length} results for "${keyword}"`);
         setSearchStatus(SearchStatus.FoundResults);
         setMatches(matches);
+        console.log(matches);
       });
     }
-  }, [keyword]);
+  }, [toolResultsContent]);
 
   // Process search result
   const renderMatchSample = (match: Match) => {
@@ -79,12 +74,8 @@ const SearchSidebar: React.FC<SearchSidebarProps> = ({
     <searchPluginInstance.Search>
       {(renderSearchProps: RenderSearchProps) => {
         searchRef.current = renderSearchProps;
-        const {
-          currentMatch,
-          jumpToMatch,
-          jumpToNextMatch,
-          jumpToPreviousMatch,
-        } = renderSearchProps;
+        const { jumpToMatch, jumpToNextMatch, jumpToPreviousMatch } =
+          searchPluginInstance;
 
         return (
           <div
@@ -119,7 +110,8 @@ const SearchSidebar: React.FC<SearchSidebarProps> = ({
                           marginRight: ".5rem",
                         }}
                       >
-                        Found {matches.length} results
+                        {/* TODO: Adjust the number here to support multiple results */}
+                        Found 1 results
                       </div>
                       <div style={{ marginLeft: "auto", marginRight: ".5rem" }}>
                         <MinimalButton onClick={jumpToPreviousMatch}>
@@ -138,7 +130,7 @@ const SearchSidebar: React.FC<SearchSidebarProps> = ({
                         padding: ".5rem 1rem",
                       }}
                     >
-                      {matches.map((match, index) => (
+                      {matches.slice(0, 1).map((match, index) => (
                         <div key={index} style={{ margin: "1rem 0" }}>
                           <div
                             style={{
@@ -161,9 +153,8 @@ const SearchSidebar: React.FC<SearchSidebarProps> = ({
                           <div
                             style={{
                               backgroundColor:
-                                currentMatch === index + 1
-                                  ? "rgba(0, 0, 0, .1)"
-                                  : "",
+                                // currentMatch === index + 1
+                                "rgba(0, 0, 0, .1)",
                               border: "1px solid rgba(0, 0, 0, .2)",
                               borderRadius: ".25rem",
                               cursor: "pointer",
