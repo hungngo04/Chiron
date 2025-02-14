@@ -9,5 +9,3 @@ import HomePage from "./(landing-page)/HomePage";
 export default function Page() {
   return <HomePage />;
 }
-
-
