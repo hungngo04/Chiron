@@ -5,7 +5,9 @@ import Navigation from "../../(landing-page)/components/Navigation";
 import { PendingContent } from "../../(landing-page)/components/PendingContent";
 import { Separator } from "../../(landing-page)/components/Separator";
 import "./page.css";
+import AuthLogin from "../../../components/ui/common/Auth/AuthLogin";
 
+// TODO: Add logout in some page
 const PendingProfessor = () => {
   const stepOneRef = useRef<HTMLDivElement | null>(null);
 
@@ -17,11 +19,16 @@ const PendingProfessor = () => {
 
   const BackgroundVideo = memo(() => (
     <video id="background-video" autoPlay muted loop playsInline preload="auto">
-      <source src="/videos/background.mp4" type="video/mp4" />
+      <source src="public/videos/background.mp4" type="video/mp4" />
       Your browser does not support the video tag.
     </video>
   ));
   BackgroundVideo.displayName = "BackgroundVideo";
+
+  const handleLoginSuccess = () => {
+    console.log("Login successful, token:");
+    // TODO: Handle login success, e.g. redirect to another page, etc.
+  };
 
   return (
     <div className="homepage-container">
@@ -41,6 +48,9 @@ const PendingProfessor = () => {
 
       <div className="separator">
         <Separator />
+        <div ref={stepOneRef}>
+          <AuthLogin onLoginSuccess={handleLoginSuccess} />
+        </div>
       </div>
     </div>
   );

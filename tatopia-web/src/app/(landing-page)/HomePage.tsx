@@ -20,7 +20,7 @@ export const HomePage = () => {
 
   const BackgroundVideo = memo(() => (
     <video id="background-video" autoPlay muted loop playsInline preload="auto">
-      <source src="/videos/background.mp4" type="video/mp4" />
+      <source src="public/videos/background.mp4" type="video/mp4" />
       Your browser does not support the video tag.
     </video>
   ));
