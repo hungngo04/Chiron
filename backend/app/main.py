@@ -27,6 +27,7 @@ app.include_router(material_routes.bulk_upload_material_to_bulk_storage_router)
 app.include_router(chatbot_routes.messages_router)
 app.include_router(chatbot_routes.prompt_polishing_router)
 app.include_router(common_routes.chiron_db_routes)
+app.include_router(auth.auth_router)
 
 @app.get("/")
 async def root():
