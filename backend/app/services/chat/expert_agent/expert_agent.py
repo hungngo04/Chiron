@@ -44,11 +44,7 @@ class ExpertAgent(BaseAgent):
 
         conversations = [SystemMessage(self.system_prompt)]
 
-        print("------ State in expert agent debugging ------\n", conversations)
-
         conversations.extend(state["messages"])
-
-        print("------ State in expert agent debugging 2------\n", conversations)
 
         # Forcing tool calls to search in the documents
         response = self._invoke_llm(conversations, is_tool_calls=True)
@@ -60,8 +56,6 @@ class ExpertAgent(BaseAgent):
         conversations.extend(tool_messages)
 
         conversations.append(HumanMessage(content="Now provide a final answer."))
-
-        print("Current conversation state: \n", conversations)
 
         final_response = self._invoke_llm(conversations, is_tool_calls=False)
 

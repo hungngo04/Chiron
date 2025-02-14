@@ -1,3 +1,4 @@
+import logging
 from typing import Literal
 from typing_extensions import TypedDict
 
@@ -7,6 +8,8 @@ from langgraph.types import Command
 
 from app.core.settings import OPENAI_API_KEY, ANTH_API_KEY, ModelSettings
 from app.models.message_states import CustomMessageState
+
+logger = logging.getLogger(__name__)
 
 members = [
     "recall_basic_knowledge_agent",
@@ -66,7 +69,7 @@ class SupervisorAgent:
         try:
             response = self.llm.with_structured_output(RouterOutput).invoke(messages)
         except Exception as e:
-            print(f"Error invoking LLM: {e}")
+            logger.debug(f"Error invoking LLM: {e}")
             return Command(goto="fallback_agent")  # Ensure a safe default
 
         # Get the next step
@@ -77,7 +80,7 @@ class SupervisorAgent:
             return Command(goto=END)
 
         if goto not in self.members:
-            print(f"Unexpected routing output: {goto}, using fallback_agent.")
+            logger.debug(f"Unexpected routing output: {goto}, using fallback_agent.")
             goto = "fallback_agent"
 
         return Command(goto=goto)
