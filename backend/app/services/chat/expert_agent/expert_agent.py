@@ -44,15 +44,15 @@ class ExpertAgent(BaseAgent):
 
         conversations = [SystemMessage(self.system_prompt)]
 
-        print("------ State in expert agent debugging ------\n", conversations)
-
         conversations.extend(state["messages"])
-
-        print("------ State in expert agent debugging 2------\n", conversations)
 
         # Forcing tool calls to search in the documents
         response = self._invoke_llm(conversations, is_tool_calls=True)
+
         tool_messages = self._execute_tool_calls(response.tool_calls)
+
+        # print("------ Tool messages content in expert agent------\n", tool_messages[0].content)
+        # print("------ Tool messages content passing into AIMessage ------\n", response.tool_calls)
 
         conversations.append(
             AIMessage(content=response.content, tool_calls=response.tool_calls)
@@ -61,14 +61,13 @@ class ExpertAgent(BaseAgent):
 
         conversations.append(HumanMessage(content="Now provide a final answer."))
 
-        print("Current conversation state: \n", conversations)
-
         final_response = self._invoke_llm(conversations, is_tool_calls=False)
 
+        # TODO: Modify the tool_results later to support multiple tool calls
         assistant_message = self._create_assistant_message(
             content=final_response.content,
             agent_name=self.agent_name,
-            tool_results=tool_messages if tool_messages else []
+            tool_results=tool_messages[0].content if tool_messages else [] # this is a list of strings
         )
         conversations.append(assistant_message)
 

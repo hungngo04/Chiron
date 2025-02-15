@@ -2,7 +2,7 @@ from typing import List, Dict
 
 from langgraph.prebuilt import ToolNode
 from langchain_voyageai import VoyageAIEmbeddings
-from langchain_experimental.text_splitter import SemanticChunker
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.messages import ToolMessage
 from langchain_core.runnables import RunnableLambda
 from langchain_community.document_loaders import PyPDFLoader
@@ -31,11 +31,10 @@ def load_pdf(file_path: str) -> List[Dict[str, str]]:
         model="voyage-3-large"
     )
 
-    text_splitter = SemanticChunker(
-        embeddings,
-        breakpoint_threshold_type="percentile",
-        breakpoint_threshold_amount=60,
-        min_chunk_size=50,
+    text_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=512,      # Adjust this to control chunk length
+        chunk_overlap=150,    # Optional overlap to preserve context
+        length_function=len,  # Use standard length measurement
     )
 
     all_chunks = []
@@ -48,8 +47,6 @@ def load_pdf(file_path: str) -> List[Dict[str, str]]:
                     metadata=page_doc.metadata
                 )
             )
-
-    # print("------ All chunks: ------ \n", all_chunks)
 
     return all_chunks
 
