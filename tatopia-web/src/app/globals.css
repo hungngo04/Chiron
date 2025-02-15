@@ -1,16 +1,21 @@
+/* Root Theme Variables */
 :root {
-  --background: #f6e6e6;
-  --foreground: #f5f5f5;
   --primary-color: #240045;
   --secondary-color: #214b8f;
   --accent-color: #dad4df;
-  --font-geist-sans: 'Geist', sans-serif;
-  --font-geist-mono: 'Geist Mono', monospace;
-  --font-inter: 'Inter', sans-serif;
-  --font-roboto: 'Roboto', sans-serif;
+
+  /* Fonts */
+  --font-geist-sans: "Geist", sans-serif;
+  --font-geist-mono: "Geist Mono", monospace;
+  --font-inter: "Inter", sans-serif;
+  --font-roboto: "Roboto", sans-serif;
   --font-archivo: "Archivo", sans-serif;
+
+  /* Default Font */
+  --default-font: var(--font-inter);
 }
 
+/* Dark Mode Support */
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #090909;
@@ -18,47 +23,49 @@
   }
 }
 
-html, body {
-  /* width: 100%; */
-  height: 100%;
-  overflow-x: hidden; /* Ensure no horizontal scroll */
-  overflow-y: auto; /* Allow vertical scrolling */
-  font-family: var(--font-inter);
-  padding: 0;
-  margin: 0;
-}
+/* Global Reset */
 * {
   box-sizing: border-box;
   padding: 0;
   margin: 0;
 }
-a {
-  color: var(--primary-color);
-  text-decoration: none;
-  transition: color 0.3s ease-in-out;
+
+/* Base Styles */
+html,
+body {
+  height: 100%;
+  overflow-x: hidden; /* Ensure no horizontal scroll */
+  overflow-y: auto; /* Allow vertical scrolling */
+  font-family: var(--default-font);
+  background-color: var(--background);
+  color: var(--foreground);
+  transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
 }
 
-a:hover {
-  color: var(--secondary-color);
-}
-
-
+/* Centered Page Layout */
 body {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  /* padding-top: 20px; Adjust this value as needed */
-  transition: all 0.3s ease-in-out;
 }
 
-* {
-  box-sizing: border-box;
-  padding: 0;
-  /* margin: 12; */
+/* Text Styles */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+div {
+  font-family: var(--default-font);
 }
 
+/* Links */
 a {
+  font-family: var(--default-font);
   color: var(--primary-color);
   text-decoration: none;
   transition: color 0.3s ease-in-out;
@@ -68,10 +75,51 @@ a:hover {
   color: var(--secondary-color);
 }
 
+/* Buttons */
+button,
+a.btn {
+  font-family: var(--default-font); /* Ensures consistent font */
+  display: inline-block;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  transition: all 0.3s ease-in-out;
+}
+
+button:hover,
+a.btn:hover {
+  background: var(--secondary-color);
+  box-shadow: 0px 0px 15px rgba(59, 130, 246, 0.5);
+}
+
+/* Secondary Button */
+button.secondary,
+a.btn.secondary {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--primary-color);
+}
+
+button.secondary:hover,
+a.btn.secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--secondary-color);
+}
+
+/* Smooth Scroll */
+html {
+  scroll-behavior: smooth;
+}
+
 /* Custom Scrollbar */
-/* ::-webkit-scrollbar {
-  width: 0px;
-} */
+::-webkit-scrollbar {
+  width: 8px;
+}
 
 ::-webkit-scrollbar-track {
   background: #1e1e1e;
@@ -86,11 +134,6 @@ a:hover {
   background: var(--accent-color);
 }
 
-/* Smooth Animations */
-button, a {
-  transition: all 0.3s ease-in-out;
-}
-
 /* Shadows & Glows */
 .shadow-glow {
   box-shadow: 0px 0px 20px rgba(183, 148, 244, 0.4);
@@ -100,7 +143,7 @@ button, a {
   box-shadow: 0px 0px 30px rgba(183, 148, 244, 0.6);
 }
 
-/* Containers */
+/* Container Styling */
 .container {
   width: 90%;
   max-width: 1200px;
@@ -108,32 +151,9 @@ button, a {
   padding: 2rem 0;
 }
 
-/* Button Styles */
-.button {
-  display: inline-block;
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 600;
-  text-align: center;
-  cursor: pointer;
-  background: var(--primary-color);
-  color: white;
-  border: none;
-  transition: all 0.3s ease-in-out;
-}
-
-.button:hover {
-  background: var(--secondary-color);
-  box-shadow: 0px 0px 15px rgba(59, 130, 246, 0.5);
-}
-
-.button.secondary {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid var(--primary-color);
-}
-
-.button.secondary:hover {
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid var(--secondary-color);
+/* Responsive Design */
+@media screen and (max-width: 768px) {
+  .container {
+    width: 95%;
+  }
 }

@@ -1,50 +1,79 @@
 import React from "react";
-import "./CourseCard.css";
-import HumanIcon from "../../../public/human-icon.svg";
-import CalendarIcon from "../../../public/calendar-icon.svg";
-import TimeIcon from "../../../public/time-icon.svg";
-import LocationIcon from "../../../public/location-icon.svg";
+import styles from "./CourseCard.module.css";
+import Image from "next/image";
 import { CardColors } from "../styles/templates";
 
+// Use absolute paths since `public` is at the root level
+const HumanIcon = "/icons/human-icon.svg";
+const CalendarIcon = "/icons/calendar-icon.svg";
+const TimeIcon = "/icons/time-icon.svg";
+const LocationIcon = "/icons/location-icon.svg";
+
 interface CourseCardProps {
-  cardColor?: string; // Define the type of cardColor, assuming it is a string.
+  courseName: string;
+  professor: string;
+  schedule?: string;
+  time?: string;
+  location?: string;
+  cardColor?: string;
 }
 
 const CourseCard: React.FC<CourseCardProps> = ({
+  courseName,
+  professor,
+  schedule = "TBA",
+  time = "TBA",
+  location = "TBA",
   cardColor = CardColors.LIGHT_BLUE,
 }) => {
   return (
-    <div className="course-card" style={{ backgroundColor: cardColor }}>
-      <div className="course-name">
-        <h4>Graphic Fundamentals - ART101</h4>
+    <div className={styles.courseCard} style={{ backgroundColor: cardColor }}>
+      <div className={styles.courseName}>
+        <h4>{courseName}</h4>
       </div>
-      <div className="divider">
+      <div className={styles.divider}>
         <hr />
       </div>
-      <div className="course-information">
-        <div className="information-line">
-          <div className="info-icon">
-            <HumanIcon />
-          </div>
-          <div className="text-info">Dr. Smith</div>
+      <div className={styles.courseInformation}>
+        <div className={styles.informationLine}>
+          <Image
+            src={HumanIcon}
+            alt="Professor Icon"
+            width={20}
+            height={20}
+            className={styles.infoIcon}
+          />
+          <span className={styles.textInfo}>{professor}</span>
         </div>
-        <div className="information-line">
-          <div className="info-icon">
-            <CalendarIcon />
-          </div>
-          <div className="text-info">Monday & Wednesday</div>
+        <div className={styles.informationLine}>
+          <Image
+            src={CalendarIcon}
+            alt="Schedule Icon"
+            width={20}
+            height={20}
+            className={styles.infoIcon}
+          />
+          <span className={styles.textInfo}>{schedule}</span>
         </div>
-        <div className="information-line">
-          <div className="info-icon">
-            <TimeIcon />
-          </div>
-          <div className="text-info">9:00 AM - 10:30 AM</div>
+        <div className={styles.informationLine}>
+          <Image
+            src={TimeIcon}
+            alt="Time Icon"
+            width={20}
+            height={20}
+            className={styles.infoIcon}
+          />
+          <span className={styles.textInfo}>{time}</span>
         </div>
-        <div className="information-line">
-          <div className="info-icon">
-            <LocationIcon />
-          </div>
-          <div className="text-info">Design Studio A</div>
+        <div className={styles.informationLine}>
+          <Image
+            src={LocationIcon}
+            alt="Location Icon"
+            width={20}
+            height={20}
+            className={styles.infoIcon}
+          />
+          <span className={styles.textInfo}>{location}</span>
         </div>
       </div>
     </div>

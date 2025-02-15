@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useRef, useCallback, memo } from "react";
-import Navigation from "../../(landing-page)/components/Navigation";
-import { PendingContent } from "../../(landing-page)/components/PendingContent";
-import { Separator } from "../../(landing-page)/components/Separator";
+import Navigation from "../../../components/ui/common/(landing-page)/components/Navigation";
+import { PendingContent } from "../../../components/ui/common/(landing-page)/components/PendingContent";
+import { Separator } from "../../../components/ui/common/(landing-page)/components/Separator";
 import "./page.css";
 import AuthLogin from "../../../components/ui/common/auth/AuthLogin";
 

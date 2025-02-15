@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import "./ExamBoard.css";
+import styles from "./ExamBoard.module.css";
 import { KeyboardArrowUp, KeyboardArrowDown } from "@mui/icons-material";
 
 type Exam = {
@@ -18,66 +18,12 @@ type SortConfig = {
   direction: "asc" | "desc";
 };
 
-const ExamBoard: React.FC = () => {
-  const [exams, setExams] = useState<Exam[]>([
-    {
-      name: "Graphic Design Fundamentals",
-      course: "ART101",
-      date: "Jan 25, 2024",
-      time: "10:00 AM",
-      location: "Design Studio A",
-      status: "Completed",
-    },
-    {
-      name: "Digital Illustration",
-      course: "ART103",
-      date: "Feb 5, 2024",
-      time: "02:00 PM",
-      location: "Computer Lab 2",
-      status: "Completed",
-    },
-    {
-      name: "UX/UI Design Principles",
-      course: "UXD301",
-      date: "Mar 10, 2024",
-      time: "01:00 PM",
-      location: "Design Lab 1",
-      status: "Upcoming",
-    },
-    {
-      name: "History of Design Essay",
-      course: "ART101",
-      date: "Apr 2, 2024",
-      time: "09:45 AM",
-      location: "Lecture Hall B",
-      status: "Upcoming",
-    },
-    {
-      name: "Product Design Prototype",
-      course: "ITD201",
-      date: "May 15, 2024",
-      time: "11:15 AM",
-      location: "Prototype Lab",
-      status: "Upcoming",
-    },
-    {
-      name: "Color Theory and Application",
-      course: "ART103",
-      date: "June 8, 2024",
-      time: "02:15 PM",
-      location: "Design Studio B",
-      status: "Upcoming",
-    },
-    {
-      name: "",
-      course: "ART202",
-      date: "Nov 20, 2024",
-      time: "2:00 PM",
-      location: "Design Studio B",
-      status: "Upcoming",
-    },
-  ]);
+interface ExamBoardProps {
+  exams: Exam[];
+}
 
+const ExamBoard: React.FC<ExamBoardProps> = ({ exams: initialExams }) => {
+  const [exams, setExams] = useState<Exam[]>(initialExams);
   const [sortConfig, setSortConfig] = useState<SortConfig>({
     key: null,
     direction: "asc",
@@ -112,29 +58,19 @@ const ExamBoard: React.FC = () => {
   };
 
   return (
-    <div className="exam-board">
+    <div className={styles.examBoard}>
       <h2>Exam Board</h2>
-      <table className="exam-table">
+      <table className={styles.examTable}>
         <thead>
           <tr>
-            <th onClick={() => sortTable("name")}>
-              Exam Name <span>{getSortIcon("name")}</span>
-            </th>
-            <th onClick={() => sortTable("course")}>
-              Course <span>{getSortIcon("course")}</span>
-            </th>
-            <th onClick={() => sortTable("date")}>
-              Date <span>{getSortIcon("date")}</span>
-            </th>
-            <th onClick={() => sortTable("time")}>
-              Time <span>{getSortIcon("time")}</span>
-            </th>
-            <th onClick={() => sortTable("location")}>
-              Location <span>{getSortIcon("location")}</span>
-            </th>
-            <th onClick={() => sortTable("status")}>
-              Status <span>{getSortIcon("status")}</span>
-            </th>
+            {["name", "course", "date", "time", "location", "status"].map(
+              (key) => (
+                <th key={key} onClick={() => sortTable(key as keyof Exam)}>
+                  {key.charAt(0).toUpperCase() + key.slice(1)}{" "}
+                  <span>{getSortIcon(key as keyof Exam)}</span>
+                </th>
+              )
+            )}
           </tr>
         </thead>
         <tbody>
@@ -146,7 +82,11 @@ const ExamBoard: React.FC = () => {
               <td>{exam.time}</td>
               <td>{exam.location}</td>
               <td>
-                <span className={`status ${exam.status.toLowerCase()}`}>
+                <span
+                  className={`${styles.status} ${
+                    styles[exam.status.toLowerCase()]
+                  }`}
+                >
                   {exam.status}
                 </span>
               </td>
