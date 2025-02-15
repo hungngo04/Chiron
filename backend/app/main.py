@@ -26,7 +26,7 @@ app.include_router(qdrant_routes.add_pdf_to_storage_router)
 app.include_router(material_routes.bulk_upload_material_to_bulk_storage_router)
 app.include_router(chatbot_routes.messages_router)
 app.include_router(chatbot_routes.prompt_polishing_router)
-app.include_router(common_routes.chiron_db_routes)
+app.include_router(common_routes.chiron_db_router)
 app.include_router(auth_routes.auth_router)
 
 @app.get("/")
