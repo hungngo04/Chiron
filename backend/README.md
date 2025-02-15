@@ -28,6 +28,10 @@ uvicorn app.main:app --host 0.0.0.0 --port {port_number} --reload
 
 Send a POST request to the `/add_pdf_to_storage` endpoint with the AddPDFRequest body structure (models folder)
 
+# How to terminate a running server 8000
+lsof -i :8000
+kill -9 PID number
+
 # Update the requirement list
 
 Download pipreqs using

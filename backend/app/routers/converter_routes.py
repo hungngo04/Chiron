@@ -1,36 +1,42 @@
 import os
 import uuid
 import logging
+import shutil
 from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 from fastapi.responses import FileResponse
-
-# Import the conversion function
-# Make sure your converter.py has: convert_to_pdf(input_path, extension, storage_folder) -> str
-from app.services.converter import convert_to_pdf
+from app.services.db.converter import convert_to_pdf
 
 logger = logging.getLogger(__name__)
 
 pdf_conversion_router = APIRouter(prefix="/convert_file", tags=["PDF Management"])
 
+STORAGE_FOLDER = os.getenv("backend/pdf_storage", "pdf_storage")
+
 @pdf_conversion_router.post("/")
 async def convert_file_endpoint(
     file: UploadFile = File(...),
-    file_name: str = Form(...)
+    file_name: str = Form(None)  
 ):
     """
-    Upload a file, convert it to PDF, store it locally, and return the PDF as response.
+    Upload a file, convert it to PDF, store it locally, and return the PDF as a response.
     """
+    logger.info(f"Received file: {file.filename}, file_name: {file_name}")
+    
     try:
         extension = file.filename.split('.')[-1].lower()
+        if extension not in ["docx", "xlsx", "pptx", "txt", "jpg", "png"]:  # Allowed formats
+            raise HTTPException(status_code=400, detail="Unsupported file format")
+
         input_path = f"temp_{uuid.uuid4()}.{extension}"
         with open(input_path, "wb") as f:
             f.write(await file.read())
-        pdf_path = convert_to_pdf(
-            input_path=input_path,
-            extension=extension,
-            storage_folder="pdf_storage"  
-        )
-        output_filename = file_name.replace(f".{extension}", ".pdf")
+
+        pdf_path = convert_to_pdf(input_path=input_path, extension=extension, storage_folder=STORAGE_FOLDER)
+
+        if not pdf_path or not os.path.exists(pdf_path):
+            raise HTTPException(status_code=500, detail="PDF conversion failed")
+
+        output_filename = file_name.replace(f".{extension}", ".pdf") if file_name else file.filename.replace(f".{extension}", ".pdf")
 
         return FileResponse(
             path=pdf_path,
@@ -38,18 +44,10 @@ async def convert_file_endpoint(
             media_type="application/pdf"
         )
 
-    except ValueError as ve:
-        logger.error(f"Unsupported format: {ve}")
-        raise HTTPException(status_code=400, detail=str(ve))
+    except HTTPException as e:
+        raise e  # Keep original error message
     except Exception as e:
         logger.error(f"Error converting file: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(status_code=500, detail="Internal server error")
     finally:
-        # 6. Remove the temporary input file
-        if os.path.exists(input_path):
-            os.remove(input_path)
-        # If you want to keep the converted PDF permanently stored,
-        # do NOT remove pdf_path here. Comment out the following line if you want to keep it:
-        #
-        # if os.path.exists(pdf_path):
-        #     os.remove(pdf_path)
+        shutil.rmtree(input_path, ignore_errors=True)
