@@ -35,7 +35,6 @@ class HintOnlyEvaluator:
         Reads the conversation so far (state), uses the LLM to choose the next worker,
         and returns a Command that either goes to that worker or ends the flow.
         """
-        print("------ State in hint only evaluator ------\n", state)
         last_msg = state["messages"][-1].content
 
         messages = [

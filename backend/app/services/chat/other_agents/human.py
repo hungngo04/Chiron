@@ -10,11 +10,7 @@ def human_node(state: CustomMessageState) -> Command[Literal["analysis_reasoning
 
     user_input = interrupt(value="Ready for user input.")
 
-    print("------ State in human node ------\n", state)
-
     previous_agent = state["previous_agent"]
-
-    print("------ Previous agent from human node ------\n", previous_agent)
 
     return Command(
         update={

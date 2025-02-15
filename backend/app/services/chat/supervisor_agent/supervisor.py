@@ -1,3 +1,4 @@
+import logging
 from typing import Literal
 from typing_extensions import TypedDict
 
@@ -7,6 +8,8 @@ from langgraph.types import Command
 
 from app.core.settings import OPENAI_API_KEY, ANTH_API_KEY, ModelSettings
 from app.models.message_states import CustomMessageState
+
+logger = logging.getLogger(__name__)
 
 members = [
     "recall_basic_knowledge_agent",
@@ -18,11 +21,14 @@ members = [
     "study_skills_agent",
     "fallback_agent"
 ]
-options = members + ["FINISH"]
+
 
 class RouterOutput(TypedDict):
     """Worker to route to next. If no further work is needed, route to FINISH."""
-    next: Literal[*options]
+    next: Literal["recall_basic_knowledge_agent", "conceptual_clarification_agent", 
+                  "application_procedural_agent", "analysis_reasoning_agent", 
+                  "evaluation_critique_agent", "creation_synthesis_agent", 
+                  "study_skills_agent", "fallback_agent"]
 
 class SupervisorAgent:
     """
@@ -35,7 +41,6 @@ class SupervisorAgent:
         model_settings = ModelSettings()
         self.llm = ChatOpenAI(model=model_settings.supervisor_model)
         self.members = members
-        self.options = options
         self.system_prompt = (
             "You are a supervisor tasked with managing a conversation between the "
             f"following workers: {members}. Each worker corresponds to exactly one Bloom-like category.\n\n"
@@ -47,10 +52,10 @@ class SupervisorAgent:
             "5) evaluation_critique: Judging, assessing methods, critiquing positions or sources.\n"
             "6) creation_synthesis: Brainstorming, designing projects, generating new ideas.\n"
             "7) study_skills: Advice on study methods, memorization, self-assessment strategies.\n"
-            "8) fallback_agent: For questions that don’t fit any category above.\n"
+            "8) fallback_agent: For questions that don't fit any category above.\n"
         )
 
-    def route(self, state: CustomMessageState) -> Command[Literal[*members, "__end__"]]:
+    def route(self, state: CustomMessageState):
         """
         Reads the conversation so far (state), uses the LLM to choose the next worker,
         and returns a Command that either goes to that worker or ends the flow.
@@ -61,15 +66,21 @@ class SupervisorAgent:
         ] + state["messages"]
 
         # Invoke the LLM with the required structured output
-        response = self.llm.with_structured_output(RouterOutput).invoke(messages)
+        try:
+            response = self.llm.with_structured_output(RouterOutput).invoke(messages)
+        except Exception as e:
+            logger.debug(f"Error invoking LLM: {e}")
+            return Command(goto="fallback_agent")  # Ensure a safe default
 
-        # Determine where to go next
-        goto = response["next"]
+        # Get the next step
+        goto = response.get("next", "fallback_agent")  # Ensure "next" exists
 
-        if goto == "":
-            goto = "fallback_agent"
-
+        # Validate the output
         if goto == "FINISH":
-            goto = END
+            return Command(goto=END)
+
+        if goto not in self.members:
+            logger.debug(f"Unexpected routing output: {goto}, using fallback_agent.")
+            goto = "fallback_agent"
 
         return Command(goto=goto)

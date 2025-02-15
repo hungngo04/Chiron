@@ -5,7 +5,7 @@ import Navigation from "../../(landing-page)/components/Navigation";
 import { PendingContent } from "../../(landing-page)/components/PendingContent";
 import { Separator } from "../../(landing-page)/components/Separator";
 import "./page.css";
-import AuthLogin from "../../../components/ui/common/Auth/AuthLogin";
+import AuthLogin from "../../../components/ui/common/auth/AuthLogin";
 
 // TODO: Add logout in some page
 const PendingProfessor = () => {
