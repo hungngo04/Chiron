@@ -28,8 +28,7 @@ import datetime
 from fastapi import APIRouter, HTTPException, Depends, Request, Response
 from typing import List
 from langgraph.graph import MessagesState
-from app.services.chatbot_service import get_chat_response
-from app.services.agents.system_prompt_agent import SystemPromptPolishingAgent
+from app.services.chat.other_agents.system_prompt_agent import SystemPromptPolishingAgent
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from app.models.auth_model import LoginRequest, RegisterRequest
 from app.mock_db.mock_db import mock_users_db, get_user

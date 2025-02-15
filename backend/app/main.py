@@ -5,6 +5,7 @@ from app.core.database import connect_to_mongo, close_mongo_connection
 from app.routers.file_storage import material_routes, qdrant_routes
 from app.routers.chatbot import chatbot_routes
 from app.routers.common import common_routes
+from app.routers.auth import auth_router
 
 app = FastAPI(
     title="TATopia backend",
@@ -27,7 +28,7 @@ app.include_router(material_routes.bulk_upload_material_to_bulk_storage_router)
 app.include_router(chatbot_routes.messages_router)
 app.include_router(chatbot_routes.prompt_polishing_router)
 app.include_router(common_routes.chiron_db_routes)
-app.include_router(auth.auth_router)
+app.include_router(auth_router)
 
 @app.get("/")
 async def root():
