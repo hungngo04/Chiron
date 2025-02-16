@@ -14,7 +14,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:3001"],  # Adjust as necessary
+    allow_origins=["http://localhost:3000", "http://localhost:3001", "https://84c6-134-82-187-206.ngrok-free.app", "http://127.0.0.1:3000"],  # Adjust as necessary
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -26,7 +26,7 @@ app.include_router(qdrant_routes.add_pdf_to_storage_router)
 app.include_router(material_routes.bulk_upload_material_to_bulk_storage_router)
 app.include_router(chatbot_routes.messages_router)
 app.include_router(chatbot_routes.prompt_polishing_router)
-app.include_router(common_routes.chiron_db_routes)
+app.include_router(common_routes.chiron_db_router)
 app.include_router(auth_routes.auth_router)
 
 @app.get("/")

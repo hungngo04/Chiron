@@ -1,15 +1,18 @@
 import React, { useState } from "react";
-import "./AuthLogin.css";
+import { useRouter } from "next/navigation";
+import styles from "./AuthLogin.module.css";
 
-interface AuthProps {
-  onLoginSuccess: () => void;
-}
-
-const AuthLogin: React.FC<AuthProps> = ({ onLoginSuccess }) => {
+const AuthLogin: React.FC = () => {
+  const router = useRouter();
+  const [role, setRole] = useState<"student" | "professor">("student");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const handleRoleChange = (newRole: "student" | "professor") => {
+    setRole(newRole);
+  };
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -17,24 +20,19 @@ const AuthLogin: React.FC<AuthProps> = ({ onLoginSuccess }) => {
     setLoading(true);
 
     try {
+      // TODO: Replace with actual backend authentication endpoint
       const response = await fetch("http://127.0.0.1:8000/auth/login", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-        },
-        body: new URLSearchParams({
-          username,
-          password,
-        }),
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ username, password }),
         credentials: "include",
       });
 
       if (response.ok) {
-        const data = await response.json();
-        console.log(data); // Print out successful login
-        onLoginSuccess();
+        console.log(`Login successful as ${role}`);
+        router.push(`/${role}`);
       } else {
-        setError("Invalid username or password");
+        setError("Invalid username or password.");
       }
     } catch (error) {
       console.error(error);
@@ -45,28 +43,60 @@ const AuthLogin: React.FC<AuthProps> = ({ onLoginSuccess }) => {
   };
 
   return (
-    <div className="auth-container">
-      <div className="auth-box">
+    <div className={styles.authContainer}>
+      <div className={styles.authBox}>
         <h2>Login</h2>
-        <form onSubmit={handleLogin}>
-          <div className="input-group">
-            <label>Username</label>
+
+        {/* Role Selection */}
+        <div className={styles.roleSelection}>
+          <button
+            className={`${styles.roleButton} ${
+              role === "student" ? styles.activeRole : ""
+            }`}
+            onClick={() => handleRoleChange("student")}
+          >
+            Student
+          </button>
+          <button
+            className={`${styles.roleButton} ${
+              role === "professor" ? styles.activeRole : ""
+            }`}
+            onClick={() => handleRoleChange("professor")}
+          >
+            Professor
+          </button>
+        </div>
+
+        {/* Login Form */}
+        <form onSubmit={handleLogin} className={styles.loginForm}>
+          <div className={styles.inputGroup}>
+            <label htmlFor="username">Username</label>
             <input
+              id="username"
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
+              required
             />
           </div>
-          <div className="input-group">
-            <label>Password</label>
+          <div className={styles.inputGroup}>
+            <label htmlFor="password">Password</label>
             <input
+              id="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              required
             />
           </div>
-          {error && <p className="error-message">{error}</p>}
-          <button type="submit" className="auth-button" disabled={loading}>
+
+          {error && <p className={styles.errorMessage}>{error}</p>}
+
+          <button
+            type="submit"
+            className={styles.authButton}
+            disabled={loading}
+          >
             {loading ? "Logging in..." : "Login"}
           </button>
         </form>

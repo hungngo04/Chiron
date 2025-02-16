@@ -1,0 +1,136 @@
+/* General Auth Container */
+.authContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 90vh;
+}
+
+/* Auth Box - Larger for better spacing */
+.authBox {
+  background: rgba(0, 0, 0, 0.85);
+  padding: 3rem; /* Increased padding */
+  border-radius: 1.2rem;
+  box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.6);
+  text-align: center;
+  width: 90%; /* Slightly wider */
+  max-width: 28rem; /* Increased width */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Title */
+.authBox h2 {
+  color: white;
+  font-size: 2rem;
+  margin-bottom: 2rem;
+}
+
+/* Role Selection */
+.roleSelection {
+  display: flex;
+  justify-content: center;
+  gap: 2rem; /* Increased spacing */
+  margin-bottom: 2.5rem; /* More space from the input fields */
+  width: 100%;
+}
+
+.roleButton {
+  flex: 1; /* Buttons take equal width */
+  padding: 0.85rem 2rem; /* Bigger padding */
+  font-size: 1.1rem;
+  font-weight: bold;
+  border-radius: 2.5rem;
+  border: 0.125rem solid white;
+  background: transparent;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease-in-out;
+}
+
+/* Active Role Button - Shows Selection */
+.activeRole {
+  background: #8a2be2;
+  color: white;
+  border-color: #8a2be2;
+  transform: scale(1.05);
+}
+
+/* Role Button Hover */
+.roleButton:hover {
+  background: white;
+  color: black;
+}
+
+/* Input Groups */
+.inputGroup {
+  margin-bottom: 2rem; /* Increased spacing */
+  text-align: left;
+  width: 100%;
+}
+
+.inputGroup label {
+  display: block;
+  color: #bbb;
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.inputGroup input {
+  width: 100%;
+  padding: 0.85rem;
+  border: 0.0625rem solid #4b0082;
+  border-radius: 0.4rem;
+  background: #0f0f1a;
+  color: white;
+  font-size: 1rem;
+  transition: border 0.3s ease-in-out;
+}
+
+.inputGroup input:focus {
+  border-color: #8a2be2;
+  outline: none;
+}
+
+/* Error Message */
+.errorMessage {
+  color: red;
+  font-size: 1rem;
+  margin-bottom: 2rem;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-0.3rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Submit Button */
+.authButton {
+  width: 100%;
+  padding: 0.85rem;
+  background: #6a0dad;
+  color: white;
+  border: none;
+  border-radius: 0.4rem;
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: background 0.3s ease-in-out;
+}
+
+.authButton:hover {
+  background: #8a2be2;
+}
+
+.authButton:disabled {
+  background: #4b0082;
+  cursor: not-allowed;
+  opacity: 0.7;
+}

@@ -1,0 +1,68 @@
+.examBoard {
+  width: 100%;
+  max-width: 900px;
+  margin: 20px auto;
+  padding: 20px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.h2 {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.examTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.examTable th,
+.examTable td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+.examTable th {
+  cursor: pointer;
+  user-select: none;
+}
+
+.examTable th span {
+  margin-left: 5px;
+}
+
+.examTable tbody tr:hover {
+  background-color: #f5f5f5;
+}
+
+/* Status Styling */
+.status {
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-weight: bold;
+}
+
+.completed {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.upcoming {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+/* Responsive */
+@media screen and (max-width: 768px) {
+  .examBoard {
+    padding: 10px;
+  }
+
+  .examTable th,
+  .examTable td {
+    padding: 8px;
+  }
+}

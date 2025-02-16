@@ -23,7 +23,11 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
       items: [
         { name: "Dashboard", icon: "🏠", path: "/profesor/dashboard" },
         // { name: "Exam Board", icon: "📝", path: "/professor/exam-board" },
-        // { name: "Homeworks", icon: "📚", path: "/professor/homeworks" },
+        {
+          name: "Upload Material",
+          icon: "📚",
+          path: "/professor/upload-material",
+        },
         // { name: "Grade Report", icon: "📊", path: "/professor/grade-report" },
         // {
         //   name: "Enrolled Courses",
