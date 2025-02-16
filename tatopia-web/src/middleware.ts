@@ -16,6 +16,9 @@ const roleProtectedRoutes: Record<string, string[]> = {
   "/professor/dashboard": ["admin", "professor"],
   "/professor/ai-chatbot": ["admin", "professor"],
   "/professor/upload-material": ["admin", "professor"],
+  "/student": ["admin", "student"],
+  "/student/dashboard": ["admin", "student"],
+  "/student/chat": ["admin", "student"],
 };
 
 export async function middleware(req: NextRequest) {
@@ -24,7 +27,6 @@ export async function middleware(req: NextRequest) {
   // Extract token from cookies
   const token = req.cookies.get("access_token")?.value;
 
-  // TODO: create login page instead
   if (!token) {
     console.log("❌ No token found, redirecting...");
     return NextResponse.redirect(
@@ -69,5 +71,8 @@ export const config = {
     "/professor/dashboard",
     "/professor/ai-chatbot",
     "/professor/upload-material",
+    "/student",
+    "/student/dashboard",
+    "/student/chat",
   ],
 };

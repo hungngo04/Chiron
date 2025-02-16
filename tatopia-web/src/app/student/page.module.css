@@ -1,0 +1,38 @@
+/* Ensures the container takes full width and height */
+.container {
+  display: flex;
+  width: 100vw; /* Full viewport width */
+  height: 100vh; /* Full viewport height */
+  overflow: hidden;
+}
+
+/* Main content area */
+.content {
+  flex-grow: 1;
+  padding: 20px;
+  transition: margin-left 0.3s ease, width 0.3s ease;
+}
+
+/* When sidebar is visible, shift content */
+.sidebarOpen {
+  margin-left: 250px;
+  width: calc(100vw - 250px);
+}
+
+/* When sidebar is hidden, content expands fully */
+.sidebarClosed {
+  margin-left: 0;
+  width: 100vw;
+}
+
+/* Ensure the sidebar does not overlap on smaller screens */
+@media screen and (max-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+
+  .content {
+    margin-left: 0;
+    width: 100vw;
+  }
+}
