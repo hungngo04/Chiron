@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import NavigationBar from "../../components/ui/professor/Navigation-bar/NavigationBar";
+import NavigationBar from "@/components/ui/professor/Navigation-bar/NavigationBar";
 import styles from "./page.module.css";
 
 const ProfessorHome = () => {

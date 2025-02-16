@@ -1,13 +1,17 @@
-"use client";
-
 import React from "react";
 import { useRouter, usePathname } from "next/navigation";
-import "./NavigationBar.css";
 
-/* Define the expected prop types */
 interface NavigationBarProps {
   isSidebarVisible: boolean;
   toggleSidebar: () => void;
+}
+
+// Define the type for a navigation item
+interface NavItem {
+  name: string;
+  icon: string;
+  path: string;
+  action?: () => void; // Optional function (used for Logout)
 }
 
 const NavigationBar: React.FC<NavigationBarProps> = ({
@@ -15,56 +19,67 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
   toggleSidebar,
 }) => {
   const router = useRouter();
-  const pathname = usePathname(); // Detect current route
+  const pathname = usePathname();
 
-  const navSections = [
+  const handleLogout = async () => {
+    try {
+      // Call the FastAPI logout endpoint
+      const response = await fetch("http://127.0.0.1:8000/auth/logout", {
+        method: "POST",
+        credentials: "include", // 🔥 Ensures cookies are sent with the request
+      });
+
+      if (response.ok) {
+        console.log("✅ Logout successful");
+        router.push("/"); // Redirect to login page after logout
+      } else {
+        console.error("❌ Logout failed");
+      }
+    } catch (error) {
+      console.error("⚠️ Error during logout:", error);
+    }
+  };
+
+  // Define navigation sections with properly typed NavItem[]
+  const navSections: { title: string; items: NavItem[] }[] = [
     {
       title: "ACADEMIC",
       items: [
-        { name: "Dashboard", icon: "🏠", path: "/profesor/dashboard" },
-        // { name: "Exam Board", icon: "📝", path: "/professor/exam-board" },
+        { name: "Dashboard", icon: "🏠", path: "/professor/dashboard" },
         {
           name: "Upload Material",
           icon: "📚",
           path: "/professor/upload-material",
         },
-        // { name: "Grade Report", icon: "📊", path: "/professor/grade-report" },
-        // {
-        //   name: "Enrolled Courses",
-        //   icon: "🎓",
-        //   path: "/professor/enrolled-courses",
-        // },
-        // { name: "Course Plan", icon: "🗂", path: "/professor/course-plan" },
-        // { name: "Attendance", icon: "✅", path: "/professor/attendance" },
         { name: "AI Chatbot", icon: "🤖", path: "/professor/ai-chatbot" },
       ],
     },
-    {
-      title: "ADMINISTRATIVE",
-      items: [
-        { name: "Announcements", icon: "📢", path: "/professor/announcements" },
-      ],
-    },
+    // {
+    //   title: "ADMINISTRATIVE",
+    //   items: [
+    //     { name: "Announcements", icon: "📢", path: "/professor/announcements" },
+    //   ],
+    // },
     {
       title: "SETTINGS",
       items: [
-        {
-          name: "Account Settings",
-          icon: "⚙️",
-          path: "/professor/settings/account",
-        },
         // {
-        //   name: "Notification Preferences",
-        //   icon: "🔔",
-        //   path: "/professor/settings/notifications",
+        //   name: "Account Settings",
+        //   icon: "⚙️",
+        //   path: "/professor/settings/account",
         // },
-        { name: "Logout", icon: "🚪", path: "/logout" },
+        { name: "Logout", icon: "🚪", path: "/", action: handleLogout }, // 🔥 Calls `handleLogout`
       ],
     },
   ];
 
-  const handleNavigation = (path: string) => {
-    router.push(path);
+  // Properly type `item` as `NavItem`
+  const handleNavigation = (item: NavItem) => {
+    if (item.action) {
+      item.action(); // Execute action if present (e.g., logout)
+    } else {
+      router.push(item.path);
+    }
   };
 
   return (
@@ -83,7 +98,7 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
                   className={`nav-item ${
                     pathname === item.path ? "active" : ""
                   }`}
-                  onClick={() => handleNavigation(item.path)}
+                  onClick={() => handleNavigation(item)}
                 >
                   <span className="nav-icon">{item.icon}</span>
                   <span className="nav-text">{item.name}</span>
