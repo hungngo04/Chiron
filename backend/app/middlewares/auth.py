@@ -43,7 +43,7 @@ async def get_current_user(request: Request):
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Invalid token")
 
-# Role-based access control
+# Role-based access control in the backend
 def require_role(required_role: str):
     def role_checker(user: dict = Depends(get_current_user)):
         if user["role"] != required_role:

@@ -3,7 +3,7 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter, Roboto, Archivo } from "next/font/google";
 import "./globals.css";
-import { LoadingProvider } from "../components/ui/common/(landing-page)/contexts/LoadingContext"; // Import LoadingProvider
+import { LoadingProvider } from "../components/ui/common/landing-page/contexts/LoadingContext"; // Import LoadingProvider
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

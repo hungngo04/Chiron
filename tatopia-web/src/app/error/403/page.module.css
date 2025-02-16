@@ -1,0 +1,35 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  text-align: center;
+  background-color: #f8d7da;
+  color: #721c24;
+  font-family: Arial, sans-serif;
+}
+
+.title {
+  font-size: 3rem;
+  font-weight: bold;
+}
+
+.message {
+  font-size: 1.5rem;
+  margin: 1rem 0;
+}
+
+.homeLink {
+  margin-top: 1rem;
+  padding: 10px 20px;
+  background-color: #721c24;
+  color: white;
+  text-decoration: none;
+  border-radius: 5px;
+  transition: background 0.3s ease;
+}
+
+.homeLink:hover {
+  background-color: #a94442;
+}

@@ -14,7 +14,7 @@ app = FastAPI(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:3001"],  # Adjust as necessary
+    allow_origins=["http://localhost:3000", "http://localhost:3001", "https://84c6-134-82-187-206.ngrok-free.app", "http://127.0.0.1:3000"],  # Adjust as necessary
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
