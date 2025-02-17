@@ -6,7 +6,7 @@ from langchain_core.tools import tool
 from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_openai import OpenAIEmbeddings
 from langchain_voyageai import VoyageAIEmbeddings
-from langchain_qdrant import QdrantVectorStore, RetrievalMode
+from langchain_qdrant import QdrantVectorStore, RetrievalMode, FastEmbedSparse
 
 from app.services.db.qdrant_service import QDClient
 from app.core.config import root_path
@@ -31,15 +31,17 @@ def similarity_search_tool(query: str, collect_name: str = "test_docs") -> list:
         # TODO: Make this more general to accomodate any model
         # embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
         from app.core.settings import APIKeySettings
-        embeddings = VoyageAIEmbeddings(
+
+        dense_embeddings = VoyageAIEmbeddings(
             voyage_api_key=APIKeySettings().voyage_embeddings, 
             model="voyage-3-large"
         )
+
         qdclient = QDClient("https://14c45e7d-8915-4ddf-9c53-a5505ed60ba9.europe-west3-0.gcp.cloud.qdrant.io", APIKeySettings().qdrant_api)
         vector_store = QdrantVectorStore(
             client=qdclient.client,
             collection_name=collect_name,
-            embedding=embeddings,
+            embedding=dense_embeddings,
             retrieval_mode=RetrievalMode.DENSE,
         )
         

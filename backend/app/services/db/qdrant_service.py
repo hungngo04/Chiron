@@ -4,7 +4,7 @@ import validators
 from uuid import uuid4
 from typing import List
 
-from langchain_qdrant import QdrantVectorStore
+from langchain_qdrant import QdrantVectorStore, FastEmbedSparse
 from langchain.schema import Document
 from langchain_openai import OpenAIEmbeddings
 from langchain_voyageai import VoyageAIEmbeddings
@@ -43,7 +43,7 @@ async def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
         # Initialize embeddings
         # embeddings = OpenAIEmbeddings(model=embed_model)
         from app.core.settings import APIKeySettings
-        embeddings = VoyageAIEmbeddings(
+        dense_embeddings = VoyageAIEmbeddings(
             voyage_api_key=APIKeySettings().voyage_embeddings, 
             model="voyage-3-large"
         )
@@ -58,7 +58,7 @@ async def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
             raise ValueError("Failed to load the PDF document. Please check the file path or contents.")
 
         # Add pages to the Qdrant collection
-        qdclient.add_to_collection(collect_name, embeddings, pages)
+        qdclient.add_to_collection(collect_name, dense_embeddings, pages)
 
         return f"PDF '{file_path}' added to collection '{collect_name}' successfully."
     
@@ -156,5 +156,3 @@ class QDClient:
         
         # vector_store.delete(ids=[uuids[-1]])
         pass
-
-
