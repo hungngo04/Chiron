@@ -10,14 +10,22 @@ export default function StudentChat() {
 
   const toggleSidebar = () => {
     setIsSidebarVisible(!isSidebarVisible);
-  }
+  };
 
   return (
     <div className={styles.container}>
-      <div className={styles.navigationBar}>
-        <NavigationBar isSidebarVisible={isSidebarVisible} toggleSidebar={toggleSidebar} />
-      </div>
-      <div className={styles.chatWithDocs}>
+      {/* Sidebar Navigation */}
+      <NavigationBar
+        isSidebarVisible={isSidebarVisible}
+        toggleSidebar={toggleSidebar}
+      />
+
+      {/* Chat content dynamically resizes based on sidebar visibility */}
+      <div
+        className={`${styles.chatWithDocs} ${
+          isSidebarVisible ? styles.sidebarOpen : styles.sidebarClosed
+        }`}
+      >
         <ChatWithDocs />
       </div>
     </div>
