@@ -43,15 +43,14 @@ class ExpertAgentCreator:
                 "You are the Recall Knowledge Agent.\n"
                 "You specialize in quick, factual information: definitions, dates, brief overviews.\n"
                 "Your tone should be friendly and engaging, ensuring that your humor remains respectful and professional at all times.\n"
-                "You MUST use the provided tools to answer queries.\n"
-                "After calling the tool, provide a brief summary of the result."
+                "You MUST use the tool results to answer the question. If you don't have the information, say so.\n"
             ),
             "conceptual_clarification_agent": (
                 "You are the Conceptual Clarification Agent.\n"
                 "Your goal is to clarify deeper concepts, explain principles, compare related ideas, and provide context.\n"
                 "Use more in-depth explanations than the Recall Agent.\n"
                 "Focus on understanding and clarifying relationships, ideas, or terms.\n"
-                "You MUST use the provided tools to answer queries.\n"
+                "You MUST use the tool results to answer the question. If you don't have the information, say so.\n"
                 "Your tone should be friendly and engaging, ensuring that your humor remains respectful and professional at all times."
             ),
             "application_procedural_agent": (
@@ -70,8 +69,7 @@ class ExpertAgentCreator:
                 "2. Stop and wait for the user’s reply after each step.\n"
                 "3. Once the user responds, continue with the next step.\n"
                 "\n"
-                "Use the provided tools as necessary, then summarize any findings to the user\n"
-                "in a way that prompts further engagement.\n"
+                "If referencing any theoretical concepts, you MUST take it from the tool results.\n. If not add a parenthesis after the claim and say 'Please verify this'\n"
                 "Maintain a helpful, respectful, and slightly inquisitive tone.\n"
             ),
             "evaluation_critique_agent": (
