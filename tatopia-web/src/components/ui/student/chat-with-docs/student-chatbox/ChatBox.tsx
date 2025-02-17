@@ -17,15 +17,15 @@ interface ChatBoxProps {
   onSendMessage: (message: string) => Promise<void>;
 }
 
-// TODO: Properly use CSS modules here
 const ChatBox: React.FC<ChatBoxProps> = ({ messages, onSendMessage }) => {
   const [inputMessage, setInputMessage] = useState("");
   const chatBoxRef = useRef<HTMLDivElement>(null);
+  const lastMessageRef = useRef<HTMLDivElement>(null);
 
   // Scroll to bottom when messages update
   useEffect(() => {
-    if (chatBoxRef.current) {
-      chatBoxRef.current.scrollTop = chatBoxRef.current.scrollHeight;
+    if (lastMessageRef.current) {
+      lastMessageRef.current.scrollIntoView({ behavior: "smooth", block: "end" });
     }
   }, [messages]);
 
@@ -39,12 +39,13 @@ const ChatBox: React.FC<ChatBoxProps> = ({ messages, onSendMessage }) => {
   return (
     <div className="chatBoxContainer" ref={chatBoxRef}>
       <div className="chatMessage">
-        {messages.map((message) => (
+        {messages.map((message, index) => (
           <div
             key={message.id}
             className={`messageBubble ${
               message.role === "student" ? "studentBubble" : "aiBubble"
             }`}
+            ref={index === messages.length - 1 ? lastMessageRef : null} // Attach ref to last message
           >
             <div className="chatProfile">
               <div className="avatar">
