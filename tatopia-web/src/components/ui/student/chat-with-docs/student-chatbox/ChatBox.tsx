@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import ReactMarkdown from "react-markdown";
 import "./ChatBox.css"; // Ensure global styles are in `_app.tsx` or properly handled
 
 export interface ChatMessage {
@@ -70,7 +71,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({ messages, onSendMessage }) => {
                 <p>{message.time}</p>
               </div>
             </div>
-            <div className="messageText">{message.text}</div>
+            <div className="messageText"><ReactMarkdown>{message.text}</ReactMarkdown></div>
           </div>
         ))}
       </div>

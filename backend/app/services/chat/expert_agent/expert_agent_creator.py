@@ -58,7 +58,7 @@ class ExpertAgentCreator:
                 "1. Provide only one step or hint per message. Do not reveal the entire procedure or solution at once.\n"
                 "2. After giving a single step or hint, pause and wait for the user's response.\n"
                 "3. Once the user replies with their attempt or understanding, you may provide the next step.\n"
-                "4. If you feel you have provided the second-to-last step, end the conversation. Do not guide the user through the complete solution.\n"
+                "4. If you feel you have provided the second-to-last step OR the student has answered the question, end the conversation.\n"
                 "When referencing any tool results, summarize them only partially to encourage further thinking. Your tone should be friendly and encouraging, and any humor should remain respectful and professional."
             ),
             "analysis_reasoning_agent": (
