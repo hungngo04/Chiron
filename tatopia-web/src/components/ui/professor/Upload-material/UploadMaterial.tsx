@@ -73,8 +73,12 @@ const UploadMaterial = () => {
 
         const formData = new FormData();
         formData.append("file", fileItem.file);
-        formData.append("file_name", fileName || fileItem.name);
-        formData.append("week", selectedWeek);
+        formData.append("file_name", fileItem.name);
+        formData.append(
+          "file_extension",
+          fileItem.file.name.split(".").pop() || ""
+        ); // Extract extension
+        formData.append("folder", `course_materials/${selectedWeek}`); // Specify folder dynamically
 
         const response = await fetch("http://localhost:8000/upload_material/", {
           method: "POST",
@@ -83,6 +87,9 @@ const UploadMaterial = () => {
 
         if (!response.ok) {
           alert(`Failed to upload ${fileItem.name}.`);
+        } else {
+          const data = await response.json();
+          console.log("Uploaded to S3:", data.details.s3_url);
         }
       }
 

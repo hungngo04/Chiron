@@ -29,9 +29,7 @@ export async function middleware(req: NextRequest) {
 
   if (!token) {
     console.log("❌ No token found, redirecting...");
-    return NextResponse.redirect(
-      new URL("/professor/pending-professor", req.url)
-    );
+    return NextResponse.redirect(new URL("/login", req.url));
   }
 
   try {
