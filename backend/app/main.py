@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.database import connect_to_mongo, close_mongo_connection
 from app.routers.file_storage import material_routes, qdrant_routes
 from app.routers.chatbot import chatbot_routes
-from app.routers.common import common_routes, auth_routes
+from app.routers.common import common_routes, auth_routes, converter_routes
 
 app = FastAPI(
     title="TATopia backend",
@@ -31,7 +31,7 @@ app.include_router(auth_routes.auth_router)
 
 @app.get("/")
 async def root():
-    return {"message": "Welcome to TATopia, the best personalized AI teaching assistant in the world!"}
+    return {"message": "Welcome to Chiron, the best personalized AI teaching assistant in the world!"}
 
 @app.on_event("startup")
 async def startup_event():

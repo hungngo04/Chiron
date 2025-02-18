@@ -23,7 +23,10 @@ charset-normalizer==3.4.1
 click==8.1.8
 cloudpathlib==0.20.0
 colbert-ai==0.2.19
+<<<<<<< HEAD
 colorama==0.4.6
+=======
+>>>>>>> users/Duy/ppttopdf
 confection==0.1.5
 cryptography==43.0.3
 cymem==2.0.11
@@ -37,7 +40,11 @@ dirtyjson==1.0.8
 distro==1.9.0
 dnspython==2.7.0
 docopt==0.6.2
+<<<<<<< HEAD
 en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl#sha256=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85
+=======
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+>>>>>>> users/Duy/ppttopdf
 executing==2.2.0
 faiss-cpu==1.10.0
 fast-pytorch-kmeans==0.2.0.1
@@ -169,7 +176,10 @@ python-dateutil==2.9.0.post0
 python-dotenv==1.0.1
 python-multipart==0.0.20
 pytz==2025.1
+<<<<<<< HEAD
 pywin32==308
+=======
+>>>>>>> users/Duy/ppttopdf
 PyYAML==6.0.2
 pyzmq==26.2.1
 qdrant-client==1.13.2
