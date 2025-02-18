@@ -3,10 +3,8 @@ import os
 import json
 
 from langchain_core.tools import tool
-from langchain_core.vectorstores import InMemoryVectorStore
-from langchain_openai import OpenAIEmbeddings
 from langchain_voyageai import VoyageAIEmbeddings
-from langchain_qdrant import QdrantVectorStore, RetrievalMode, FastEmbedSparse
+from langchain_qdrant import QdrantVectorStore, RetrievalMode
 
 from app.services.db.qdrant_service import QDClient
 from app.core.config import root_path
@@ -40,7 +38,7 @@ def similarity_search_tool(query: str, collect_name: str = "test_docs") -> list:
         qdclient = QDClient("https://14c45e7d-8915-4ddf-9c53-a5505ed60ba9.europe-west3-0.gcp.cloud.qdrant.io", APIKeySettings().qdrant_api)
         vector_store = QdrantVectorStore(
             client=qdclient.client,
-            collection_name=collect_name,
+            collection_name="test_docs", # TODO - Hung: Pull from the database
             embedding=dense_embeddings,
             retrieval_mode=RetrievalMode.DENSE,
         )

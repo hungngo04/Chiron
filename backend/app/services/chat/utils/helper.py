@@ -9,6 +9,7 @@ from langchain_community.document_loaders import PyPDFLoader
 from langchain.schema import Document
 from langchain_docling import DoclingLoader
 from langchain_docling.loader import ExportType
+from docling.chunking import HybridChunker
 
 import spacy
 spacy.load("en_core_web_sm")
@@ -27,7 +28,7 @@ def load_pdf(file_path: str) -> tuple[List[Document], List[Document]]:
     original_text_loader = PyPDFLoader(file_path)
     semantic_loader = DoclingLoader(
         file_path,
-        export_type=ExportType.DOC_CHUNKS
+        export_type=ExportType.DOC_CHUNKS,
     )
 
     original_pages = original_text_loader.load()

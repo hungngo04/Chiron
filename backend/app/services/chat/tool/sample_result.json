@@ -1,0 +1,162 @@
+{
+    "metadata": {
+      "source": "/Users/hungngo/Desktop/Work/StartupAITA/tatopia/tatopia-web/public/materials/3-ProofTechniques.pdf",
+      "dl_meta": {
+        "schema_name": "docling_core.transforms.chunker.DocMeta",
+        "version": "1.0.0",
+        "doc_items": [
+          {
+            "self_ref": "#/texts/6",
+            "parent": { "$ref": "#/groups/0" },
+            "children": [],
+            "content_layer": "body",
+            "label": "list_item",
+            "prov": [
+              {
+                "page_no": 1,
+                "bbox": {
+                  "l": 70.3949966430664,
+                  "t": 410.31201171875,
+                  "r": 557.9970092773438,
+                  "b": 384.4039916992187,
+                  "coord_origin": "BOTTOMLEFT"
+                },
+                "charspan": [0, 189]
+              }
+            ]
+          },
+          {
+            "self_ref": "#/texts/7",
+            "parent": { "$ref": "#/body" },
+            "children": [],
+            "content_layer": "body",
+            "label": "text",
+            "prov": [
+              {
+                "page_no": 1,
+                "bbox": {
+                  "l": 81.27300262451172,
+                  "t": 371.5119934082031,
+                  "r": 418.3330078125,
+                  "b": 361.9360046386719,
+                  "coord_origin": "BOTTOMLEFT"
+                },
+                "charspan": [0, 69]
+              }
+            ]
+          },
+          {
+            "self_ref": "#/texts/8",
+            "parent": { "$ref": "#/body" },
+            "children": [],
+            "content_layer": "body",
+            "label": "text",
+            "prov": [
+              {
+                "page_no": 1,
+                "bbox": {
+                  "l": 81.27300262451172,
+                  "t": 346.4549865722656,
+                  "r": 558.0009765625,
+                  "b": 294.3219909667969,
+                  "coord_origin": "BOTTOMLEFT"
+                },
+                "charspan": [0, 334]
+              }
+            ]
+          },
+          {
+            "self_ref": "#/texts/9",
+            "parent": { "$ref": "#/body" },
+            "children": [],
+            "content_layer": "body",
+            "label": "text",
+            "prov": [
+              {
+                "page_no": 1,
+                "bbox": {
+                  "l": 103.29199981689452,
+                  "t": 273.45098876953125,
+                  "r": 532.3480224609375,
+                  "b": 196.13800048828125,
+                  "coord_origin": "BOTTOMLEFT"
+                },
+                "charspan": [0, 518]
+              }
+            ]
+          },
+          {
+            "self_ref": "#/texts/10",
+            "parent": { "$ref": "#/body" },
+            "children": [],
+            "content_layer": "body",
+            "label": "text",
+            "prov": [
+              {
+                "page_no": 1,
+                "bbox": {
+                  "l": 103.29199981689452,
+                  "t": 171.87899780273438,
+                  "r": 394.8240051269531,
+                  "b": 162.30299377441406,
+                  "coord_origin": "BOTTOMLEFT"
+                },
+                "charspan": [0, 61]
+              }
+            ]
+          },
+          {
+            "self_ref": "#/texts/11",
+            "parent": { "$ref": "#/groups/1" },
+            "children": [],
+            "content_layer": "body",
+            "label": "list_item",
+            "prov": [
+              {
+                "page_no": 1,
+                "bbox": {
+                  "l": 70.3949966430664,
+                  "t": 143.62600708007812,
+                  "r": 558.0040283203125,
+                  "b": 90.62000274658205,
+                  "coord_origin": "BOTTOMLEFT"
+                },
+                "charspan": [0, 386]
+              }
+            ]
+          },
+          {
+            "self_ref": "#/texts/12",
+            "parent": { "$ref": "#/body" },
+            "children": [],
+            "content_layer": "body",
+            "label": "text",
+            "prov": [
+              {
+                "page_no": 1,
+                "bbox": {
+                  "l": 103.29199981689452,
+                  "t": 79.39600372314453,
+                  "r": 532.344970703125,
+                  "b": 48.45500183105469,
+                  "coord_origin": "BOTTOMLEFT"
+                },
+                "charspan": [0, 95]
+              }
+            ]
+          }
+        ],
+        "headings": ["2 Techniques"],
+        "origin": {
+          "mimetype": "application/pdf",
+          "binary_hash": 16130383178360874856,
+          "filename": "3-ProofTechniques.pdf"
+        }
+      },
+      "_id": "ca0dd338-1990-4e82-8943-2ad66ec3cbc9",
+      "_collection_name": "test_docs"
+    },
+    "page_content": "",
+    "confidence_score": 0.62081456
+  }
+  

@@ -40,7 +40,7 @@ const ChatWithDocs = () =>{
         },
         body: JSON.stringify({
           user_id: "user123",
-          thread_id: "02b78c132452112124d7-a52dfdfdsfdf0b-4123sss23276-97cccc121212bc-10722f7786d5",
+          thread_id: "02b78c132452112124d7-a52dfaaadfdsfdf0b-4123sss2dd3276-97cccc121212bc-10722f7786d5",
           message: message,
         }),
       });
@@ -105,7 +105,7 @@ const ChatWithDocs = () =>{
     <div className={styles.container}>
       <div className={styles.pdfViewer}>
         <PDFViewer
-          fileUrl="/materials/3-ProofTechniques.pdf"
+          fileUrl="/materials/CS204S25- Lecture 4 - OOPs continues --  Recursion to come.pdf"
           toolResultsContent={toolResultsContent}
         />
       </div>
