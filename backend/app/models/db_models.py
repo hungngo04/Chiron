@@ -2,6 +2,8 @@ from pydantic import BaseModel, Field
 from typing import List, Optional
 from uuid import uuid4
 
+from langchain.schema import Document
+
 class Professor(BaseModel):
     prof_ID: str = Field(default_factory=lambda: str(uuid4()))
     username: str
@@ -60,3 +62,5 @@ class Material(BaseModel):
     material_ID: str = Field(default_factory=lambda: str(uuid4()))
     bulk_ID: Optional[str] = None
     page_vectors: Optional[List[str]] = None
+    original_pages: Optional[List[Document]] = None
+    qdrant_collection_name: str

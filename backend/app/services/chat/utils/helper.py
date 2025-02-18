@@ -13,7 +13,7 @@ from langchain_docling.loader import ExportType
 import spacy
 spacy.load("en_core_web_sm")
 
-def load_pdf(file_path: str) -> List[Dict[str, str]]:
+def load_pdf(file_path: str) -> tuple[List[Document], List[Document]]:
     """
     Load the PDF and return the list of pages.
 
@@ -21,28 +21,31 @@ def load_pdf(file_path: str) -> List[Dict[str, str]]:
         file_path (str): The path to the PDF file.
 
     Returns:
-        List[Document]: List of page contents.
+        tuple[List[Document], List[Document]]: Tuple of semantic chunks and original pages.
     """
-    
-    loader = DoclingLoader(
+
+    original_text_loader = PyPDFLoader(file_path)
+    semantic_loader = DoclingLoader(
         file_path,
         export_type=ExportType.DOC_CHUNKS
     )
 
-    pages = loader.load()
+    original_pages = original_text_loader.load()
+    semantic_pages = semantic_loader.load()
 
-    print("------ Pages: ------ \n", pages)
+    print("------ Original Pages: ------ \n", original_pages)
+    print("------ Semantic Pages: ------ \n", semantic_pages)
 
     all_chunks = []
-    for page_doc in pages:
+    for page_doc in semantic_pages:
         all_chunks.append(
             Document(
                 page_content=page_doc.page_content, 
-                metadata=page_doc.metadata
+                metadata=page_doc.metadata,
             )
         )
 
-    return all_chunks
+    return all_chunks, original_pages
 
 def handle_tool_error(state) -> dict:
     error = state.get("error")

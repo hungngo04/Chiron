@@ -45,7 +45,9 @@ def similarity_search_tool(query: str, collect_name: str = "test_docs") -> list:
             retrieval_mode=RetrievalMode.DENSE,
         )
         
-        docs_with_scores = vector_store.similarity_search_with_score(query, k=3)
+        docs_with_scores = vector_store.similarity_search_with_score(query, k=3, score_threshold=0.5)
+
+        print(" ------ Docs with scores ------\n", docs_with_scores)
 
         logging.info("Similarity search completed.")
 

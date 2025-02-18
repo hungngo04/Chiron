@@ -73,6 +73,6 @@ export const config = {
     "/professor/upload-material",
     "/student",
     "/student/dashboard",
-    "/student/chat",
+    // "/student/chat",
   ],
 };

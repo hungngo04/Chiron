@@ -1,23 +1,23 @@
 from fastapi import HTTPException
 
-from app.routers.common.common_routes import chiron_db_routes
+from app.routers.common.common_routes import chiron_db_router
 from app.models.db_models import Class
 from app.core.database import mongodb
 
-@chiron_db_routes.post("/classes/", response_model=Class)
+@chiron_db_router.post("/classes/", response_model=Class)
 async def create_class(class_: Class):
     new_class = await mongodb.db["classes"].insert_one(class_.dict())
     created_class = await mongodb.db["classes"].find_one({"_id": new_class.inserted_id})
     return created_class
 
-@chiron_db_routes.get("/classes/{class_id}", response_model=Class)
+@chiron_db_router.get("/classes/{class_id}", response_model=Class)
 async def read_class(class_id: str):
     class_ = await mongodb.db["classes"].find_one({"class_ID": class_id})
     if class_ is not None:
         return class_
     raise HTTPException(status_code=404, detail="Class not found")
 
-@chiron_db_routes.put("/classes/{class_id}", response_model=Class)
+@chiron_db_router.put("/classes/{class_id}", response_model=Class)
 async def update_class(class_id: str, class_: Class):
     updated_result = await mongodb.db["classes"].update_one({"class_ID": class_id}, {"$set": class_.dict()})
     if updated_result.modified_count == 1:
@@ -25,7 +25,7 @@ async def update_class(class_id: str, class_: Class):
         return updated_class
     raise HTTPException(status_code=404, detail="Class not found")
 
-@chiron_db_routes.delete("/classes/{class_id}", status_code=204)
+@chiron_db_router.delete("/classes/{class_id}", status_code=204)
 async def delete_class(class_id: str):
     delete_result = await mongodb.db["classes"].delete_one({"class_ID": class_id})
     if delete_result.deleted_count == 1:
