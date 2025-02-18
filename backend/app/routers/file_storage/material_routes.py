@@ -1,25 +1,68 @@
 import uuid
 import logging
+import os
+import shutil
 
 from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 
-from app.services.db.material_service import upload_material_to_bulk_storage
+from app.services.db.material_service import upload_material_to_object_storage
+from app.services.db.converter import convert_to_pdf
 from app.models.material_model import UploadMaterialResponse
 
 logger = logging.getLogger(__name__)
 
-bulk_upload_material_to_bulk_storage_router = APIRouter(prefix="/upload_material", tags=["PDF Management"])
-@bulk_upload_material_to_bulk_storage_router.post("/", response_model=UploadMaterialResponse)
-async def bulk_upload_material_to_bulk_storage(
-    file: UploadFile = File(...), file_name: str = Form(...)
+object_upload_material_to_object_storage_router = APIRouter(prefix="/upload_material", tags=["PDF Management"])
+
+@object_upload_material_to_object_storage_router.post("/", response_model=UploadMaterialResponse)
+async def object_upload_material_to_object_storage(
+    file: UploadFile = File(...), 
+    file_name: str = Form(...),
+    file_extension: str = Form(...),
+    folder: str = Form(...)  # Accept folder name
 ):
     """
     API endpoint to handle material uploads.
-    Accepts a file and file name, saves the file locally, and returns a success response.
+    If file is already a PDF, uploads it directly; otherwise, converts it before uploading.
     """
     try:
-        result = await upload_material_to_bulk_storage(file, file_name)
-        return UploadMaterialResponse(status="success", details=result)
+        # Step 1: Ensure temp directory exists
+        temp_dir = os.path.join(os.getcwd(), "temp/uploads/")
+        os.makedirs(temp_dir, exist_ok=True)
+        logger.info(f"Temporary directory created: {temp_dir}")
+
+        # Step 2: Save the uploaded file temporarily
+        input_path = os.path.join(temp_dir, f"{file_name}_{uuid.uuid4()}.{file_extension}")
+        logger.info(f"Saving file to: {input_path}")
+        with open(input_path, "wb") as buffer:
+            shutil.copyfileobj(file.file, buffer)
+
+        # Step 3: Check if the file was written
+        if not os.path.exists(input_path):
+            logger.error(f"Failed to write file to: {input_path}")
+            raise HTTPException(status_code=500, detail="Failed to write file.")
+
+        # Step 4: Convert to PDF if needed
+        if file_extension.lower() == "pdf":
+            logger.info(f"File {file_name} is already a PDF. Skipping conversion.")
+            pdf_path = input_path  # Use the original file
+        else:
+            pdf_path = convert_to_pdf(input_path, file_extension)
+
+        # Step 5: Ensure the file exists before uploading
+        if not os.path.exists(pdf_path):
+            logger.error(f"Converted file not found: {pdf_path}")
+            raise HTTPException(status_code=500, detail="PDF conversion failed. File missing.")
+
+        # Step 6: Upload to Wasabi (S3-compatible storage)
+        s3_url = await upload_material_to_object_storage(pdf_path, folder="kumar-csci-204-ss25")
+
+        # Step 7: Cleanup temporary files
+        os.remove(input_path)
+        if pdf_path != input_path:
+            os.remove(pdf_path)
+
+        return UploadMaterialResponse(status="success", details={"s3_url": s3_url})
+
     except Exception as e:
         logger.error(f"Error uploading file: {e}")
         raise HTTPException(status_code=500, detail=f"Error adding PDF: {str(e)}")

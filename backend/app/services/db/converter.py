@@ -15,7 +15,7 @@ from aspose.slides.export import SaveFormat as SlideSaveFormat
 load_options = LoadOptions()
 load_options.default_regular_font = "Helvetica"
 
-def convert_to_pdf(input_path: str, extension: str, storage_folder: str = "backend/local_storage/") -> str:
+def convert_to_pdf(input_path: str, extension: str, storage_folder: str = "temp/local_storage/") -> str:
     """
     Converts a file (input_path) with a given extension to PDF
     and stores the resulting PDF in 'storage_folder'.
@@ -37,7 +37,6 @@ def convert_to_pdf(input_path: str, extension: str, storage_folder: str = "backe
         elif extension in ["ppt", "pptx"]:
             presentation = Presentation(input_path, load_options)
             presentation.save(output_path, SlideSaveFormat.PDF)
-            presentation.dispose()  
 
         elif extension in ["jpg", "jpeg", "png", "bmp", "tiff", "gif"]:
             with open(output_path, "wb") as out_file:

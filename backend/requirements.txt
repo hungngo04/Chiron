@@ -6,6 +6,9 @@ annotated-types==0.7.0
 anthropic==0.42.0
 anyio==4.8.0
 appnope==0.1.4
+aspose-cells==25.2.0
+aspose-words==25.2.0
+Aspose.Slides==25.2.0
 asttokens==3.0.0
 attrs==24.3.0
 backcall==0.2.0
@@ -15,6 +18,8 @@ bitarray==3.0.0
 bleach==6.2.0
 blinker==1.9.0
 blis==1.2.0
+boto3==1.36.22
+botocore==1.36.22
 bs4==0.0.2
 catalogue==2.0.10
 certifi==2024.12.14
@@ -23,10 +28,7 @@ charset-normalizer==3.4.1
 click==8.1.8
 cloudpathlib==0.20.0
 colbert-ai==0.2.19
-<<<<<<< HEAD
 colorama==0.4.6
-=======
->>>>>>> users/Duy/ppttopdf
 confection==0.1.5
 cryptography==43.0.3
 cymem==2.0.11
@@ -40,11 +42,7 @@ dirtyjson==1.0.8
 distro==1.9.0
 dnspython==2.7.0
 docopt==0.6.2
-<<<<<<< HEAD
 en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl#sha256=1932429db727d4bff3deed6b34cfc05df17794f4a52eeb26cf8928f7c1a0fb85
-=======
-en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
->>>>>>> users/Duy/ppttopdf
 executing==2.2.0
 faiss-cpu==1.10.0
 fast-pytorch-kmeans==0.2.0.1
@@ -70,12 +68,15 @@ httpx-sse==0.4.0
 huggingface-hub==0.28.1
 hyperframe==6.1.0
 idna==3.10
+img2pdf==0.6.0
 ipython==8.12.3
 itsdangerous==2.2.0
 jedi==0.19.2
 Jinja2==3.1.5
 jiter==0.8.2
+jmespath==1.0.1
 joblib==1.4.2
+jpype1==1.5.2
 jsonpatch==1.33
 jsonpointer==3.0.0
 jsonschema==4.23.0
@@ -117,6 +118,7 @@ llama-index-question-gen-openai==0.3.0
 llama-index-readers-file==0.4.4
 llama-index-readers-llama-parse==0.4.0
 llama-parse==0.5.20
+lxml==5.3.1
 marisa-trie==1.2.1
 markdown-it-py==3.0.0
 MarkupSafe==3.0.2
@@ -152,6 +154,7 @@ pathlib_abc==0.1.1
 pathy==0.11.0
 pexpect==4.9.0
 pickleshare==0.7.5
+pikepdf==9.5.2
 pillow==11.1.0
 pipreqs==0.5.0
 platformdirs==4.3.6
@@ -176,10 +179,7 @@ python-dateutil==2.9.0.post0
 python-dotenv==1.0.1
 python-multipart==0.0.20
 pytz==2025.1
-<<<<<<< HEAD
 pywin32==308
-=======
->>>>>>> users/Duy/ppttopdf
 PyYAML==6.0.2
 pyzmq==26.2.1
 qdrant-client==1.13.2
@@ -190,6 +190,7 @@ requests==2.32.3
 requests-toolbelt==1.0.0
 rich==13.9.4
 rpds-py==0.22.3
+s3transfer==0.11.2
 safetensors==0.5.2
 scikit-learn==1.6.1
 scipy==1.15.1
