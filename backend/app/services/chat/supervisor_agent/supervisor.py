@@ -8,6 +8,7 @@ from langgraph.types import Command
 
 from app.core.settings import OPENAI_API_KEY, ANTH_API_KEY, ModelSettings
 from app.models.message_states import CustomMessageState
+from langchain_core.messages import AnyMessage
 
 logger = logging.getLogger(__name__)
 
@@ -19,16 +20,14 @@ members = [
     "evaluation_critique_agent",
     "creation_synthesis_agent",
     "study_skills_agent",
-    "fallback_agent"
 ]
-
 
 class RouterOutput(TypedDict):
     """Worker to route to next. If no further work is needed, route to FINISH."""
     next: Literal["recall_basic_knowledge_agent", "conceptual_clarification_agent", 
                   "application_procedural_agent", "analysis_reasoning_agent", 
                   "evaluation_critique_agent", "creation_synthesis_agent", 
-                  "study_skills_agent", "fallback_agent"]
+                  "study_skills_agent"]
 
 class SupervisorAgent:
     """
@@ -52,7 +51,6 @@ class SupervisorAgent:
             "5) evaluation_critique: Judging, assessing methods, critiquing positions or sources.\n"
             "6) creation_synthesis: Brainstorming, designing projects, generating new ideas.\n"
             "7) study_skills: Advice on study methods, memorization, self-assessment strategies.\n"
-            "8) fallback_agent: For questions that don't fit any category above.\n"
         )
 
     def route(self, state: CustomMessageState):
@@ -72,15 +70,14 @@ class SupervisorAgent:
             logger.debug(f"Error invoking LLM: {e}")
             return Command(goto="fallback_agent")  # Ensure a safe default
 
-        # Get the next step
-        goto = response.get("next", "fallback_agent")  # Ensure "next" exists
-
-        # Validate the output
-        if goto == "FINISH":
-            return Command(goto=END)
+        if not response.get("next"):
+            state["messages"].append(AnyMessage(content="Sorry this is out of my scope. Plese contact your Professor for assistance."))
+            goto = END 
+        else:
+            goto = response.get("next")
 
         if goto not in self.members:
-            logger.debug(f"Unexpected routing output: {goto}, using fallback_agent.")
-            goto = "fallback_agent"
+            state["messages"].append(AnyMessage(content="Sorry this is out of my scope. Plese contact your Professor for assistance."))
+            goto = END
 
         return Command(goto=goto)

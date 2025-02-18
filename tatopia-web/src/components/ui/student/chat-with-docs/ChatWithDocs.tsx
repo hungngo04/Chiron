@@ -40,7 +40,7 @@ const ChatWithDocs = () =>{
         },
         body: JSON.stringify({
           user_id: "user123",
-          thread_id: "02b78c47-a50b-4176-9sdf7bc-10722f7786d5",
+          thread_id: "02b78c132452112124d7-a52dfdfdsfdf0b-4123sss23276-97cccc121212bc-10722f7786d5",
           message: message,
         }),
       });

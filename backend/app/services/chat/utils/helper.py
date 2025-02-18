@@ -7,6 +7,8 @@ from langchain_core.messages import ToolMessage
 from langchain_core.runnables import RunnableLambda
 from langchain_community.document_loaders import PyPDFLoader
 from langchain.schema import Document
+from langchain_docling import DoclingLoader
+from langchain_docling.loader import ExportType
 
 import spacy
 spacy.load("en_core_web_sm")
@@ -22,31 +24,23 @@ def load_pdf(file_path: str) -> List[Dict[str, str]]:
         List[Document]: List of page contents.
     """
     
-    loader = PyPDFLoader(file_path)
+    loader = DoclingLoader(
+        file_path,
+        export_type=ExportType.DOC_CHUNKS
+    )
+
     pages = loader.load()
 
-    from app.core.settings import APIKeySettings
-    embeddings = VoyageAIEmbeddings(
-        voyage_api_key=APIKeySettings().voyage_embeddings, 
-        model="voyage-3-large"
-    )
-
-    text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=512,      # Adjust this to control chunk length
-        chunk_overlap=150,    # Optional overlap to preserve context
-        length_function=len,  # Use standard length measurement
-    )
+    print("------ Pages: ------ \n", pages)
 
     all_chunks = []
     for page_doc in pages:
-        chunks = text_splitter.split_text(page_doc.page_content)
-        for chunk in chunks:
-            all_chunks.append(
-                Document(
-                    page_content=chunk, 
-                    metadata=page_doc.metadata
-                )
+        all_chunks.append(
+            Document(
+                page_content=page_doc.page_content, 
+                metadata=page_doc.metadata
             )
+        )
 
     return all_chunks
 
