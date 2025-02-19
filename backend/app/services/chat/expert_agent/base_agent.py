@@ -86,7 +86,7 @@ class BaseAgent:
             logger.debug(f"Invoking tool '{tool_name}' with args: {tool_args}")
             try:
                 tool_result = tool.invoke(tool_args) # tool_result is a list of strings
-                # print("------ Tool result ------\n", tool_result)
+                print("------ Tool result aaaaa ------\n", tool_result)
                 tool_message = ToolMessage(
                     content=tool_result,
                     tool_call_id=tool_id,

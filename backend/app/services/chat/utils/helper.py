@@ -11,9 +11,6 @@ from langchain_docling import DoclingLoader
 from langchain_docling.loader import ExportType
 from docling.chunking import HybridChunker
 
-import spacy
-spacy.load("en_core_web_sm")
-
 def load_pdf(file_path: str) -> tuple[List[Document], List[Document]]:
     """
     Load the PDF and return the list of pages.

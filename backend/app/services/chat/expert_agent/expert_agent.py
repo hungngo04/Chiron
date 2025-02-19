@@ -57,6 +57,9 @@ class ExpertAgent(BaseAgent):
         conversations.append(
             AIMessage(content=response.content, tool_calls=response.tool_calls)
         )
+
+        print("------ Tool messages content in expert agent------\n", tool_messages)
+
         conversations.extend(tool_messages)
 
         conversations.append(HumanMessage(content="Now provide a final answer."))
