@@ -25,21 +25,27 @@ import "@react-pdf-viewer/search/lib/styles/index.css";
 
 // TODO: WORK ON API SEARCH BAR FUNCTIONALITY AND TEST
 import SearchSidebar from "./APISearchSidebar";
+import jumpToPagePlugin from "./JumpToPagePlugin";
 
 interface HighlightExampleProps {
   fileUrl: string;
   toolResultsContent: string[] | null;
+  pageJumpNumber: number;
 }
 
 const PDFViewer: React.FC<HighlightExampleProps> = ({
   fileUrl,
   toolResultsContent,
+  pageJumpNumber,
 }) => {
   // STARTUP CODE =================================================
   const [, setCurrentDoc] = React.useState<PdfJs.PdfDocument | null>(null);
   const handleDocumentLoad = (e: DocumentLoadEvent) => {
     setCurrentDoc(e.doc);
   };
+
+  const jumpToPagePluginInstance = jumpToPagePlugin();
+  const { jumpToPage } = jumpToPagePluginInstance;
 
   // TOOLBAR CODE =================================================
   // Removing search, open file, and switch theme from default toolbar
@@ -105,6 +111,12 @@ const PDFViewer: React.FC<HighlightExampleProps> = ({
     }
   }, [toolResultsContent]);
 
+  React.useEffect(() => {
+    if (pageJumpNumber) {
+      jumpToPage(pageJumpNumber);
+    }
+  }, [pageJumpNumber]);
+
   return (
     <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js">
       <div
@@ -116,7 +128,7 @@ const PDFViewer: React.FC<HighlightExampleProps> = ({
       >
         <Viewer
           fileUrl={fileUrl}
-          plugins={[defaultLayoutPluginInstance, searchPluginInstance]}
+          plugins={[defaultLayoutPluginInstance, searchPluginInstance, jumpToPagePluginInstance]}
           onDocumentLoad={handleDocumentLoad}
         />
       </div>

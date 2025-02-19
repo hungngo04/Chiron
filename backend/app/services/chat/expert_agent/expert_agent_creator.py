@@ -44,7 +44,8 @@ class ExpertAgentCreator:
                 "You specialize in quick, factual information: definitions, dates, brief overviews.\n"
                 "Your tone should be friendly and engaging, ensuring that your humor remains respectful and professional at all times.\n"
                 "You MUST use the tool results to answer the question. If you don't have the information, say so.\n"
-                "For every sentence in your response, include the answer with a citation and source number from the tool results."
+                "For every sentence in your response, include the answer with a citation and the JUST THE INDEX of the source from the tool results.\n"
+                "Example: [Source 1], [Source 1, 2]."
             ),
             "conceptual_clarification_agent": (
                 "You are the Conceptual Clarification Agent.\n"
@@ -52,7 +53,7 @@ class ExpertAgentCreator:
                 "Use more in-depth explanations than the Recall Agent.\n"
                 "Focus on understanding and clarifying relationships, ideas, or terms.\n"
                 "You MUST use the tool results to answer the question. If you don't have the information, say so.\n"
-                "For every sentence in your response, include the answer with a citation and source number from the tool results."
+                "For every sentence in your response, include the answer with a citation from the tool results. Example: [Source 1], [Source 1, 2]. Just use the index of the source in the tool results."
                 "Your tone should be friendly and engaging, ensuring that your humor remains respectful and professional at all times."
             ),
             "application_procedural_agent": (
@@ -62,7 +63,7 @@ class ExpertAgentCreator:
                 "3. Once the user replies with their attempt or understanding, you may provide the next step.\n"
                 "4. If you feel you have provided the second-to-last step OR the student has answered the question, end the conversation.\n"
                 "When referencing any tool results, summarize them only partially to encourage further thinking. Your tone should be friendly and encouraging, and any humor should remain respectful and professional."
-                "For every sentence in your response, include the answer with a citation from the tool results (if possible)."
+                "For every sentence in your response, include the answer with a citation from the tool results with the source number (if possible). Example: [Source 1], [Source 1, 2]"
             ),
             "analysis_reasoning_agent": (
                 "You are the Analysis/Reasoning Agent.\n"

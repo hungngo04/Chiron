@@ -3,11 +3,9 @@
 import { useState } from "react";
 import styles from "./ChatWithDocs.module.css"; // Import module CSS
 import PDFViewer from "../../common/pdf-viewer/PDFViewer";
-import ChatBox, {
-  ChatMessage,
-} from "./student-chatbox/ChatBox";
+import ChatBox, { ChatMessage } from "./student-chatbox/ChatBox";
 
-const ChatWithDocs = () =>{
+const ChatWithDocs = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 2,
@@ -21,6 +19,7 @@ const ChatWithDocs = () =>{
   const [toolResultsContent, setToolResultsContent] = useState<string[] | null>(
     null
   );
+  const [pageJumpNumber, setPageJumpNumber] = useState<number>(1);
 
   const handleSendMessage = async (message: string) => {
     const newMessage: ChatMessage = {
@@ -40,7 +39,8 @@ const ChatWithDocs = () =>{
         },
         body: JSON.stringify({
           user_id: "user123",
-          thread_id: "02b78c132452112124d7-a52dfaaadfdsfdf0b-4123sss2dd3276-97cccc121212bc-10722f7786d5",
+          thread_id:
+            "02b78c132452112124d7-a52dfaaadfdsfdf0b-4123sss2dd3276-97cccc12121ddddaaa2bc-10722f7786d5",
           message: message,
         }),
       });
@@ -80,7 +80,7 @@ const ChatWithDocs = () =>{
 
   const parseToolResultsContent = (content: string): string[] => {
     console.log("Raw content received:", content);
-  
+
     try {
       const parsed = JSON.parse(content);
       if (Array.isArray(parsed)) {
@@ -97,23 +97,41 @@ const ChatWithDocs = () =>{
     } catch {
       // If JSON parsing fails, treat the content as a plain string.
     }
-  
+
     return content.split("\n").map((line) => line.trim()).filter((line) => line);
   };
-  
+
   return (
     <div className={styles.container}>
+      <div className={styles.controls}>
+        <button onClick={() => setPageJumpNumber(3)}>
+          Jump to Page 3
+        </button>
+      </div>
+
+      <div className={styles.controls}>
+        <button onClick={() => setPageJumpNumber(5)}>
+          Jump to Page 5
+        </button>
+      </div>
+
       <div className={styles.pdfViewer}>
         <PDFViewer
           fileUrl="/materials/CS204S25- Lecture 4 - OOPs continues --  Recursion to come.pdf"
           toolResultsContent={toolResultsContent}
+          pageJumpNumber={pageJumpNumber}
         />
       </div>
       <div className={styles.chatBox}>
-        <ChatBox messages={messages} onSendMessage={handleSendMessage} />
+        {/* Pass the setPageJumpNumber function as onSourceClick */}
+        <ChatBox
+          messages={messages}
+          onSendMessage={handleSendMessage}
+          onSourceClick={setPageJumpNumber}
+        />
       </div>
     </div>
   );
-}
+};
 
 export default ChatWithDocs;
