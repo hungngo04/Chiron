@@ -15,14 +15,14 @@ from aspose.slides.export import SaveFormat as SlideSaveFormat
 load_options = LoadOptions()
 load_options.default_regular_font = "Helvetica"
 
-def convert_to_pdf(input_path: str, extension: str, storage_folder: str = "temp/local_storage/") -> str:
+def convert_to_pdf(file_name: str, input_path: str, extension: str, storage_folder: str = "temp/local_storage/") -> str:
     """
     Converts a file (input_path) with a given extension to PDF
     and stores the resulting PDF in 'storage_folder'.
     Returns the local path of the converted PDF.
     """
     os.makedirs(storage_folder, exist_ok=True)
-    output_filename = f"{uuid.uuid4()}.pdf"
+    output_filename = f"{file_name}_{uuid.uuid4()}.pdf"
     output_path = os.path.join(storage_folder, output_filename)
 
     try:

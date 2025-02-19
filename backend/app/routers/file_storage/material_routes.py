@@ -46,7 +46,7 @@ async def object_upload_material_to_object_storage(
             logger.info(f"File {file_name} is already a PDF. Skipping conversion.")
             pdf_path = input_path  # Use the original file
         else:
-            pdf_path = convert_to_pdf(input_path, file_extension)
+            pdf_path = convert_to_pdf(file_name, input_path, file_extension)
 
         # Step 5: Ensure the file exists before uploading
         if not os.path.exists(pdf_path):
