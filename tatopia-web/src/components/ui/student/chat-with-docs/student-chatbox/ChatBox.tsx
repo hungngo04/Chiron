@@ -25,51 +25,54 @@ interface ParagraphRendererProps {
   onSourceClick: (source: number) => void;
 }
 
-const ParagraphRenderer: React.FC<ParagraphRendererProps> = ({
-  children,
-  onSourceClick,
-}) => {
-  // Join all child strings (this assumes that the paragraph is mostly plain text)
-  const text = React.Children.toArray(children)
-    .map((child) => (typeof child === "string" ? child : ""))
-    .join("");
+const ParagraphRenderer: React.FC<ParagraphRendererProps> = ({ children, onSourceClick }) => {
+  const processedNodes: React.ReactNode[] = [];
 
-  // Regex to match "[Source 1]" or "[Source 1, 2]"
-  const regex = /\[Source\s+(\d+(?:,\s*\d+)*)\]/g;
-  const parts: React.ReactNode[] = [];
-  let lastIndex = 0;
-  let match: RegExpExecArray | null;
+  React.Children.forEach(children, (child) => {
+    if (typeof child === "string") {
+      // Process the string to replace [Source ...] patterns.
+      const regex = /\[Source\s+(\d+(?:,\s*\d+)*)\]/g;
+      let lastIndex = 0;
+      let match: RegExpExecArray | null;
 
-  while ((match = regex.exec(text)) !== null) {
-    // Add the text before the match.
-    if (match.index > lastIndex) {
-      parts.push(text.substring(lastIndex, match.index));
+      while ((match = regex.exec(child)) !== null) {
+        // Add text before the match.
+        if (match.index > lastIndex) {
+          processedNodes.push(child.substring(lastIndex, match.index));
+        }
+
+        // Extract source numbers.
+        const sources = match[1]
+          .split(",")
+          .map((s) => s.trim())
+          .map((s) => Number(s));
+
+        // Replace each source with a clickable button.
+        sources.forEach((source, idx) => {
+          processedNodes.push(
+            <button
+              key={`source-${match?.index}-${idx}`}
+              onClick={() => onSourceClick(source)}
+              className="source-button"
+            >
+              [Source {source}]
+            </button>
+          );
+        });
+
+        lastIndex = regex.lastIndex;
+      }
+      // Add any remaining text.
+      if (lastIndex < child.length) {
+        processedNodes.push(child.substring(lastIndex));
+      }
+    } else {
+      // For non-string children, keep them unchanged.
+      processedNodes.push(child);
     }
-    // Extract and convert the source numbers.
-    const sources = match[1]
-      .split(",")
-      .map((s) => s.trim())
-      .map((s) => Number(s)); // Convert each to a number
+  });
 
-    sources.forEach((source, idx) => {
-      parts.push(
-        <button
-          key={`source-${match.index}-${idx}`}
-          onClick={() => onSourceClick(source)}
-          className="source-button"
-        >
-          [Source {source}]
-        </button>
-      );
-    });
-    lastIndex = regex.lastIndex;
-  }
-  // Append any remaining text.
-  if (lastIndex < text.length) {
-    parts.push(text.substring(lastIndex));
-  }
-
-  return <p>{parts}</p>;
+  return <>{processedNodes}</>;
 };
 
 const ChatBox: React.FC<ChatBoxProps> = ({
@@ -133,16 +136,24 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               </div>
             </div>
             <div className="messageText">
-              <ReactMarkdown
-                components={{
-                  // Wrap the paragraph renderer so we can pass the onSourceClick prop.
-                  p: (props) => (
-                    <ParagraphRenderer {...props} onSourceClick={onSourceClick} />
-                  ),
-                }}
-              >
-                {message.text}
-              </ReactMarkdown>
+            <ReactMarkdown
+              components={{
+                p: ({ children, ...props }) => (
+                  <ParagraphRenderer {...props} onSourceClick={onSourceClick}>
+                    {children}
+                  </ParagraphRenderer>
+                ),
+                li: (props) => (
+                  <li {...props}>
+                    <ParagraphRenderer onSourceClick={onSourceClick}>
+                      {props.children}
+                    </ParagraphRenderer>
+                  </li>
+                ),
+              }}
+            >
+              {message.text}
+            </ReactMarkdown>
             </div>
           </div>
         ))}

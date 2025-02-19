@@ -103,7 +103,7 @@ const ChatWithDocs = () => {
 
   return (
     <div className={styles.container}>
-      <div className={styles.controls}>
+      {/* <div className={styles.controls}>
         <button onClick={() => setPageJumpNumber(3)}>
           Jump to Page 3
         </button>
@@ -113,7 +113,7 @@ const ChatWithDocs = () => {
         <button onClick={() => setPageJumpNumber(5)}>
           Jump to Page 5
         </button>
-      </div>
+      </div> */}
 
       <div className={styles.pdfViewer}>
         <PDFViewer
