@@ -5,6 +5,17 @@ import styles from "./ChatWithDocs.module.css"; // Import module CSS
 import PDFViewer from "../../common/pdf-viewer/PDFViewer";
 import ChatBox, { ChatMessage } from "./student-chatbox/ChatBox";
 
+interface ToolResult {
+  page_number: number;
+  source: string;
+  content: string;
+}
+
+interface SourceMapEntry {
+  page_number: number;
+  document_name: string;
+}
+
 const ChatWithDocs = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -12,7 +23,7 @@ const ChatWithDocs = () => {
       role: "ai",
       name: "Chiron",
       time: "2:46 PM",
-      text: "Hey there! I'm Chiron, your AI teaching assistant. What's your question?",
+      text: "Hey there! I'm **Chiron**, your AI teaching assistant. Let me know your questions!",
     },
   ]);
 
@@ -20,6 +31,7 @@ const ChatWithDocs = () => {
     null
   );
   const [pageJumpNumber, setPageJumpNumber] = useState<number>(1);
+  const [sourceMap, setSourceMap] = useState<Record<number, SourceMapEntry>>({});
 
   const handleSendMessage = async (message: string) => {
     const newMessage: ChatMessage = {
@@ -40,7 +52,7 @@ const ChatWithDocs = () => {
         body: JSON.stringify({
           user_id: "user123",
           thread_id:
-            "02b78c132452112124d7-a52dfaaadfdsfdf0b-4123sss2dd3276-97cccc12121ddddaaa2bc-10722f7786d5",
+            "02b78c132452112124d7-a52dfaaadfdddsfdf0b-4123sss2dd3276-97cccc12121ddddaaa2bc-10722f7786d5",
           message: message,
         }),
       });
@@ -52,25 +64,34 @@ const ChatWithDocs = () => {
       const responseData = await response.json();
       console.log("Parsed response data:", responseData);
 
-      const { response: aiResponse, agent_name } = responseData;
+      const { response: aiResponse, tool_results } = responseData;
 
       if (aiResponse) {
         const aiMessage: ChatMessage = {
           id: Date.now() + 1,
           role: "ai",
-          name: agent_name || "TATopia Assistant",
+          name: "Chiron TA",
           time: new Date().toLocaleTimeString(),
           text: aiResponse,
         };
         setMessages((prevMessages) => [...prevMessages, aiMessage]);
       }
 
-      if (responseData.tool_results && responseData.tool_results.length > 0) {
-        console.log("original", responseData.tool_results[0]);
-        const toolContent = parseToolResultsContent(
-          responseData.tool_results[0]
+      if (tool_results && tool_results.length > 0) {
+        console.log("original", tool_results[0]);
+
+        const newSourceMap: Record<number, SourceMapEntry> = tool_results.reduce(
+          (acc: Record<number, SourceMapEntry>, item: ToolResult, index: number) => {
+            acc[index + 1] = { page_number: item.page_number, document_name: item.source };
+            return acc;
+          },
+          {}
         );
-        console.log(toolContent);
+        setSourceMap(newSourceMap);
+  
+        console.log("Source Map:", sourceMap);
+  
+        const toolContent = parseToolResultsContent(responseData.tool_results[0].content);
         setToolResultsContent(toolContent);
       }
     } catch (error) {
@@ -97,24 +118,21 @@ const ChatWithDocs = () => {
     } catch {
       // If JSON parsing fails, treat the content as a plain string.
     }
-
     return content.split("\n").map((line) => line.trim()).filter((line) => line);
+  };
+
+  const handleSourceClick = (sourceIndex: number) => {
+    const entry = sourceMap[sourceIndex];
+    if (entry) {
+      setPageJumpNumber(entry.page_number - 1);
+      console.log("Page number: ", entry.page_number);
+    } else {
+      console.warn(`No mapping found for source ${sourceIndex}`);
+    }
   };
 
   return (
     <div className={styles.container}>
-      {/* <div className={styles.controls}>
-        <button onClick={() => setPageJumpNumber(3)}>
-          Jump to Page 3
-        </button>
-      </div>
-
-      <div className={styles.controls}>
-        <button onClick={() => setPageJumpNumber(5)}>
-          Jump to Page 5
-        </button>
-      </div> */}
-
       <div className={styles.pdfViewer}>
         <PDFViewer
           fileUrl="/materials/CS204S25- Lecture 4 - OOPs continues --  Recursion to come.pdf"
@@ -127,7 +145,7 @@ const ChatWithDocs = () => {
         <ChatBox
           messages={messages}
           onSendMessage={handleSendMessage}
-          onSourceClick={setPageJumpNumber}
+          onSourceClick={handleSourceClick}
         />
       </div>
     </div>
