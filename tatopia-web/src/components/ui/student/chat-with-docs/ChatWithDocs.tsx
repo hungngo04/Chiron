@@ -31,6 +31,7 @@ const ChatWithDocs = () => {
     null
   );
   const [pageJumpNumber, setPageJumpNumber] = useState<number>(1);
+  const [jumpTrigger, setJumpTrigger] = useState<number>(0);
   const [sourceMap, setSourceMap] = useState<Record<number, SourceMapEntry>>({});
 
   const handleSendMessage = async (message: string) => {
@@ -52,7 +53,7 @@ const ChatWithDocs = () => {
         body: JSON.stringify({
           user_id: "user123",
           thread_id:
-            "02b78c132452112124d7-a52dfaaadfdddsfdf0b-4123sss2dd3276-97cccc12121ddddaaa2bc-10722f7786d5",
+            "02b78c132452112124d7-a52dfaaaddddfdddsfdf0b-4123sss2dd3276-97cccc12121ddddaaa2bc-10722f7786d5",
           message: message,
         }),
       });
@@ -77,10 +78,10 @@ const ChatWithDocs = () => {
         setMessages((prevMessages) => [...prevMessages, aiMessage]);
       }
 
-      if (tool_results && tool_results.length > 0) {
+      if (tool_results) {
         console.log("original", tool_results[0]);
 
-        const newSourceMap: Record<number, SourceMapEntry> = tool_results.reduce(
+        const newSourceMap: Record<number, SourceMapEntry> = tool_results[0].reduce(
           (acc: Record<number, SourceMapEntry>, item: ToolResult, index: number) => {
             acc[index + 1] = { page_number: item.page_number, document_name: item.source };
             return acc;
@@ -91,7 +92,7 @@ const ChatWithDocs = () => {
   
         console.log("Source Map:", sourceMap);
   
-        const toolContent = parseToolResultsContent(responseData.tool_results[0].content);
+        const toolContent = parseToolResultsContent(tool_results[0][0].content);
         setToolResultsContent(toolContent);
       }
     } catch (error) {
@@ -124,8 +125,13 @@ const ChatWithDocs = () => {
   const handleSourceClick = (sourceIndex: number) => {
     const entry = sourceMap[sourceIndex];
     if (entry) {
-      setPageJumpNumber(entry.page_number - 1);
-      console.log("Page number: ", entry.page_number);
+      const newPage = entry.page_number - 1;
+      if (newPage === pageJumpNumber) {
+        setJumpTrigger((prev) => prev + 1);
+      } else {
+        setPageJumpNumber(newPage);
+        setJumpTrigger((prev) => prev + 1);
+      }
     } else {
       console.warn(`No mapping found for source ${sourceIndex}`);
     }
@@ -138,6 +144,7 @@ const ChatWithDocs = () => {
           fileUrl="/materials/CS204S25- Lecture 4 - OOPs continues --  Recursion to come.pdf"
           toolResultsContent={toolResultsContent}
           pageJumpNumber={pageJumpNumber}
+          jumpTrigger={jumpTrigger}
         />
       </div>
       <div className={styles.chatBox}>

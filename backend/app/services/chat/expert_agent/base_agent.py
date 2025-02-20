@@ -86,15 +86,12 @@ class BaseAgent:
             logger.debug(f"Invoking tool '{tool_name}' with args: {tool_args}")
             try:
                 tool_result = tool.invoke(tool_args) # tool_result is a list of strings
-                # print("------ Tool result aaaaa ------\n", tool_result)
                 tool_message = ToolMessage(
                     content=tool_result,
                     tool_call_id=tool_id,
                     name=tool_name
                 )
 
-                # print("------ Tool message ------\n", tool_message) # content was converted to a string representation of a list of strings
-                # print("------ Content as list: ------\n", tool_message.content)
                 tool_messages.append(tool_message)
             except Exception as e:
                 logger.exception(f"Error invoking tool '{tool_name}': {e}")

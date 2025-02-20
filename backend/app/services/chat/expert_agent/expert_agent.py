@@ -51,14 +51,9 @@ class ExpertAgent(BaseAgent):
 
         tool_messages = self._execute_tool_calls(response.tool_calls)
 
-        # print("------ Tool messages content in expert agent------\n", tool_messages[0].content)
-        # print("------ Tool messages content passing into AIMessage ------\n", response.tool_calls)
-
         conversations.append(
             AIMessage(content=response.content, tool_calls=response.tool_calls)
         )
-
-        print("------ Tool messages content in expert agent------\n", tool_messages)
 
         conversations.extend(tool_messages)
 
@@ -73,10 +68,6 @@ class ExpertAgent(BaseAgent):
             tool_results=tool_messages[0].content if tool_messages else [] # this is a list of strings
         )
         conversations.append(assistant_message)
-
-        print("------ Conversations ------\n", conversations)
-        # for message in conversations:
-            # print(message + "\n")
 
         conversations = self._remove_system_message(conversations)
 

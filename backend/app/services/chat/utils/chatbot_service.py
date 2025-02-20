@@ -80,12 +80,9 @@ class ChatService:
         parsed_tool_results = []
         
         for result in tool_results:
-            print("------ Result ------\n", result)
             json_str = result.get("tool_results")
             parsed_data = json.loads(json_str)
             parsed_tool_results.append(parsed_data)
-
-        print("------ Parsed tool results ------\n", parsed_tool_results)
         
         return {
             "agent_name": agent_name,
@@ -160,8 +157,6 @@ class ChatService:
             for event in events:
                 text = self._collect_text_event(event, seen_messages)
                 metadata = self._collect_metadata_event(event, seen_messages)
-
-                # print("------ Metadata ------\n", metadata)
 
                 if metadata:
                     agent_name = metadata.get('agent_name')
