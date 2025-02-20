@@ -5,6 +5,7 @@ import logging
 from dotenv import load_dotenv
 from typing import List, Dict, Optional, Any, Set
 from collections import defaultdict
+from langchain_core.messages import AIMessage
 
 from app.core.settings import OPENAI_API_KEY, ANTH_API_KEY
 
@@ -46,17 +47,8 @@ class ChatService:
         return message.pretty_repr(html=False)
 
     def _collect_metadata_event(self, event: dict, seen_messages: Set) -> Optional[Dict[str, Optional[Any]]]:
-        """
-        Collect metadata from the event's message, including agent name and tool results.
-        
-        Args:
-            event (dict): Event containing message data.
-            seen_messages (set): Set of already seen message IDs.
-        
-        Returns:
-            Optional[Dict[str, Optional[Any]]]: A dictionary with metadata or None.
-        """
         logger.info("Collecting metadata from event")
+
         if not isinstance(event, dict):
             logger.error(f"Expected event to be a dictionary, got: {type(event)}")
             return None
@@ -65,41 +57,39 @@ class ChatService:
         if not message:
             logger.error("No messages found in event.")
             return None
-
         if isinstance(message, list):
             message = message[-1]
 
-        if not hasattr(message, 'id'):
-            logger.error(f"Message object does not have an 'id': {message}")
+        response_metadata = message.response_metadata
+
+        if not response_metadata:
+            logger.error("No response metadata found in event.")
             return None
+        
+        agent_name = response_metadata.get("agent_name", None)
+        tool_results = response_metadata.get("tool_call_result", [])
 
-        # Extract metadata
-        response_metadata = message.additional_kwargs.get('response_metadata', [])
-        agent_name = None
-        tool_results = []
+        if not agent_name:
+            logger.error("No agent name found in response metadata.")
+            return None
+        
+        if not tool_results:
+            logger.error("No tool results found in response metadata.")
+            return None
+        
+        parsed_tool_results = []
+        
+        for result in tool_results:
+            print("------ Result ------\n", result)
+            json_str = result.get("tool_results")
+            parsed_data = json.loads(json_str)
+            parsed_tool_results.append(parsed_data)
 
-        if isinstance(response_metadata, list) and response_metadata:
-            metadata_item = response_metadata[0]
-            agent_name = metadata_item.get('agent_name', None)
-
-            tool_call_result = metadata_item.get('tool_call_result', [])
-            if isinstance(tool_call_result, list) and tool_call_result:
-                first_tool_call = tool_call_result[0]
-                tool_results = first_tool_call.get('tool_results', [])
-                # If tool_results is a string, try parsing it as JSON
-                if isinstance(tool_results, str):
-                    try:
-                        tool_results = json.loads(tool_results)
-                    except Exception as e:
-                        logger.warning(f"Could not parse tool_results as JSON: {e}")
-                        tool_results = []
-                elif not isinstance(tool_results, list):
-                    logger.warning(f"Invalid tool_results format: {tool_results}")
-                    tool_results = []
-
+        print("------ Parsed tool results ------\n", parsed_tool_results)
+        
         return {
             "agent_name": agent_name,
-            "tool_results": tool_results,
+            "tool_results": parsed_tool_results
         }
 
     def _upload_debug_info(self, debug_info: Dict) -> None:
@@ -170,6 +160,8 @@ class ChatService:
             for event in events:
                 text = self._collect_text_event(event, seen_messages)
                 metadata = self._collect_metadata_event(event, seen_messages)
+
+                # print("------ Metadata ------\n", metadata)
 
                 if metadata:
                     agent_name = metadata.get('agent_name')
