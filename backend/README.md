@@ -21,7 +21,7 @@ pip install python-dotenv
 pip install -r requirements.txt
 
 # Run the application
-uvicorn app.main:app --host 0.0.0.0 --port {port_number} --reload
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 # Extract and store embeddings in local vector storage

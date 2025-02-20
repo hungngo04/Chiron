@@ -60,3 +60,6 @@ class Material(BaseModel):
     material_ID: str = Field(default_factory=lambda: str(uuid4()))
     bulk_ID: Optional[str] = None
     page_vectors: Optional[List[str]] = None
+
+
+
