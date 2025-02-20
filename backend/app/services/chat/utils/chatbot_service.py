@@ -185,10 +185,19 @@ class ChatService:
             logger.info("Response generated successfully.")
             self._upload_debug_info(debug_info)
 
+            parsed_tool_results = []
+            if tool_results:
+                for result_str in tool_results:
+                    try:
+                        parsed = json.loads(result_str)
+                        parsed_tool_results.append(parsed)
+                    except Exception:
+                        parsed_tool_results.append(result_str)
+
             return {
                 "content": sanitized_text if sanitized_text else "No response generated.",
                 "agent_name": agent_name,
-                "tool_results": tool_results
+                "tool_results": parsed_tool_results
             }
 
         except Exception as e:

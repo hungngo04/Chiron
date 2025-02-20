@@ -74,6 +74,10 @@ class ExpertAgent(BaseAgent):
         )
         conversations.append(assistant_message)
 
+        print("------ Conversations ------\n", conversations)
+        # for message in conversations:
+            # print(message + "\n")
+
         conversations = self._remove_system_message(conversations)
 
         if self.agent_name == "application_procedural_agent" or self.agent_name == "analysis_reasoning_agent":

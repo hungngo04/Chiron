@@ -1,5 +1,5 @@
 from pydantic import BaseModel, field_validator
-from typing import List, Union
+from typing import List, Union, Any
 from datetime import datetime
 
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
@@ -20,7 +20,7 @@ class ChatRequest(BaseModel):
 class ChatResponse(BaseModel):
     response: str
     agent_name: str
-    tool_results: List[str]
+    tool_results: List[Any] = []
 
 class Message(BaseModel):
     role: str
