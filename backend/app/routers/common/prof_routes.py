@@ -1,23 +1,23 @@
 from fastapi import HTTPException
 
-from app.routers.common.common_routes import chiron_db_routes
+from app.routers.common.common_routes import chiron_db_router
 from app.models.db_models import Professor
 from app.core.database import mongodb
 
-@chiron_db_routes.post("/professors/", response_model=Professor)
+@chiron_db_router.post("/professors/", response_model=Professor)
 async def create_professor(professor: Professor):
     new_professor = await mongodb.db["professors"].insert_one(professor.dict())
     created_professor = await mongodb.db["professors"].find_one({"_id": new_professor.inserted_id})
     return created_professor
 
-@chiron_db_routes.get("/professors/{prof_id}", response_model=Professor)
+@chiron_db_router.get("/professors/{prof_id}", response_model=Professor)
 async def read_professor(prof_id: str):
     professor = await mongodb.db["professors"].find_one({"prof_ID": prof_id})
     if professor is not None:
         return professor
     raise HTTPException(status_code=404, detail="Professor not found")
 
-@chiron_db_routes.put("/professors/{prof_id}", response_model=Professor)
+@chiron_db_router.put("/professors/{prof_id}", response_model=Professor)
 async def update_professor(prof_id: str, professor: Professor):
     updated_result = await mongodb.db["professors"].update_one({"prof_ID": prof_id}, {"$set": professor.dict()})
     if updated_result.modified_count == 1:
@@ -25,7 +25,7 @@ async def update_professor(prof_id: str, professor: Professor):
         return updated_professor
     raise HTTPException(status_code=404, detail="Professor not found")
 
-@chiron_db_routes.delete("/professors/{prof_id}", status_code=204)
+@chiron_db_router.delete("/professors/{prof_id}", status_code=204)
 async def delete_professor(prof_id: str):
     delete_result = await mongodb.db["professors"].delete_one({"prof_ID": prof_id})
     if delete_result.deleted_count == 1:

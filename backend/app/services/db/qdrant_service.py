@@ -1,6 +1,8 @@
-import os
+import asyncio
 import logging
 import validators
+import os
+
 from uuid import uuid4
 from typing import List
 
@@ -14,6 +16,8 @@ from qdrant_client.http.models import Distance, VectorParams
 from app.core.config import root_path
 from app.services.chat.utils.helper import load_pdf
 from app.models.qdrant_model import AddPDFRequest
+from app.models.db_models import Material
+from app.routers.common.material_routes import create_material
 
 logger = logging.getLogger(__name__)
 
@@ -53,12 +57,21 @@ async def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
         qdclient.create_collection(collect_name)
 
         # Load and process PDF pages
-        pages = load_pdf(file_path)
-        if not pages:
+        pages, original_pages = load_pdf(file_path)
+        if not pages or not original_pages:
             raise ValueError("Failed to load the PDF document. Please check the file path or contents.")
 
         # Add pages to the Qdrant collection
         qdclient.add_to_collection(collect_name, dense_embeddings, pages)
+
+        # Add original pages to the MongoDB collection
+        new_material = Material(
+            material_ID=str(uuid4()), # placeholder for now
+            original_pages=original_pages,
+            qdrant_collection_name=collect_name
+        )
+        
+        asyncio.create_task(create_material(new_material))
 
         return f"PDF '{file_path}' added to collection '{collect_name}' successfully."
     
@@ -66,7 +79,6 @@ async def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
         # Log and raise exceptions for better traceability
         logger.exception(f"Error adding PDF to Qdrant collection: {e}")
         raise ValueError(f"Failed to process PDF: {e}")
-    
 
 class QDClient:
     def __init__(self, cloud_path: str, api_key_str: str):
@@ -143,7 +155,6 @@ class QDClient:
         except Exception as e:
             logger.exception(f"Failed to add documents to collection: {e}")
             raise ValueError(f"Error adding documents to collection {collect_name}: {e}")
-
 
     # TODO: Store the metadata of the added PDFs to use here
     def delete_from_collection(self):
