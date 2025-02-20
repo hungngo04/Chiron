@@ -1,5 +1,6 @@
 import React from "react";
 import { useRouter, usePathname } from "next/navigation";
+import "./NavigationBar.css";
 
 interface NavigationBarProps {
   isSidebarVisible: boolean;

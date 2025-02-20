@@ -20,6 +20,11 @@ pip install python-dotenv
 # Install dependencies
 pip install -r requirements.txt
 
+#if this  not working, install this then install dependecies
+pip install thinc --no-build-isolation
+python -m pip install --upgrade pip setuptools wheel
+
+
 # Run the application
 uvicorn app.main:app --host 0.0.0.0 --port {port_number} --reload
 ```
@@ -27,6 +32,10 @@ uvicorn app.main:app --host 0.0.0.0 --port {port_number} --reload
 # Extract and store embeddings in local vector storage
 
 Send a POST request to the `/add_pdf_to_storage` endpoint with the AddPDFRequest body structure (models folder)
+
+# How to terminate a running server 8000
+lsof -i :8000
+kill -9 PID number
 
 # Update the requirement list
 
