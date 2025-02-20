@@ -7,7 +7,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from app.core.database import connect_to_mongo, close_mongo_connection
 from app.routers.file_storage import material_routes, qdrant_routes
 from app.routers.chatbot import chatbot_routes
-from app.routers.common import common_routes, auth_routes, converter_routes
+from app.routers.common import common_routes, auth_routes
 
 app = FastAPI(
     title="TATopia backend",
