@@ -137,6 +137,7 @@ const ChatWithDocs = () => {
     }
   };
 
+
   return (
     <div className={styles.container}>
       <div className={styles.pdfViewer}>
@@ -145,6 +146,22 @@ const ChatWithDocs = () => {
           toolResultsContent={toolResultsContent}
           pageJumpNumber={pageJumpNumber}
           jumpTrigger={jumpTrigger}
+          highlightAreas={[
+            {
+                pageIndex: 5,
+                height: 89.52,
+                width: 37.61,
+                left: 59.6,
+                top: 6.1,
+            },
+            {
+              pageIndex: 6,
+              top: 91.76,
+              left: 53.84,
+              width: 33.24,
+              height: 2.35,          
+            }
+        ]}
         />
       </div>
       <div className={styles.chatBox}>
@@ -152,7 +169,7 @@ const ChatWithDocs = () => {
         <ChatBox
           messages={messages}
           onSendMessage={handleSendMessage}
-          onSourceClick={handleSourceClick}
+          onSourceClick={handleSourceClick}    
         />
       </div>
     </div>

@@ -9,10 +9,14 @@ import {
 } from "@react-pdf-viewer/toolbar";
 import { defaultLayoutPlugin } from "@react-pdf-viewer/default-layout";
 import { SearchIcon } from "@react-pdf-viewer/search";
+import type { HighlightArea, RenderHighlightsProps } from '@react-pdf-viewer/highlight';
+import { highlightPlugin, Trigger } from "@react-pdf-viewer/highlight";
+import { PageLayout } from "@react-pdf-viewer/core";
 
 import "@react-pdf-viewer/core/lib/styles/index.css";
 import "@react-pdf-viewer/default-layout/lib/styles/index.css";
 import "@react-pdf-viewer/search/lib/styles/index.css";
+import '@react-pdf-viewer/highlight/lib/styles/index.css';
 
 import SearchSidebar from "./APISearchSidebar";
 import jumpToPagePlugin from "./JumpToPagePlugin";
@@ -21,7 +25,8 @@ interface PDFViewerProps {
   fileUrl: string;
   toolResultsContent: string[] | null;
   pageJumpNumber: number;
-  jumpTrigger: number; // <-- New prop
+  jumpTrigger: number;
+  highlightAreas: HighlightArea[] | null;
 }
 
 const PDFViewer: React.FC<PDFViewerProps> = ({
@@ -29,6 +34,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
   toolResultsContent,
   pageJumpNumber,
   jumpTrigger,
+  highlightAreas
 }) => {
   // STARTUP CODE =================================================
   const [, setCurrentDoc] = React.useState<PdfJs.PdfDocument | null>(null);
@@ -85,6 +91,39 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
   const searchPluginInstance =
     defaultLayoutPluginInstance.toolbarPluginInstance.searchPluginInstance;
 
+  const renderHighlights = (props: RenderHighlightsProps) => (
+    <div>
+      {highlightAreas
+        ?.filter((area) => area.pageIndex === props.pageIndex)
+        .map((area, idx) => (
+          <div
+            key={idx}
+            className="highlight-area"
+            style={Object.assign(
+              {},
+              {
+                background: "yellow",
+                opacity: 0.4,
+              },
+              props.getCssProperties(area, props.rotation)
+            )}
+          />
+        ))}
+    </div>
+  );
+  
+  const highlightPluginInstance = highlightPlugin({
+    renderHighlights,
+    trigger: Trigger.None,
+  });
+
+  const pageLayout: PageLayout = {
+    transformSize: ({ size }) => {
+      console.log(`Page size:`, size);
+      return size;
+    },
+};
+
   // REACT HOOKS (useEffect) ========================================
   // Update search keywords (AI Tool results)
   React.useEffect(() => {
@@ -111,10 +150,12 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
       >
         <Viewer
           fileUrl={fileUrl}
+          pageLayout={pageLayout}
           plugins={[
             defaultLayoutPluginInstance,
             searchPluginInstance,
             jumpToPagePluginInstance,
+            highlightPluginInstance,
           ]}
           onDocumentLoad={handleDocumentLoad}
         />
