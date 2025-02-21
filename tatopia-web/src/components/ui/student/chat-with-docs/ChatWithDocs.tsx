@@ -1,20 +1,13 @@
+// src/components/ui/student/chat-with-docs/ChatWithDocs.tsx
 "use client";
 
-import { useState } from "react";
-import styles from "./ChatWithDocs.module.css"; // Import module CSS
+import React, { useState, useCallback } from "react";
+import styles from "./ChatWithDocs.module.css";
 import PDFViewer from "../../common/pdf-viewer/PDFViewer";
-import ChatBox, { ChatMessage } from "./student-chatbox/ChatBox";
-
-interface ToolResult {
-  page_number: number;
-  source: string;
-  content: string;
-}
-
-interface SourceMapEntry {
-  page_number: number;
-  document_name: string;
-}
+import ChatBox from "./student-chatbox/ChatBox";
+import { ChatMessage, ToolResult, ChatResponse, PageBbox } from "./ChatTypes";
+import { sendChatMessage } from "./ChatWithDocs.api";
+import { parseToolResultsContent, extractPageBboxes } from "./ChatWithDocs.helpers";
 
 const ChatWithDocs = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -26,15 +19,14 @@ const ChatWithDocs = () => {
       text: "Hey there! I'm **Chiron**, your AI teaching assistant. Let me know your questions!",
     },
   ]);
-
-  const [toolResultsContent, setToolResultsContent] = useState<string[] | null>(
-    null
-  );
   const [pageJumpNumber, setPageJumpNumber] = useState<number>(1);
   const [jumpTrigger, setJumpTrigger] = useState<number>(0);
-  const [sourceMap, setSourceMap] = useState<Record<number, SourceMapEntry>>({});
+  // Using an array of PageBbox objects that match each source.
+  const [pageBboxes, setPageBboxes] = useState<PageBbox[]>([]);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleSendMessage = async (message: string) => {
+  const handleSendMessage = useCallback(async (message: string) => {
+    setErrorMessage(null);
     const newMessage: ChatMessage = {
       id: Date.now(),
       role: "student",
@@ -42,134 +34,99 @@ const ChatWithDocs = () => {
       time: new Date().toLocaleTimeString(),
       text: message,
     };
-    setMessages((prevMessages) => [...prevMessages, newMessage]);
+    setMessages((prev) => [...prev, newMessage]);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/chat/", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          user_id: "user123",
-          thread_id:
-            "02b78c132452112124d7-a52dfaaadddsdfdddsfdf0b-4123sss2dd3276-97cccc12121ddddaaa2bc-10722f7786d5",
-          message: message,
-        }),
-      });
+      const responseData: ChatResponse = await sendChatMessage(message);
 
-      if (!response.ok) {
-        throw new Error("Failed to send message");
-      }
-
-      const responseData = await response.json();
-      console.log("Parsed response data:", responseData);
-
-      const { response: aiResponse, tool_results } = responseData;
-
-      if (aiResponse) {
+      if (responseData.response) {
         const aiMessage: ChatMessage = {
           id: Date.now() + 1,
           role: "ai",
           name: "Chiron TA",
           time: new Date().toLocaleTimeString(),
-          text: aiResponse,
+          text: responseData.response,
         };
-        setMessages((prevMessages) => [...prevMessages, aiMessage]);
+        setMessages((prev) => [...prev, aiMessage]);
       }
 
-      if (tool_results) {
-        console.log("original", tool_results[0]);
+      if (
+        responseData.tool_results &&
+        Array.isArray(responseData.tool_results) &&
+        responseData.tool_results.length > 0
+      ) {
+        const toolResultsArray: ToolResult[][] = responseData.tool_results;
 
-        const newSourceMap: Record<number, SourceMapEntry> = tool_results[0].reduce(
-          (acc: Record<number, SourceMapEntry>, item: ToolResult, index: number) => {
-            acc[index + 1] = { page_number: item.page_number, document_name: item.source };
-            return acc;
-          },
-          {}
-        );
-        setSourceMap(newSourceMap);
-  
-        console.log("Source Map:", sourceMap);
-  
-        const toolContent = parseToolResultsContent(tool_results[0][0].content);
-        setToolResultsContent(toolContent);
+        console.log("------ Tool Results Array 0 ------", responseData.tool_results);
+        console.log("------ Tool Results Array ------", toolResultsArray);
+
+        const firstToolResult = toolResultsArray[0];
+        const pageBboxesPerToolResult: PageBbox[][] = firstToolResult.map((singleToolResult) => {
+          return extractPageBboxes([singleToolResult]);
+        });
+        
+        console.log("------ Source and Page Bboxes Match ------", pageBboxesPerToolResult);
+
+        // Extract temproary page numbers for citation buttons: Take the first page number from each tool result
+        const tempPageNumbers = pageBboxesPerToolResult.map((pageBboxes) => {
+          return {
+            page_number: pageBboxes[0].page_number,
+            bbox: pageBboxes[0].bbox,
+          } as PageBbox;
+        });
+
+        setPageBboxes(tempPageNumbers);      
       }
     } catch (error) {
       console.error("Error sending message:", error);
+      setErrorMessage("There was an error sending your message. Please try again later.");
     }
-  };
+  }, []);
 
-  const parseToolResultsContent = (content: string): string[] => {
-    console.log("Raw content received:", content);
-
-    try {
-      const parsed = JSON.parse(content);
-      if (Array.isArray(parsed)) {
-        return parsed.flatMap((entry) => {
-          let text: string;
-          try {
-            text = JSON.parse(entry);
-          } catch {
-            text = entry;
-          }
-          return text.split("\n").map((line) => line.trim()).filter((line) => line);
-        });
-      }
-    } catch {
-      // If JSON parsing fails, treat the content as a plain string.
-    }
-    return content.split("\n").map((line) => line.trim()).filter((line) => line);
-  };
-
-  const handleSourceClick = (sourceIndex: number) => {
-    const entry = sourceMap[sourceIndex];
+  const handleSourceClick = useCallback((sourceIndex: number) => {
+    // Since sourceIndex is 1-based, subtract 1 for array index.
+    const entry = pageBboxes[sourceIndex - 1];
+    console.log("------ Entry for sourceIndex", sourceIndex, "------", entry);
     if (entry) {
-      const newPage = entry.page_number - 1;
-      if (newPage === pageJumpNumber) {
-        setJumpTrigger((prev) => prev + 1);
-      } else {
-        setPageJumpNumber(newPage);
-        setJumpTrigger((prev) => prev + 1);
-      }
+      setPageJumpNumber(entry.page_number - 1);
+      setJumpTrigger((prev) => prev + 1);
     } else {
-      console.warn(`No mapping found for source ${sourceIndex}`);
+      console.warn(`No page bbox found for source ${sourceIndex}`);
     }
-  };
-
+  }, [pageBboxes]);
 
   return (
     <div className={styles.container}>
+      {errorMessage && <div className={styles.error}>{errorMessage}</div>}
       <div className={styles.pdfViewer}>
         <PDFViewer
           fileUrl="/materials/CS204S25- Lecture 4 - OOPs continues --  Recursion to come.pdf"
-          toolResultsContent={toolResultsContent}
+          toolResultsContent={null}
           pageJumpNumber={pageJumpNumber}
           jumpTrigger={jumpTrigger}
           highlightAreas={[
             {
-                pageIndex: 5,
-                height: 89.52,
-                width: 37.61,
-                left: 59.6,
-                top: 6.1,
+              pageIndex: 5,
+              height: 89.52,
+              width: 37.61,
+              left: 59.6,
+              top: 6.1,
             },
             {
               pageIndex: 6,
               top: 91.76,
               left: 53.84,
               width: 33.24,
-              height: 2.35,          
-            }
-        ]}
+              height: 2.35,
+            },
+          ]}
         />
       </div>
       <div className={styles.chatBox}>
-        {/* Pass the setPageJumpNumber function as onSourceClick */}
         <ChatBox
           messages={messages}
           onSendMessage={handleSendMessage}
-          onSourceClick={handleSourceClick}    
+          onSourceClick={handleSourceClick}
         />
       </div>
     </div>

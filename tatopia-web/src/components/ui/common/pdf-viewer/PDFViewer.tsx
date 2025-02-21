@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { DocumentLoadEvent, PdfJs, Viewer, Worker } from "@react-pdf-viewer/core";
+import { DocumentLoadEvent, PdfJs, SpecialZoomLevel, Viewer, Worker } from "@react-pdf-viewer/core";
 import {
   type ToolbarProps,
   type ToolbarSlot,
@@ -31,7 +31,7 @@ interface PDFViewerProps {
 
 const PDFViewer: React.FC<PDFViewerProps> = ({
   fileUrl,
-  toolResultsContent,
+  toolResultsContent=null,
   pageJumpNumber,
   jumpTrigger,
   highlightAreas
@@ -40,7 +40,14 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
   const [, setCurrentDoc] = React.useState<PdfJs.PdfDocument | null>(null);
   const handleDocumentLoad = (e: DocumentLoadEvent) => {
     setCurrentDoc(e.doc);
+
+    // Switch to PageFit after getting the page size
+    setTimeout(() => {
+      console.log("Switching to PageFit...");
+      setScale(SpecialZoomLevel.PageFit);
+    }, 5);
   };
+  const [scale, setScale] = React.useState<number | SpecialZoomLevel>(1);
 
   const jumpToPagePluginInstance = jumpToPagePlugin();
   const { jumpToPage } = jumpToPagePluginInstance;
@@ -122,7 +129,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
       console.log(`Page size:`, size);
       return size;
     },
-};
+  };
 
   // REACT HOOKS (useEffect) ========================================
   // Update search keywords (AI Tool results)
@@ -151,6 +158,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
         <Viewer
           fileUrl={fileUrl}
           pageLayout={pageLayout}
+          defaultScale={scale}
           plugins={[
             defaultLayoutPluginInstance,
             searchPluginInstance,
