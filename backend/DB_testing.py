@@ -1,13 +1,20 @@
-import asyncio
-from pymongo import MongoClient
+from fastapi import FastAPI
+from motor.motor_asyncio import AsyncIOMotorClient
 
-MONGO_URI = "mongodb+srv://Duyle2005:Duy123456@cluster0.ny56s.mongodb.net/chiron_database"
-client = MongoClient(MONGO_URI)
-db = client["chiron_database"]
+app = FastAPI()
 
-async def create_indexes():
-    db["chats"].create_index("student_id")
-    db["summaries"].create_index("student_id")
-    print("Indexes created successfully!")
+# MongoDB connection (Change the URI)
+MONGO_URI = "mongodb+srv://Duyle2005:Duy123456@cluster0.ny56s.mongodb.net/test"
+client = AsyncIOMotorClient(MONGO_URI)
+db = client["test_database"]
+collection = db["test_collection"]
 
-asyncio.run(create_indexes())
+@app.get("/test-await")
+async def test_await():
+    # Insert
+    await collection.insert_one({"message": "Hello, Async MongoDB!"})
+    # Retrieve
+    doc = await collection.find_one({"message": "Hello, Async MongoDB!"})
+    # Convert ObjectId to string
+    doc["_id"] = str(doc["_id"])
+    return {"status": "Success", "data": doc}

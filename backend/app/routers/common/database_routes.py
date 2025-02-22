@@ -2,6 +2,7 @@ from fastapi import APIRouter, HTTPException
 from app.core.database import mongodb
 from app.services.chat.utils.summarization import recursive_summary
 
+from collections import Counter
 database_routes = APIRouter()
 
 @database_routes.get("/students/{student_id}/learning_progress")
@@ -9,9 +10,10 @@ async def get_student_learning_progress(student_id: str):
     """Retrieve a student's chat history and summarize their learning progress."""
 
     student_conversations = mongodb.db["chats"].find({"student_id": student_id})
+    student_conversations_list = await student_conversations.to_list(length=1000)
 
     messages = []
-    for convo in await student_conversations.to_list(length=1000):  # Fetch all conversations
+    for convo in student_conversations_list:
         messages.extend(convo["messages"])
 
     if not messages:
@@ -24,7 +26,6 @@ async def get_student_learning_progress(student_id: str):
     chat_summary = await recursive_summary(messages)
 
     # Identify the most asked topic (using NLP-based keyword extraction)
-    from collections import Counter
     topic_count = Counter()
     for question in student_questions:
         topic_count.update(question.lower().split())

@@ -24,10 +24,10 @@ async def store_student_characteristics(student_id: str, characteristics: Studen
     """ Store or update student learning characteristics dynamically. """
 
     characteristics_data = characteristics.dict()
-    characteristics_data["student_ID"] = student_id
+    characteristics_data["student_id"] = student_id
 
     # Fetch previous data
-    existing_data = await mongodb.db["student_characteristics"].find_one({"student_ID": student_id})
+    existing_data = await mongodb.db["student_characteristics"].find_one({"student_id": student_id})
     
     if existing_data:
         # Merge previous characteristics with new updates
@@ -38,7 +38,7 @@ async def store_student_characteristics(student_id: str, characteristics: Studen
         existing_data = characteristics_data
 
     await mongodb.db["student_characteristics"].update_one(
-        {"student_ID": student_id},
+        {"student_id": student_id},
         {"$set": existing_data},
         upsert=True
     )
@@ -68,7 +68,8 @@ async def get_student_summary(student_id: str):
     student_conversations = mongodb.db["chats"].find({"student_id": student_id})
     
     messages = []
-    for convo in await student_conversations.to_list(length=1000):
+    student_conversations_list = await student_conversations.to_list(length=1000)
+    for convo in student_conversations_list:
         messages.extend(convo["messages"])
 
     if not messages:

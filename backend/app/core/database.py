@@ -19,3 +19,10 @@ async def create_indexes():
 
     # await db.professor.create_index([("username", 1)], unique=True)
     # await db.professor.create_index([("prof_ID", 1)], unique=True)
+
+  
+
+
+async def connect_to_student():
+    mongodb.client = AsyncIOMotorClient(APIKeySettings().mongodb_connection_string)
+    mongodb.db = mongodb.client["student_database"]

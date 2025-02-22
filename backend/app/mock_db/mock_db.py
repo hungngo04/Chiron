@@ -26,3 +26,6 @@ mock_users_db = {
 
 def get_user(username: str) -> Optional[dict]:
     return mock_users_db.get(username)
+
+
+

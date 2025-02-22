@@ -23,7 +23,9 @@ pip install -r requirements.txt
 # Run the application
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
-
+# how can we make the terminations to unwanted gate
+lsof -i :8000 
+kill -9 <ID>
 # Extract and store embeddings in local vector storage
 
 Send a POST request to the `/add_pdf_to_storage` endpoint with the AddPDFRequest body structure (models folder)
