@@ -8,7 +8,7 @@ export default async function handler(
 
   // TODO: change this to our frontend domain when ready
   // Allow only requests coming from your own domain
-  if (!referer.includes("http://localhost:3000")) {
+  if (!referer.includes("https://chiron-ta.com")) {
     return res.status(403).json({ message: "Forbidden" });
   }
 

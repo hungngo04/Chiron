@@ -32,7 +32,9 @@ const ChatWithDocs = () => {
   );
   const [pageJumpNumber, setPageJumpNumber] = useState<number>(1);
   const [jumpTrigger, setJumpTrigger] = useState<number>(0);
-  const [sourceMap, setSourceMap] = useState<Record<number, SourceMapEntry>>({});
+  const [sourceMap, setSourceMap] = useState<Record<number, SourceMapEntry>>(
+    {}
+  );
 
   const handleSendMessage = async (message: string) => {
     const newMessage: ChatMessage = {
@@ -45,7 +47,7 @@ const ChatWithDocs = () => {
     setMessages((prevMessages) => [...prevMessages, newMessage]);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/chat/", {
+      const response = await fetch("http://localhost:8000/chat/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -81,17 +83,25 @@ const ChatWithDocs = () => {
       if (tool_results) {
         console.log("original", tool_results[0]);
 
-        const newSourceMap: Record<number, SourceMapEntry> = tool_results[0].reduce(
-          (acc: Record<number, SourceMapEntry>, item: ToolResult, index: number) => {
-            acc[index + 1] = { page_number: item.page_number, document_name: item.source };
-            return acc;
-          },
-          {}
-        );
+        const newSourceMap: Record<number, SourceMapEntry> =
+          tool_results[0].reduce(
+            (
+              acc: Record<number, SourceMapEntry>,
+              item: ToolResult,
+              index: number
+            ) => {
+              acc[index + 1] = {
+                page_number: item.page_number,
+                document_name: item.source,
+              };
+              return acc;
+            },
+            {}
+          );
         setSourceMap(newSourceMap);
-  
+
         console.log("Source Map:", sourceMap);
-  
+
         const toolContent = parseToolResultsContent(tool_results[0][0].content);
         setToolResultsContent(toolContent);
       }
@@ -113,13 +123,19 @@ const ChatWithDocs = () => {
           } catch {
             text = entry;
           }
-          return text.split("\n").map((line) => line.trim()).filter((line) => line);
+          return text
+            .split("\n")
+            .map((line) => line.trim())
+            .filter((line) => line);
         });
       }
     } catch {
       // If JSON parsing fails, treat the content as a plain string.
     }
-    return content.split("\n").map((line) => line.trim()).filter((line) => line);
+    return content
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line);
   };
 
   const handleSourceClick = (sourceIndex: number) => {

@@ -8,6 +8,8 @@ from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 from app.services.db.material_service import upload_material_to_object_storage
 from app.services.db.converter import convert_to_pdf
 from app.models.material_model import UploadMaterialResponse
+from app.models.qdrant_model import AddPDFRequest
+from app.services.db.qdrant_service import qdrant_add_pdf_to_storage
 
 logger = logging.getLogger(__name__)
 
@@ -18,7 +20,8 @@ async def object_upload_material_to_object_storage(
     file: UploadFile = File(...), 
     file_name: str = Form(...),
     file_extension: str = Form(...),
-    folder: str = Form(...)  # Accept folder name
+    folder: str = Form(...),  # Accept folder name
+    collect_name: str = Form(...)
 ):
     """
     API endpoint to handle material uploads.
@@ -31,7 +34,7 @@ async def object_upload_material_to_object_storage(
         logger.info(f"Temporary directory created: {temp_dir}")
 
         # Step 2: Save the uploaded file temporarily
-        input_path = os.path.join(temp_dir, f"{file_name}_{uuid.uuid4()}.{file_extension}")
+        input_path = os.path.join(temp_dir, f"{file_name}.{file_extension}")
         logger.info(f"Saving file to: {input_path}")
         with open(input_path, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
@@ -54,9 +57,13 @@ async def object_upload_material_to_object_storage(
             raise HTTPException(status_code=500, detail="PDF conversion failed. File missing.")
 
         # Step 6: Upload to Wasabi (S3-compatible storage)
-        s3_url = await upload_material_to_object_storage(pdf_path, folder="kumar-csci-204-ss25")
+        s3_url = await upload_material_to_object_storage(pdf_path, folder=folder)
+        
+        # Step 7: Add to qdrant
+        qdrant_request = AddPDFRequest(embed_model="REPLACE LATER", collect_name=collect_name, file_path=pdf_path)
+        await qdrant_add_pdf_to_storage(qdrant_request)
 
-        # Step 7: Cleanup temporary files
+        # Step 8: Cleanup temporary files
         os.remove(input_path)
         if pdf_path != input_path:
             os.remove(pdf_path)

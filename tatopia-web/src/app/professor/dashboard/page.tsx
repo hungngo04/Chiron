@@ -78,7 +78,9 @@ const ProfessorDashboard = () => {
           isSidebarVisible ? styles.sidebarOpen : styles.sidebarClosed
         }`}
       >
-        <h1 className={styles.title}>Professor Dashboard</h1>
+        <h1 className={styles.title}>
+          Professor Dashboard (WIP - PLEASE IGNORE)
+        </h1>
 
         {/* Course Cards Section */}
         <div className={styles.courseSection}>
