@@ -97,7 +97,7 @@ class ChatService:
             debug_info (Dict): Debug information to store.
         """
         logger.info("Uploading debug information to placeholder database...")
-        logger.info("Debug info: %s", debug_info)
+        # logger.info("Debug info: %s", debug_info)
 
     def _sanitize_response_text(self, response_text: str) -> str:
         """
@@ -161,7 +161,7 @@ class ChatService:
                 if metadata:
                     agent_name = metadata.get('agent_name')
                     tool_results = metadata.get('tool_results')
-                    logger.info("Tool results: %s", tool_results)
+                    # logger.info("Tool results: %s", tool_results)
 
                 debug_info["tool_events"].append(event)
                 if text:

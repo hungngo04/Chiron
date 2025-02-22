@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useRef, useCallback, memo } from "react";
+import { Analytics } from "@vercel/analytics/react";
 import Navigation from "./components/Navigation";
 import { MainContent } from "./components/MainContent";
 import { Features } from "./components/Features";
@@ -64,6 +65,7 @@ export const HomePage = () => {
       <div className="step-by-step">
         <StepByStep stepOneRef={stepOneRef} />
       </div>
+      <Analytics />
     </div>
   );
 };

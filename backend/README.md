@@ -1,5 +1,11 @@
 # Run the backend
 
+# For production
+
+We are using a VM on DigitalOcean (Droplet). Contact Chang Min for instructions.
+
+# For development
+
 ```bash
 cd backend
 python -m venv ./venv  # Create a virtual environment
@@ -12,18 +18,12 @@ venv\Scripts\activate.bat
 # On Windows (PowerShell):
 venv\Scripts\Activate.ps1
 
+# Install dependencies (REFER TO GOOGLE DRIVE FOR LATEST REQUIREMENTS.TXT)
+python -m pip install -r requirements.txt
 
-
-install the fastapi:
- pip install fastapi
-pip install python-dotenv
-# Install dependencies
-pip install -r requirements.txt
-
-#if this  not working, install this then install dependecies
-pip install thinc --no-build-isolation
+#if this is not working, install this then install dependecies
+python -m pip install thinc --no-build-isolation
 python -m pip install --upgrade pip setuptools wheel
-
 
 # Run the application
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
@@ -36,6 +36,7 @@ kill -9 <ID>
 Send a POST request to the `/add_pdf_to_storage` endpoint with the AddPDFRequest body structure (models folder)
 
 # How to terminate a running server 8000
+
 lsof -i :8000
 kill -9 PID number
 
@@ -59,7 +60,7 @@ After installing a new package, use `pip freeze > requirements.txt` to update th
 langgraph dev
 ```
 
-# View all the available endpoints
+# View all the available endpoints (may not be relevant anymore)
 
 In order to view all the available endpoints, go to `http://127.0.0.1:{port_number}/docs#/`
 
@@ -111,10 +112,10 @@ backend/
 
 # TODO
 
-Authentication using OAuth2 with JWT - fastapi.security
+Authentication using http_only_cookies with JWT
 
-Redis for caching
+Redis for caching (to be implemented)
 
-Celery and RabbitMQ to offload long tasks
+Celery and RabbitMQ to offload long tasks (may implement own message queue)
 
-NGINX for reverse proxy and load balancing
+NGINX for reverse proxy (done) and load balancing (to be implemented)

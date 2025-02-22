@@ -1,12 +1,13 @@
 import datetime
 import jwt
+from typing import List
 from fastapi import HTTPException, Depends, Request
 from passlib.context import CryptContext
 from app.models.db_models import Student
 from app.core.database import mongodb
 from app.services.db.auth_db_service import get_user, verify_password
 
-SECRET_KEY = "your_secret_key"
+SECRET_KEY = "fuckthisshit"
 ALGORITHM = "HS256"
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -47,9 +48,9 @@ async def get_current_user(request: Request):
         raise HTTPException(status_code=401, detail="Invalid token")
 
 # Role-based access control in the backend
-def require_role(required_role: str):
+def require_role(required_role: List[str]):
     def role_checker(user: dict = Depends(get_current_user)):
-        if user["role"] != required_role:
+        if user["role"] not in required_role:
             raise HTTPException(status_code=403, detail="Permission denied")
         return user
     return role_checker

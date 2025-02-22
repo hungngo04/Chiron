@@ -28,7 +28,7 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
   const handleLogout = async () => {
     try {
       // Call the FastAPI logout endpoint
-      const response = await fetch("http://127.0.0.1:8000/auth/logout", {
+      const response = await fetch("http://localhost:8000/auth/logout", {
         method: "POST",
         credentials: "include", // 🔥 Ensures cookies are sent with the request
       });

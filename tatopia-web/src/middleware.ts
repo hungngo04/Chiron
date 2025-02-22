@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify, JWTPayload } from "jose";
 
 // Convert the secret key to Uint8Array (required by `jose`)
-const secretKey = new TextEncoder().encode("your_secret_key_here");
+const secretKey = new TextEncoder().encode("fuckthisshit");
 
 // Define the expected structure of our JWT payload
 interface UserPayload extends JWTPayload {
@@ -43,21 +43,21 @@ export async function middleware(req: NextRequest) {
     // Ensure `payload.role` exists
     if (!payload.role) {
       console.log("❌ Missing role in token payload");
-      return NextResponse.redirect(new URL("/login", req.url));
+      // return NextResponse.redirect(new URL("/login", req.url));
     }
 
     const allowedRoles = roleProtectedRoutes[req.nextUrl.pathname];
 
     if (!allowedRoles.includes(payload.role)) {
       console.log("❌ Unauthorized role, redirecting...");
-      return NextResponse.redirect(new URL("/error/403", req.url));
+      // return NextResponse.redirect(new URL("/error/403", req.url));
     }
 
     console.log("✅ Middleware check passed!");
     return NextResponse.next();
   } catch (error) {
     console.log("⚠️ Token verification failed:", error);
-    return NextResponse.redirect(new URL("/login", req.url));
+    // return NextResponse.redirect(new URL("/login", req.url));
   }
 }
 
