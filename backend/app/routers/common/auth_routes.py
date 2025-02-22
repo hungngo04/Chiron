@@ -42,7 +42,6 @@ async def logout(response: Response):
 
 # User Registration (Admin Only)
 @auth_router.post("/register")
-<<<<<<< HEAD
 async def register(register_request: RegisterRequest):
     # Validate registration data
     await validate_registration(register_request.username, register_request.password)
@@ -65,11 +64,6 @@ async def register(register_request: RegisterRequest):
             status_code=500,
             detail="Failed to create user"
         )
-=======
-async def register(register_request: RegisterRequest, admin: dict = Depends(require_role(["admin"]))):
-    if register_request.username in mock_users_db:
-        raise HTTPException(status_code=400, detail="Username already exists")
->>>>>>> dev
 
     return {"message": "Student registered successfully"}
 
