@@ -3,10 +3,8 @@ import os
 import json
 
 from langchain_core.tools import tool
-from langchain_core.vectorstores import InMemoryVectorStore
-from langchain_openai import OpenAIEmbeddings
 from langchain_voyageai import VoyageAIEmbeddings
-from langchain_qdrant import QdrantVectorStore, RetrievalMode, FastEmbedSparse
+from langchain_qdrant import QdrantVectorStore, RetrievalMode
 
 from app.services.db.qdrant_service import QDClient
 from app.core.config import root_path
@@ -40,12 +38,12 @@ def similarity_search_tool(query: str, collect_name: str = "test_docs") -> list:
         qdclient = QDClient("https://14c45e7d-8915-4ddf-9c53-a5505ed60ba9.europe-west3-0.gcp.cloud.qdrant.io", APIKeySettings().qdrant_api)
         vector_store = QdrantVectorStore(
             client=qdclient.client,
-            collection_name=collect_name,
+            collection_name="test_docs", # TODO - Hung: Pull from the database
             embedding=dense_embeddings,
             retrieval_mode=RetrievalMode.DENSE,
         )
         
-        docs_with_scores = vector_store.similarity_search_with_score(query, k=3)
+        docs_with_scores = vector_store.similarity_search_with_score(query, k=3, score_threshold=0.5)
 
         logging.info("Similarity search completed.")
 
@@ -57,11 +55,21 @@ def similarity_search_tool(query: str, collect_name: str = "test_docs") -> list:
         results = []
         for doc, score in docs_with_scores:
             if score >= 0.5:
-                results.append(
-                    # "page": doc.metadata.get("page", "Unknown"),
-                    doc.page_content
-                    # "score": score
+                page_content = doc.page_content
+                source = doc.metadata.get("source", "Unknown")
+                page_number = (
+                    doc.metadata
+                    .get("dl_meta", {})
+                    .get("doc_items", [{}])[0]
+                    .get("prov", [{}])[0]
+                    .get("page_no", "Unknown")
                 )
+
+                results.append({
+                    "content": doc.page_content,
+                    "source": source,
+                    "page_number": page_number,
+                })
         
         return json.dumps(results)
 

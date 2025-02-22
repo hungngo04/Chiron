@@ -86,15 +86,12 @@ class BaseAgent:
             logger.debug(f"Invoking tool '{tool_name}' with args: {tool_args}")
             try:
                 tool_result = tool.invoke(tool_args) # tool_result is a list of strings
-                # print("------ Tool result ------\n", tool_result)
                 tool_message = ToolMessage(
                     content=tool_result,
                     tool_call_id=tool_id,
                     name=tool_name
                 )
 
-                # print("------ Tool message ------\n", tool_message) # content was converted to a string representation of a list of strings
-                # print("------ Content as list: ------\n", tool_message.content)
                 tool_messages.append(tool_message)
             except Exception as e:
                 logger.exception(f"Error invoking tool '{tool_name}': {e}")
@@ -119,24 +116,16 @@ class BaseAgent:
     def _create_assistant_message(content: str, agent_name: str, tool_results: List[str]) -> dict:
         """
         Constructs a standardized assistant message dictionary with metadata.
-
-        :param content: The content of the assistant's message.
-        :param agent_name: The name of the agent handling the response.
-        :param vector_search: The result from the vector search tool.
-        :return: A dictionary representing the assistant message with metadata.
         """
         return {
             "role": "assistant",
             "content": content,
-            "response_metadata": [
-                {
-                    "agent_name": agent_name,
-                    "tool_call_result": [
-                        {
-                            "tool_results": tool_results,
-                        }
-                    ]
-                }
-            ]
+            "response_metadata": {
+                "agent_name": agent_name,
+                "tool_call_result": [
+                    {
+                        "tool_results": tool_results,
+                    }
+                ]
+            }
         }
-    

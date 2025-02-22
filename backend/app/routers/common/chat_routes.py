@@ -1,23 +1,23 @@
 from fastapi import HTTPException
 
-from app.routers.common.common_routes import chiron_db_routes
+from app.routers.common.common_routes import chiron_db_router
 from app.models.db_models import Chat, ChatMessage
 from app.core.database import mongodb
 
-@chiron_db_routes.post("/chats/", response_model=Chat)
+@chiron_db_router.post("/chats/", response_model=Chat)
 async def create_chat(chat: Chat):
     new_chat = await mongodb.db["chats"].insert_one(chat.dict())
     created_chat = await mongodb.db["chats"].find_one({"_id": new_chat.inserted_id})
     return created_chat
 
-@chiron_db_routes.get("/chats/{chat_id}", response_model=Chat)
+@chiron_db_router.get("/chats/{chat_id}", response_model=Chat)
 async def read_chat(chat_id: str):
     chat = await mongodb.db["chats"].find_one({"thread_ID": chat_id})
     if chat is not None:
         return chat
     raise HTTPException(status_code=404, detail="Chat not found")
 
-@chiron_db_routes.put("/chats/{chat_id}", response_model=Chat)
+@chiron_db_router.put("/chats/{chat_id}", response_model=Chat)
 async def update_chat(chat_id: str, chat: Chat):
     updated_result = await mongodb.db["chats"].update_one({"thread_ID": chat_id}, {"$set": chat.dict()})
     if updated_result.modified_count == 1:
@@ -25,7 +25,7 @@ async def update_chat(chat_id: str, chat: Chat):
         return updated_chat
     raise HTTPException(status_code=404, detail="Chat not found")
 
-@chiron_db_routes.post("/chats/{thread_id}/message")
+@chiron_db_router.post("/chats/{thread_id}/message")
 async def add_message_to_chat(thread_id: str, message: ChatMessage):
     update_result = await mongodb.db["chats"].update_one(
         {"thread_ID": thread_id},
@@ -37,7 +37,7 @@ async def add_message_to_chat(thread_id: str, message: ChatMessage):
     else:
         raise HTTPException(status_code=404, detail="Chat not found")
 
-@chiron_db_routes.delete("/chats/{chat_id}", status_code=204)
+@chiron_db_router.delete("/chats/{chat_id}", status_code=204)
 async def delete_chat(chat_id: str):
     delete_result = await mongodb.db["chats"].delete_one({"thread_ID": chat_id})
     if delete_result.deleted_count == 1:

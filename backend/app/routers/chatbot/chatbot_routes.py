@@ -36,7 +36,6 @@ async def polish_response(request: PromptPolishingRequest) -> PromptPolishingRes
     }
     
     polished_prompt = prompt_polishing_agent.polish(raw_state)
-    print("Polished prompt:", polished_prompt["polished"])
 
     response = PromptPolishingResponse(
         polished_response = polished_prompt["polished"]

@@ -2,6 +2,8 @@ from pydantic import BaseModel, Field
 from typing import List, Optional
 from uuid import uuid4
 
+from langchain.schema import Document
+
 class Professor(BaseModel):
     prof_ID: str = Field(default_factory=lambda: str(uuid4()))
     username: str
