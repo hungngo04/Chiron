@@ -7,7 +7,7 @@
   flex-direction: column;
   position: relative;
   margin-left: 2rem;
-  width: clamp(300px, 40vw, 40rem); /* Adjusts width dynamically */
+  width: clamp(300px, 40vw, 50rem); /* Adjusts width dynamically */
   height: 100%;
   max-height: calc(100vh - 3rem);
   overflow-y: auto;
@@ -64,6 +64,8 @@
   margin-left: 2.5rem;
   line-height: 1.25;
   color: #666f8d;
+  overflow-wrap: break-word;      /* ensures long words break */
+  word-break: break-word;         /* additional safeguard */
 }
 
 .messageBubble {
@@ -71,6 +73,14 @@
   padding: 1rem 1.3rem;
   border-radius: 12px;
   word-wrap: break-word;
+  max-width: 85%;
+}
+
+.messageBubble.waiting {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
   max-width: 85%;
 }
 

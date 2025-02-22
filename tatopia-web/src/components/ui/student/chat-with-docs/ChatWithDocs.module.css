@@ -39,14 +39,17 @@
 }
 
 /* Responsive */
-@media (max-width: 1024px) {
+@media (max-width: 1280) {
   .container {
     flex-direction: column;
     align-items: center;
     height: auto;
   }
 
-  .pdfViewer,
+  .pdfViewer {
+    display: none;
+  }
+
   .chatBox {
     flex: 1;
     max-width: 90%;
@@ -54,8 +57,13 @@
 }
 
 @media (max-width: 600px) {
-  .pdfViewer,
+  /* Hide PDFViewer on very small screens */
+  .pdfViewer {
+    display: none;
+  }
+
   .chatBox {
+    width: 100%;
     max-width: 100%;
   }
 }

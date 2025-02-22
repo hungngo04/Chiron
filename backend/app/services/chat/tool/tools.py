@@ -55,20 +55,9 @@ def similarity_search_tool(query: str, collect_name: str = "test_docs") -> list:
         results = []
         for doc, score in docs_with_scores:
             if score >= 0.5:
-                page_content = doc.page_content
-                source = doc.metadata.get("source", "Unknown")
-                page_number = (
-                    doc.metadata
-                    .get("dl_meta", {})
-                    .get("doc_items", [{}])[0]
-                    .get("prov", [{}])[0]
-                    .get("page_no", "Unknown")
-                )
-
                 results.append({
                     "content": doc.page_content,
-                    "source": source,
-                    "page_number": page_number,
+                    "metadata": doc.metadata
                 })
         
         return json.dumps(results)

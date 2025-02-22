@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import ReactMarkdown from "react-markdown";
-import "./ChatBox.css"; // Ensure global styles are imported
+import PuffLoader from "react-spinners/PuffLoader";
+import "./ChatBox.css";
 
 export interface ChatMessage {
   id: string | number;
@@ -16,7 +17,7 @@ export interface ChatMessage {
 interface ChatBoxProps {
   messages: ChatMessage[];
   onSendMessage: (message: string) => Promise<void>;
-  onSourceClick: (source: number) => void; // New callback prop!
+  onSourceClick: (source: number) => void;
 }
 
 // --- Custom Paragraph Renderer ---
@@ -25,7 +26,10 @@ interface ParagraphRendererProps {
   onSourceClick: (source: number) => void;
 }
 
-const ParagraphRenderer: React.FC<ParagraphRendererProps> = ({ children, onSourceClick }) => {
+const ParagraphRenderer: React.FC<ParagraphRendererProps> = ({
+  children,
+  onSourceClick,
+}) => {
   const processedNodes: React.ReactNode[] = [];
 
   React.Children.forEach(children, (child) => {
@@ -81,23 +85,31 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   onSourceClick,
 }) => {
   const [inputMessage, setInputMessage] = useState("");
+  const [isWaiting, setIsWaiting] = useState(false);
   const chatBoxRef = useRef<HTMLDivElement>(null);
   const lastMessageRef = useRef<HTMLDivElement>(null);
 
-  // Scroll to bottom when messages update
+  // Scroll to bottom when messages or waiting state update
   useEffect(() => {
     if (lastMessageRef.current) {
       lastMessageRef.current.scrollIntoView({
         behavior: "smooth",
         block: "end",
       });
+      lastMessageRef.current.scrollBy({ top: 50, behavior: "smooth" });
     }
-  }, [messages]);
+  }, [messages, isWaiting]);
 
   const handleSendMessage = async () => {
     if (inputMessage.trim() !== "") {
       setInputMessage("");
-      await onSendMessage(inputMessage);
+      setIsWaiting(true);
+      try {
+        await onSendMessage(inputMessage);
+      } catch (error) {
+        console.error("Error sending message:", error);
+      }
+      setIsWaiting(false);
     }
   };
 
@@ -136,24 +148,24 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               </div>
             </div>
             <div className="messageText">
-            <ReactMarkdown
-              components={{
-                p: ({ children, ...props }) => (
-                  <ParagraphRenderer {...props} onSourceClick={onSourceClick}>
-                    {children}
-                  </ParagraphRenderer>
-                ),
-                li: (props) => (
-                  <li {...props}>
-                    <ParagraphRenderer onSourceClick={onSourceClick}>
-                      {props.children}
+              <ReactMarkdown
+                components={{
+                  p: ({ children, ...props }) => (
+                    <ParagraphRenderer {...props} onSourceClick={onSourceClick}>
+                      {children}
                     </ParagraphRenderer>
-                  </li>
-                ),
-              }}
-            >
-              {message.text}
-            </ReactMarkdown>
+                  ),
+                  li: (props) => (
+                    <li {...props}>
+                      <ParagraphRenderer onSourceClick={onSourceClick}>
+                        {props.children}
+                      </ParagraphRenderer>
+                    </li>
+                  ),
+                }}
+              >
+                {message.text}
+              </ReactMarkdown>
             </div>
           </div>
         ))}
@@ -174,8 +186,12 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           placeholder="Let me know your question ⁉️"
           className="chatInput"
         />
-        <button onClick={handleSendMessage} className="sendButton">
-          Send
+        <button onClick={handleSendMessage} className="sendButton" disabled={isWaiting}>
+          {isWaiting ? (
+            <PuffLoader color="#ffffff" size={20} />
+          ) : (
+            "Send"
+          )}
         </button>
       </div>
     </div>

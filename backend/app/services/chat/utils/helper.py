@@ -36,6 +36,7 @@ def load_pdf(file_path: str) -> tuple[List[Document], List[Document]]:
 
     all_chunks = []
     for page_doc in semantic_pages:
+        print("------ Page Doc: ------ \n", page_doc)
         all_chunks.append(
             Document(
                 page_content=page_doc.page_content, 
