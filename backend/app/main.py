@@ -33,6 +33,7 @@ app.include_router(database_routes.database_routes)
 app.include_router(summary_routes.chat_routes)
 app.include_router(common_routes.chiron_db_router)
 
+
 @app.get("/")
 async def root():
     return {"message": "Welcome to Chiron, the best personalized AI teaching assistant in the world!"}
@@ -45,11 +46,6 @@ async def startup_event():
 async def shutdown_event():
     await close_mongo_connection()
 
-#this need to be consider 
-@app.on_event("startup")
-async def startup_event():
-    print("Included routers:", app.routes)  # This will print all registered routes
-    await connect_to_mongo()
 
 
 

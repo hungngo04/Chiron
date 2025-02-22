@@ -12,6 +12,8 @@ class Student(BaseModel):
     student_ID: str = Field(default_factory=lambda: str(uuid4()))
     username: str
     password: str
+    email: str
+    role: str
     classes: List[str]  # List of class_IDs
     characteristic_id: Optional[str] = None # Characteristic ID
     chats: List[str]  # List of chat_IDs
