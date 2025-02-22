@@ -9,7 +9,7 @@ export async function sendChatMessage(message: string): Promise<ChatResponse> {
     body: JSON.stringify({
       user_id: "user123",
       thread_id:
-        "02b78c132452112124d7-a52dfasaadddsdfdddsfdf0b-4123sss2dd3276-97cccc12121ssddddaaa2bc-10722f7786d5",
+        "02b78c132452112124d7-a52dfasaadddssdfssdddsfdf0b-4123sssss2dd3276-97cccc12121ssddddaaa2bc-10722f7786d5",
       message,
     }),
   });

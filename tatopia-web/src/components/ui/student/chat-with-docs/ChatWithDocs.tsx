@@ -5,9 +5,9 @@ import React, { useState, useCallback } from "react";
 import styles from "./ChatWithDocs.module.css";
 import PDFViewer from "../../common/pdf-viewer/PDFViewer";
 import ChatBox from "./student-chatbox/ChatBox";
-import { ChatMessage, ToolResult, ChatResponse, PageBbox } from "./ChatTypes";
+import { ChatMessage, ToolResult, ChatResponse, PageBbox, Bbox } from "./ChatTypes";
 import { sendChatMessage } from "./ChatWithDocs.api";
-import { parseToolResultsContent, extractPageBboxes } from "./ChatWithDocs.helpers";
+import { extractPageBboxes } from "./ChatWithDocs.helpers";
 
 const ChatWithDocs = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -21,9 +21,15 @@ const ChatWithDocs = () => {
   ]);
   const [pageJumpNumber, setPageJumpNumber] = useState<number>(1);
   const [jumpTrigger, setJumpTrigger] = useState<number>(0);
-  // Using an array of PageBbox objects that match each source.
-  const [pageBboxes, setPageBboxes] = useState<PageBbox[]>([]);
+  const [pageBboxes, setPageBboxes] = useState<PageBbox[][]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [highlightAreas, setHighlightAreas] = useState<
+  { pageIndex: number; top: number; left: number; width: number; height: number }[]
+>([]);
+  const [pdfSize, setPdfSize] = useState<{ width: number; height: number }>({
+    width: 720,
+    height: 540,
+  });
 
   const handleSendMessage = useCallback(async (message: string) => {
     setErrorMessage(null);
@@ -56,26 +62,13 @@ const ChatWithDocs = () => {
         responseData.tool_results.length > 0
       ) {
         const toolResultsArray: ToolResult[][] = responseData.tool_results;
-
-        console.log("------ Tool Results Array 0 ------", responseData.tool_results);
-        console.log("------ Tool Results Array ------", toolResultsArray);
-
         const firstToolResult = toolResultsArray[0];
         const pageBboxesPerToolResult: PageBbox[][] = firstToolResult.map((singleToolResult) => {
           return extractPageBboxes([singleToolResult]);
         });
         
-        console.log("------ Source and Page Bboxes Match ------", pageBboxesPerToolResult);
-
         // Extract temproary page numbers for citation buttons: Take the first page number from each tool result
-        const tempPageNumbers = pageBboxesPerToolResult.map((pageBboxes) => {
-          return {
-            page_number: pageBboxes[0].page_number,
-            bbox: pageBboxes[0].bbox,
-          } as PageBbox;
-        });
-
-        setPageBboxes(tempPageNumbers);      
+        setPageBboxes(pageBboxesPerToolResult);      
       }
     } catch (error) {
       console.error("Error sending message:", error);
@@ -85,8 +78,21 @@ const ChatWithDocs = () => {
 
   const handleSourceClick = useCallback((sourceIndex: number) => {
     // Since sourceIndex is 1-based, subtract 1 for array index.
-    const entry = pageBboxes[sourceIndex - 1];
-    console.log("------ Entry for sourceIndex", sourceIndex, "------", entry);
+    const sourceBboxes = pageBboxes[sourceIndex - 1];
+    const entry = sourceBboxes?.[0];
+
+    const pdfWidth = pdfSize.width;
+    const pdfHeight = pdfSize.height;
+
+    const highlightAreasForSource = sourceBboxes 
+      ? sourceBboxes.map((item) => {
+        const converted = convertHighlightAreaToPercentage(item.bbox, pdfWidth, pdfHeight);
+        return {...converted, pageIndex: item.page_number - 1};
+      })
+      : [];
+
+    setHighlightAreas(highlightAreasForSource);
+        
     if (entry) {
       setPageJumpNumber(entry.page_number - 1);
       setJumpTrigger((prev) => prev + 1);
@@ -95,6 +101,18 @@ const ChatWithDocs = () => {
     }
   }, [pageBboxes]);
 
+  function convertHighlightAreaToPercentage(bbox: Bbox, pdfWidth: number, pdfHeight: number) {
+    const bboxWidth = bbox.r - bbox.l;
+    const bboxHeight = bbox.t - bbox.b;
+  
+    const top = ((pdfHeight - bbox.t) / pdfHeight) * 100;
+    const left = (bbox.l / pdfWidth) * 100;
+    const width = (bboxWidth / pdfWidth) * 100;
+    const height = (bboxHeight / pdfHeight) * 100;
+  
+    return { top, left, width, height };
+  }
+  
   return (
     <div className={styles.container}>
       {errorMessage && <div className={styles.error}>{errorMessage}</div>}
@@ -104,22 +122,10 @@ const ChatWithDocs = () => {
           toolResultsContent={null}
           pageJumpNumber={pageJumpNumber}
           jumpTrigger={jumpTrigger}
-          highlightAreas={[
-            {
-              pageIndex: 5,
-              height: 89.52,
-              width: 37.61,
-              left: 59.6,
-              top: 6.1,
-            },
-            {
-              pageIndex: 6,
-              top: 91.76,
-              left: 53.84,
-              width: 33.24,
-              height: 2.35,
-            },
-          ]}
+          highlightAreas={highlightAreas}
+          onPageSizeChange={(size) => {
+            setPdfSize(size);
+          }}
         />
       </div>
       <div className={styles.chatBox}>

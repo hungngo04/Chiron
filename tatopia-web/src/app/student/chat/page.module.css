@@ -4,22 +4,27 @@
   width: 100vw;
   height: 100vh;
   overflow: hidden;
+  gap: clamp(10px, 2vw, 20px);
 }
 
 /* Navigation Bar (Sidebar) */
 .navigationBar {
-  width: 250px;
-  transition: width 0.3s ease;
+  flex: 0 0 250px; /* Prevents flex shrinking */
+  min-width: 200px; /* Ensures it doesn’t shrink too much */
+  z-index: 10;
+  position: relative;
+  transition: width 0.8 ease;
 }
 
 /* Chat content area with dynamic resizing */
 .chatWithDocs {
   flex-grow: 1;
-  padding: 20px;
-  transition: margin-left 0.3s ease, width 0.3s ease;
+  padding: clamp(10px, 2vw, 20px);
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+  transition: margin-left 0.3s ease, width 0.3s ease;
 }
 
 /* When sidebar is visible, shift content */
