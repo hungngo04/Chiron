@@ -4,7 +4,7 @@ from fastapi import HTTPException, Depends, Request
 from passlib.context import CryptContext
 from app.models.db_models import Student
 from app.core.database import mongodb
-from app.auth_concentration.auth_db import get_user, verify_password
+from app.services.db.auth_db_service import get_user, verify_password
 
 SECRET_KEY = "your_secret_key"
 ALGORITHM = "HS256"

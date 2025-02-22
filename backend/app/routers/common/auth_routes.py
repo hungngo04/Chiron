@@ -2,7 +2,7 @@ import datetime
 from fastapi import APIRouter, HTTPException, Depends, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from app.models.auth_model import RegisterRequest
-from app.auth_concentration.auth_db import get_user
+from app.services.db.auth_db_service import get_user
 from app.middlewares.auth import hash_password, verify_password, create_access_token, require_role, get_current_user
 from app.routers.common.student_routes import create_student
 from app.middlewares.auth import validate_registration

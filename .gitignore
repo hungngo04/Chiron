@@ -50,7 +50,7 @@ Thumbs.db
 # Vercel
 .vercel
 
-*__pycache__/
+*__pycache__
 
 # New entries
 backend/hs_err_pid*.log
