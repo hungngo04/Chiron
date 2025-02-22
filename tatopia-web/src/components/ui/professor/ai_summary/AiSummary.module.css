@@ -1,0 +1,259 @@
+/* Main container */
+.container {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  background: #f7f9fc; /* Matching soft background */
+  font-family: "Inter", sans-serif;
+  color: #374151;
+  overflow: hidden;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 25%;
+  background: #ffffff;
+  border-right: 1px solid #e0e0e0;
+  padding: 20px;
+  box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.1);
+  overflow-y: auto;
+  border-radius: 12px;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+/* Search Input */
+.searchInput {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #d1d9e6;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #f4f6fa;
+}
+
+/* Student List */
+.studentList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.studentItem {
+  padding: 10px;
+  background: #ffffff;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: background 0.3s ease;
+  cursor: pointer;
+}
+
+.studentItem:hover {
+  background: #f4f6fa;
+}
+
+/* Add New Button */
+.addButton {
+  width: 100%;
+  padding: 12px;
+  background: #3b82f6;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.addButton:hover {
+  background: #2563eb;
+}
+
+/* Main Content */
+.mainContent {
+  width: 75%;
+  padding: 20px;
+  overflow-y: auto;
+  background: #f7f9fc;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.heading {
+  font-size: 24px;
+}
+
+.studentCount {
+  font-size: 16px;
+  color: #6b7280;
+}
+
+/* Student Cards */
+.studentCard {
+  background: #ffffff;
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease-in-out;
+}
+
+.studentCard:hover {
+  transform: translateY(-3px);
+}
+
+.studentName {
+  font-size: 18px;
+  color: #1f2937;
+  font-weight: 600;
+}
+
+.studentSummary {
+  font-size: 14px;
+  color: #4b5563;
+  margin: 10px 0;
+}
+
+/* Tags */
+.tagContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  padding: 5px 10px;
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+.tag:hover {
+  background: #3b82f6;
+  color: #ffffff;
+}
+
+/* More Button */
+.moreButton {
+  width: 100%;
+  padding: 12px;
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.moreButton:hover {
+  background: #d1d9e6;
+}
+
+/* Inputs */
+.input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #d1d9e6;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #f4f6fa;
+}
+
+/* Button Group */
+.buttonGroup {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.saveButton {
+  padding: 10px 14px;
+  background: #3b82f6;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.saveButton:hover {
+  background: #2563eb;
+}
+
+.cancelButton {
+  padding: 10px 14px;
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.cancelButton:hover {
+  background: #d1d9e6;
+}
+
+/* Student List */
+.studentList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.studentItem {
+  padding: 10px;
+  background: #ffffff;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: background 0.3s ease, transform 0.1s;
+  cursor: pointer;
+}
+
+.studentItem:hover {
+  background: #f4f6fa;
+  transform: translateY(-2px);
+}
+
+.studentItem.active {
+  background: #3b82f6;
+  color: white;
+  font-weight: bold;
+}
+
+/* No Selection */
+.noSelection {
+  font-size: 16px;
+  color: #6b7280;
+  text-align: center;
+  padding: 20px;
+}
+
+
+.studentCount {
+  font-size: 16px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
