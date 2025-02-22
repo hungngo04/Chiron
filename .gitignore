@@ -55,3 +55,4 @@ Thumbs.db
 # New entries
 backend/hs_err_pid*.log
 backend/langgraph.json
+.vscode/

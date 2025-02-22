@@ -1,39 +1,34 @@
 "use client";
 
 import * as React from "react";
-
-import {
-  DocumentLoadEvent,
-  PdfJs,
-  Viewer,
-  Worker,
-} from "@react-pdf-viewer/core";
-
+import { DocumentLoadEvent, PdfJs, Viewer, Worker } from "@react-pdf-viewer/core";
 import {
   type ToolbarProps,
   type ToolbarSlot,
   type TransformToolbarSlot,
 } from "@react-pdf-viewer/toolbar";
-
 import { defaultLayoutPlugin } from "@react-pdf-viewer/default-layout";
-
 import { SearchIcon } from "@react-pdf-viewer/search";
 
 import "@react-pdf-viewer/core/lib/styles/index.css";
 import "@react-pdf-viewer/default-layout/lib/styles/index.css";
 import "@react-pdf-viewer/search/lib/styles/index.css";
 
-// TODO: WORK ON API SEARCH BAR FUNCTIONALITY AND TEST
 import SearchSidebar from "./APISearchSidebar";
+import jumpToPagePlugin from "./JumpToPagePlugin";
 
-interface HighlightExampleProps {
+interface PDFViewerProps {
   fileUrl: string;
   toolResultsContent: string[] | null;
+  pageJumpNumber: number;
+  jumpTrigger: number; // <-- New prop
 }
 
-const PDFViewer: React.FC<HighlightExampleProps> = ({
+const PDFViewer: React.FC<PDFViewerProps> = ({
   fileUrl,
   toolResultsContent,
+  pageJumpNumber,
+  jumpTrigger,
 }) => {
   // STARTUP CODE =================================================
   const [, setCurrentDoc] = React.useState<PdfJs.PdfDocument | null>(null);
@@ -41,69 +36,69 @@ const PDFViewer: React.FC<HighlightExampleProps> = ({
     setCurrentDoc(e.doc);
   };
 
+  const jumpToPagePluginInstance = jumpToPagePlugin();
+  const { jumpToPage } = jumpToPagePluginInstance;
+
   // TOOLBAR CODE =================================================
-  // Removing search, open file, and switch theme from default toolbar
   const transform: TransformToolbarSlot = (slot: ToolbarSlot) => ({
     ...slot,
-    ShowSearchPopover: () => <></>,
-    Open: () => <></>,
+    // ShowSearchPopover: () => <></>,
+    // Open: () => <></>,
     SwitchTheme: () => <></>,
     SwitchThemeMenuItem: () => <></>,
   });
 
-  // Render toolbar on top
-  const renderToolbar = (
-    Toolbar: (props: ToolbarProps) => React.ReactElement
-  ) => <Toolbar>{renderDefaultToolbar(transform)}</Toolbar>;
+  const renderToolbar = (Toolbar: (props: ToolbarProps) => React.ReactElement) => (
+    <Toolbar>{renderDefaultToolbar(transform)}</Toolbar>
+  );
 
-  // DEFAULT LAYOUT PLUGIN CODE ======================================
   // Initialize default layout plugin
   const defaultLayoutPluginInstance = defaultLayoutPlugin({
     renderToolbar,
-    sidebarTabs: () => [
-      {
-        content: (
-          <SearchSidebar
-            searchPluginInstance={
-              defaultLayoutPluginInstance.toolbarPluginInstance
-                .searchPluginInstance
-            }
-            toolResultsContent={toolResultsContent}
-          />
-        ),
-        icon: <SearchIcon />,
-        title: "AI Result",
-      },
-    ],
+    // sidebarTabs: () => [
+    //   {
+    //     content: (
+    //       <SearchSidebar
+    //         searchPluginInstance={
+    //           defaultLayoutPluginInstance.toolbarPluginInstance.searchPluginInstance
+    //         }
+    //         toolResultsContent={toolResultsContent}
+    //       />
+    //     ),
+    //     icon: <SearchIcon />,
+    //     title: "AI Result",
+    //   },
+    // ],
     toolbarPlugin: {
       searchPlugin: {
         enableShortcuts: false,
-        keyword: toolResultsContent || [], // Pass array of keywords
+        keyword: toolResultsContent || [],
       },
     },
   });
 
-  // Default layout toolbar configs
+  // Accessing the "default" toolbar and "activateTab" method
   const { renderDefaultToolbar } =
     defaultLayoutPluginInstance.toolbarPluginInstance;
   const { activateTab } = defaultLayoutPluginInstance;
 
-  // HIGHLIGHT PLUGIN CODE ==========================================
-
-  // SEARCH PLUGIN CODE =============================================
-  // Get search plugin instance from default
   const searchPluginInstance =
     defaultLayoutPluginInstance.toolbarPluginInstance.searchPluginInstance;
 
   // REACT HOOKS (useEffect) ========================================
-  // Update search keyords (AI Tool results)
+  // Update search keywords (AI Tool results)
   React.useEffect(() => {
     if (toolResultsContent) {
       console.log("Updating search keywords:", toolResultsContent);
       activateTab(0);
-      // searchPluginInstance.highlight(toolResultsContent); // Multi-keyword highlight
     }
   }, [toolResultsContent]);
+
+  // The magic: watch both pageJumpNumber *and* jumpTrigger
+  React.useEffect(() => {
+    console.log("Jumping to page (PDFViewer):", { pageJumpNumber, jumpTrigger });
+    jumpToPage(pageJumpNumber);
+  }, [pageJumpNumber, jumpTrigger]);
 
   return (
     <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js">
@@ -116,7 +111,11 @@ const PDFViewer: React.FC<HighlightExampleProps> = ({
       >
         <Viewer
           fileUrl={fileUrl}
-          plugins={[defaultLayoutPluginInstance, searchPluginInstance]}
+          plugins={[
+            defaultLayoutPluginInstance,
+            searchPluginInstance,
+            jumpToPagePluginInstance,
+          ]}
           onDocumentLoad={handleDocumentLoad}
         />
       </div>

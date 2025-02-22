@@ -7,11 +7,11 @@ from langchain_core.messages import ToolMessage
 from langchain_core.runnables import RunnableLambda
 from langchain_community.document_loaders import PyPDFLoader
 from langchain.schema import Document
+from langchain_docling import DoclingLoader
+from langchain_docling.loader import ExportType
+from docling.chunking import HybridChunker
 
-import spacy
-spacy.load("en_core_web_sm")
-
-def load_pdf(file_path: str) -> List[Dict[str, str]]:
+def load_pdf(file_path: str) -> tuple[List[Document], List[Document]]:
     """
     Load the PDF and return the list of pages.
 
@@ -19,36 +19,31 @@ def load_pdf(file_path: str) -> List[Dict[str, str]]:
         file_path (str): The path to the PDF file.
 
     Returns:
-        List[Document]: List of page contents.
+        tuple[List[Document], List[Document]]: Tuple of semantic chunks and original pages.
     """
-    
-    loader = PyPDFLoader(file_path)
-    pages = loader.load()
 
-    from app.core.settings import APIKeySettings
-    embeddings = VoyageAIEmbeddings(
-        voyage_api_key=APIKeySettings().voyage_embeddings, 
-        model="voyage-3-large"
+    original_text_loader = PyPDFLoader(file_path)
+    semantic_loader = DoclingLoader(
+        file_path,
+        export_type=ExportType.DOC_CHUNKS,
     )
 
-    text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=512,      # Adjust this to control chunk length
-        chunk_overlap=150,    # Optional overlap to preserve context
-        length_function=len,  # Use standard length measurement
-    )
+    original_pages = original_text_loader.load()
+    semantic_pages = semantic_loader.load()
+
+    print("------ Original Pages: ------ \n", original_pages)
+    print("------ Semantic Pages: ------ \n", semantic_pages)
 
     all_chunks = []
-    for page_doc in pages:
-        chunks = text_splitter.split_text(page_doc.page_content)
-        for chunk in chunks:
-            all_chunks.append(
-                Document(
-                    page_content=chunk, 
-                    metadata=page_doc.metadata
-                )
+    for page_doc in semantic_pages:
+        all_chunks.append(
+            Document(
+                page_content=page_doc.page_content, 
+                metadata=page_doc.metadata,
             )
+        )
 
-    return all_chunks
+    return all_chunks, original_pages
 
 def handle_tool_error(state) -> dict:
     error = state.get("error")

@@ -51,12 +51,10 @@ class ExpertAgent(BaseAgent):
 
         tool_messages = self._execute_tool_calls(response.tool_calls)
 
-        # print("------ Tool messages content in expert agent------\n", tool_messages[0].content)
-        # print("------ Tool messages content passing into AIMessage ------\n", response.tool_calls)
-
         conversations.append(
             AIMessage(content=response.content, tool_calls=response.tool_calls)
         )
+
         conversations.extend(tool_messages)
 
         conversations.append(HumanMessage(content="Now provide a final answer."))
