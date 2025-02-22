@@ -51,3 +51,7 @@ Thumbs.db
 .vercel
 
 *__pycache__/
+
+# New entries
+backend/hs_err_pid*.log
+backend/langgraph.json
