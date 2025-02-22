@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { ClipLoader } from "react-spinners";
 import "./UploadMaterial.css";
 
@@ -16,18 +16,17 @@ const UploadMaterial = () => {
   const [selectedFiles, setSelectedFiles] = useState<FileItem[]>([]);
   const [selectedWeek, setSelectedWeek] = useState("Week 1");
   const [isDragging, setIsDragging] = useState(false);
+  const uploadQueue = useRef<FileItem[]>([]);
+  const [uploading, setUploading] = useState(false);
   const [renamingFile, setRenamingFile] = useState<number | null>(null);
   const [renameInput, setRenameInput] = useState("");
-  const [previewFile, setPreviewFile] = useState<FileItem | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
-  const [fileName, setFileName] = useState("");
 
   // Handle file selection
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) {
       const filesArray: FileItem[] = Array.from(event.target.files).map(
         (file, index) => ({
-          id: selectedFiles.length + index,
+          id: Date.now() + index,
           name: file.name,
           type: file.type,
           path: `./${file.name}`,
@@ -36,83 +35,100 @@ const UploadMaterial = () => {
       );
 
       setSelectedFiles((prevFiles) => [...prevFiles, ...filesArray]);
+      uploadQueue.current = [...uploadQueue.current, ...filesArray];
     }
   };
 
-  // Handle Drag and Drop
-  const handleDrop = (event: React.DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    setIsDragging(false);
-    if (event.dataTransfer.files) {
-      const filesArray: FileItem[] = Array.from(event.dataTransfer.files).map(
-        (file, index) => ({
-          id: selectedFiles.length + index,
-          name: file.name,
-          type: file.type,
-          path: `./${file.name}`,
-          file: file,
-        })
-      );
-
-      setSelectedFiles((prevFiles) => [...prevFiles, ...filesArray]);
+  // Start processing the upload queue
+  const startUpload = () => {
+    if (!uploading && uploadQueue.current.length > 0) {
+      setUploading(true);
     }
   };
 
-  // Upload selected files to backend
-  const handleUpload = async () => {
-    if (selectedFiles.length === 0) {
-      alert("Please select a file to upload.");
+  // Background upload process
+  useEffect(() => {
+    if (!uploading) return;
+    if (uploadQueue.current.length === 0) {
+      setUploading(false);
       return;
     }
 
-    setIsUploading(true);
+    const uploadNextFile = async () => {
+      const fileItem = uploadQueue.current.shift();
+      if (!fileItem || !fileItem.file) return;
 
-    try {
-      for (const fileItem of selectedFiles) {
-        if (!fileItem.file) continue;
-
-        const formData = new FormData();
-        formData.append("file", fileItem.file);
-        formData.append("file_name", fileItem.name);
-        formData.append(
-          "file_extension",
-          fileItem.file.name.split(".").pop() || ""
-        ); // Extract extension
-        formData.append("folder", `course_materials/${selectedWeek}`); // Specify folder dynamically
-
-        const response = await fetch("http://localhost:8000/upload_material/", {
-          method: "POST",
-          body: formData,
+      try {
+        // Fetch user details
+        const meResponse = await fetch("http://localhost:8000/auth/me", {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
         });
 
-        if (!response.ok) {
-          alert(`Failed to upload ${fileItem.name}.`);
-        } else {
-          const data = await response.json();
-          console.log("Uploaded to S3:", data.details.s3_url);
-        }
+        if (!meResponse.ok) throw new Error("Failed to fetch user role.");
+        const meData = await meResponse.json();
+        const username = meData.username;
+
+        if (!username) throw new Error("Invalid user data: missing username.");
+
+        const uuid = crypto.randomUUID();
+
+        // Upload file to S3
+        const formDataS3 = new FormData();
+        formDataS3.append("file", fileItem.file);
+        formDataS3.append("file_name", `${fileItem.name}_${uuid}`);
+        formDataS3.append(
+          "file_extension",
+          fileItem.file.name.split(".").pop() || ""
+        );
+        formDataS3.append("folder", `${username}/${selectedWeek}`);
+        formDataS3.append("collect_name", `${username}`);
+
+        const responseS3 = await fetch(
+          "http://localhost:8000/upload_material/",
+          {
+            method: "POST",
+            body: formDataS3,
+            credentials: "include",
+          }
+        );
+
+        if (!responseS3.ok)
+          throw new Error(`Failed to upload ${fileItem.name} to S3.`);
+
+        // Upload metadata to MongoDB
+        const formDataMongo = {
+          material_ID: `${fileItem.name}_${uuid}`,
+          original_name: `${fileItem.name}`,
+          qdrant_collection_name: `${username}`,
+        };
+
+        const responseMongo = await fetch(
+          "http://localhost:8000/chiron_db/materials/",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(formDataMongo),
+            credentials: "include",
+          }
+        );
+
+        if (!responseMongo.ok)
+          throw new Error(`Failed to upload ${fileItem.name} metadata.`);
+
+        console.log(`Uploaded ${fileItem.name} successfully!`);
+      } catch (error) {
+        console.error("Error uploading file:", error);
       }
 
-      alert("All files uploaded successfully!");
-      setSelectedFiles([]);
-    } catch (error) {
-      console.error("Error uploading files:", error);
-      alert("Error uploading files.");
-    } finally {
-      setIsUploading(false);
-    }
-  };
+      setTimeout(uploadNextFile, 1000);
+    };
 
-  // File Type Icons
-  const getFileIcon = (type: string) => {
-    if (type.includes("pdf")) return "📕";
-    if (type.includes("doc") || type.includes("docx")) return "📄";
-    // if (type.includes("mp4")) return "🎬";
-    if (type.includes("ppt") || type.includes("pptx")) return "📊"; // PowerPoint icon
-    return "📁";
-  };
+    uploadNextFile();
+  }, [uploading]);
 
-  // Handle Rename
+  // ✅ Handle Rename
   const handleDoubleClick = (file: FileItem) => {
     setRenamingFile(file.id);
     setRenameInput(file.name);
@@ -131,20 +147,27 @@ const UploadMaterial = () => {
     setRenamingFile(null);
   };
 
-  // Handle File Preview
-  const handleFileClick = (file: FileItem) => {
-    setPreviewFile(file);
+  // ✅ Handle File Deletion
+  const deleteFile = (id: number) => {
+    setSelectedFiles((prevFiles) => prevFiles.filter((file) => file.id !== id));
+    uploadQueue.current = uploadQueue.current.filter((file) => file.id !== id);
   };
 
-  const closePreview = () => {
-    setPreviewFile(null);
+  // ✅ File Type Icons
+  const getFileIcon = (type: string) => {
+    if (type.includes("pdf")) return "📕"; // PDF
+    if (type.includes("doc") || type.includes("docx")) return "📄"; // Word
+    if (type.includes("ppt") || type.includes("pptx")) return "📊"; // PowerPoint
+    if (type.includes("mp4") || type.includes("video")) return "🎬"; // Video
+    if (type.includes("image")) return "🖼️"; // Image
+    return "📁"; // Default Folder
   };
 
   return (
     <div className="upload-material-container">
-      {/* Left Panel - Uploaded Files */}
+      {/* ✅ Left Panel - Uploaded Files */}
       <div className="left-panel">
-        <h3 className="panel-title">Browsed files</h3>
+        <h3 className="panel-title">Files (Double-click to rename)</h3>
         <div className="file-list">
           {selectedFiles.length > 0 ? (
             selectedFiles.map((file) => (
@@ -155,6 +178,12 @@ const UploadMaterial = () => {
                     className="rename-input"
                     value={renameInput}
                     onChange={handleRenameChange}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        saveRename(file.id);
+                      }
+                    }}
                     onBlur={() => saveRename(file.id)}
                     autoFocus
                   />
@@ -166,6 +195,12 @@ const UploadMaterial = () => {
                     {file.name}
                   </span>
                 )}
+                <button
+                  className="delete-btn"
+                  onClick={() => deleteFile(file.id)}
+                >
+                  ❌
+                </button>
               </div>
             ))
           ) : (
@@ -174,36 +209,34 @@ const UploadMaterial = () => {
         </div>
       </div>
 
-      {/* Right Panel - Upload Section */}
+      {/* ✅ Right Panel - Upload Section */}
       <div className="right-panel">
-        <h2 className="upload-title">
-          Upload new material for <strong>CSCI 311</strong>
-        </h2>
+        <h2 className="upload-title">Upload new material</h2>
 
-        <label className="input-label">File Name</label>
-        <input
-          type="text"
-          placeholder="Enter file name"
-          className="text-input"
-          value={fileName}
-          onChange={(e) => setFileName(e.target.value)}
-        />
-
+        {/* ✅ Week Selection Dropdown */}
         <label className="input-label">Week</label>
         <select
           className="dropdown"
           value={selectedWeek}
           onChange={(e) => setSelectedWeek(e.target.value)}
         >
-          <option>Week 1</option>
-          <option>Week 2</option>
-          <option>Week 3</option>
+          {Array.from({ length: 15 }, (_, i) => `Week ${i + 1}`).map((week) => (
+            <option key={week}>{week}</option>
+          ))}
+          <option>Finals</option>
         </select>
 
+        {/* ✅ File Drop Area */}
         <div
           className={`drop-zone ${isDragging ? "dragging" : ""}`}
-          onDrop={handleDrop}
           onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            setIsDragging(false);
+            handleFileChange({
+              target: { files: e.dataTransfer.files },
+            } as React.ChangeEvent<HTMLInputElement>);
+          }}
           onDragEnter={() => setIsDragging(true)}
           onDragLeave={() => setIsDragging(false)}
         >
@@ -214,7 +247,7 @@ const UploadMaterial = () => {
               type="file"
               multiple
               onChange={handleFileChange}
-              accept=".pdf,.epub,.docx,.doc,.ppt,.pptx"
+              accept=".pdf,.docx,.pptx"
               hidden
             />
           </label>
@@ -222,41 +255,16 @@ const UploadMaterial = () => {
 
         <button
           className="upload-btn"
-          onClick={handleUpload}
-          disabled={isUploading}
+          onClick={startUpload}
+          disabled={uploading || uploadQueue.current.length === 0}
         >
-          {isUploading ? (
+          {uploading ? (
             <ClipLoader color="#ffffff" size={20} />
           ) : (
             "Upload Material"
           )}
         </button>
-
-        {/* Display uploaded files like Google Drive folders */}
-        <div className="google-drive-layout">
-          {selectedFiles.map((file) => (
-            <div
-              key={file.id}
-              className="file-folder"
-              onClick={() => handleFileClick(file)}
-            >
-              <span className="file-icon-large">{getFileIcon(file.type)}</span>
-              <span className="file-label">{file.name}</span>
-            </div>
-          ))}
-        </div>
       </div>
-
-      {/* Full-Screen File Preview */}
-      {previewFile && (
-        <div className="file-preview-overlay" onClick={closePreview}>
-          <div className="file-preview">
-            <h2>{previewFile.name}</h2>
-            <p>Preview of {previewFile.name}</p>
-            <button onClick={closePreview}>Close</button>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

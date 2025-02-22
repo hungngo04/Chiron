@@ -36,7 +36,7 @@ async def logout(response: Response):
 
 # User Registration (Admin Only)
 @auth_router.post("/register")
-async def register(register_request: RegisterRequest, admin: dict = Depends(require_role("admin"))):
+async def register(register_request: RegisterRequest, admin: dict = Depends(require_role(["admin"]))):
     if register_request.username in mock_users_db:
         raise HTTPException(status_code=400, detail="Username already exists")
 
@@ -51,7 +51,7 @@ async def register(register_request: RegisterRequest, admin: dict = Depends(requ
 
 # Admin Dashboard Route
 @auth_router.get("/admin")
-async def admin_dashboard(user: dict = Depends(require_role("admin"))):
+async def admin_dashboard(user: dict = Depends(require_role(["admin"]))):
     return {"message": "Welcome, Admin!", "user": user}
 
 # Auth route for front-end

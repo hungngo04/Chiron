@@ -1,4 +1,6 @@
 from fastapi import HTTPException
+from typing import List, Optional
+from fastapi import Query
 
 from app.routers.common.common_routes import chiron_db_router
 from app.models.db_models import Material
@@ -34,3 +36,27 @@ async def delete_material(material_id: str):
     if delete_result.deleted_count == 1:
         return
     raise HTTPException(status_code=404, detail="Material not found")
+
+@chiron_db_router.get("/materials/search/", response_model=List[Material])
+async def search_materials(
+    original_name: Optional[str] = Query(None, description="Search by original name"),
+    modified_name: Optional[str] = Query(None, description="Search by modified name")
+):
+    from app.core.database import mongodb
+
+    # Build the query dynamically based on provided parameters
+    query = {}
+    if original_name:
+        query["original_name"] = original_name
+    if modified_name:
+        query["modified_name"] = modified_name
+
+    # Optionally, you could decide to return an error if no search criteria were provided:
+    if not query:
+        raise HTTPException(status_code=400, detail="At least one search parameter must be provided.")
+
+    # Retrieve the materials that match the query (limit to 100 results)
+    materials = await mongodb.db["materials"].find(query).to_list(length=100)
+    if materials:
+        return materials
+    raise HTTPException(status_code=404, detail="No materials found")
