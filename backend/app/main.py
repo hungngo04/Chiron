@@ -8,6 +8,8 @@ from app.core.database import connect_to_mongo, close_mongo_connection
 from app.routers.file_storage import material_routes, qdrant_routes
 from app.routers.chatbot import chatbot_routes
 from app.routers.common import common_routes, auth_routes
+import app.routers.common.prof_routes
+import app.routers.common.material_routes
 
 app = FastAPI(
     title="TATopia backend",
@@ -31,6 +33,8 @@ class LimitUploadSizeMiddleware(BaseHTTPMiddleware):
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
+        "https://www.chiron-ta.com",
+        "https://chiron-ta.com",
         "http://localhost:3000",
         "http://localhost:3001",
         "https://84c6-134-82-187-206.ngrok-free.app",
@@ -50,7 +54,6 @@ app.add_middleware(LimitUploadSizeMiddleware)
 # ✅ Include API Routers
 app.include_router(chatbot_routes.chat_router)
 app.include_router(chatbot_routes.generate_thread_id_router)
-app.include_router(qdrant_routes.add_pdf_to_storage_router)
 app.include_router(material_routes.object_upload_material_to_object_storage_router)
 app.include_router(chatbot_routes.messages_router)
 app.include_router(chatbot_routes.prompt_polishing_router)

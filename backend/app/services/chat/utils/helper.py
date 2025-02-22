@@ -29,7 +29,7 @@ def load_pdf(file_path: str) -> List[Dict[str, str]]:
         export_type=ExportType.DOC_CHUNKS
     )
 
-    pages = loader.load()
+    pages = loader.lazy_load()
 
     print("------ Pages: ------ \n", pages)
 

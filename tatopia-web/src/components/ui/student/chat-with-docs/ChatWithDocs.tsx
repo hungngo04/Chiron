@@ -3,11 +3,9 @@
 import { useState } from "react";
 import styles from "./ChatWithDocs.module.css"; // Import module CSS
 import PDFViewer from "../../common/pdf-viewer/PDFViewer";
-import ChatBox, {
-  ChatMessage,
-} from "./student-chatbox/ChatBox";
+import ChatBox, { ChatMessage } from "./student-chatbox/ChatBox";
 
-const ChatWithDocs = () =>{
+const ChatWithDocs = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 2,
@@ -33,14 +31,15 @@ const ChatWithDocs = () =>{
     setMessages((prevMessages) => [...prevMessages, newMessage]);
 
     try {
-      const response = await fetch("http://127.0.0.1:8000/chat/", {
+      const response = await fetch("http://localhost:8000/chat/", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
           user_id: "user123",
-          thread_id: "02b78c132452112124d7-a52dfdfdsfdf0b-4123sss23276-97cccc121212bc-10722f7786d5",
+          thread_id:
+            "02b78c132452112124d7-a52dfdfdsfdf0b-4123sss23276-97cccc121212bc-10722f7786d5",
           message: message,
         }),
       });
@@ -80,7 +79,7 @@ const ChatWithDocs = () =>{
 
   const parseToolResultsContent = (content: string): string[] => {
     console.log("Raw content received:", content);
-  
+
     try {
       const parsed = JSON.parse(content);
       if (Array.isArray(parsed)) {
@@ -91,16 +90,22 @@ const ChatWithDocs = () =>{
           } catch {
             text = entry;
           }
-          return text.split("\n").map((line) => line.trim()).filter((line) => line);
+          return text
+            .split("\n")
+            .map((line) => line.trim())
+            .filter((line) => line);
         });
       }
     } catch {
       // If JSON parsing fails, treat the content as a plain string.
     }
-  
-    return content.split("\n").map((line) => line.trim()).filter((line) => line);
+
+    return content
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line);
   };
-  
+
   return (
     <div className={styles.container}>
       <div className={styles.pdfViewer}>
@@ -114,6 +119,6 @@ const ChatWithDocs = () =>{
       </div>
     </div>
   );
-}
+};
 
 export default ChatWithDocs;
