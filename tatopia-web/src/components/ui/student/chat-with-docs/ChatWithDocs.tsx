@@ -8,19 +8,26 @@ import ChatBox from "./student-chatbox/ChatBox";
 import { ChatMessage, ToolResult, ChatResponse, PageBbox, Bbox } from "./ChatTypes";
 import { sendChatMessage } from "./ChatWithDocs.api";
 import { extractPageBboxes } from "./ChatWithDocs.helpers";
+import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+
+const INITIAL_MESSAGES: ChatMessage[] = [
+  {
+    id: 2,
+    role: "ai",
+    name: "Chiron",
+    time: "2:46 PM",
+    text: "Hey there! I'm **Chiron**, your AI teaching assistant. Let me know your questions!",
+  },
+];
 
 const ChatWithDocs = () => {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 2,
-      role: "ai",
-      name: "Chiron",
-      time: "2:46 PM",
-      text: "Hey there! I'm **Chiron**, your AI teaching assistant. Let me know your questions!",
-    },
-  ]);
-  const [pageJumpNumber, setPageJumpNumber] = useState<number>(1);
-  const [jumpTrigger, setJumpTrigger] = useState<number>(0);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
+  const [pageJumpNumber, setPageJumpNumber] = useState<number>(0);
+  const [jumpTrigger, setJumpTrigger] = useState<number>(1);
   const [pageBboxes, setPageBboxes] = useState<PageBbox[][]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [highlightAreas, setHighlightAreas] = useState<
@@ -43,7 +50,14 @@ const ChatWithDocs = () => {
     setMessages((prev) => [...prev, newMessage]);
 
     try {
-      const responseData: ChatResponse = await sendChatMessage(message);
+      let chat_thread_id = searchParams.get("chatId");
+      if (chat_thread_id == null) {
+        chat_thread_id = crypto.randomUUID();
+        router.push(`?chatId=${chat_thread_id}`);
+        setPageJumpNumber(0);
+      }
+
+      const responseData: ChatResponse = await sendChatMessage(message, chat_thread_id);
 
       if (responseData.response) {
         const aiMessage: ChatMessage = {
@@ -75,6 +89,13 @@ const ChatWithDocs = () => {
       setErrorMessage("There was an error sending your message. Please try again later.");
     }
   }, []);
+
+  const handleNewChat = () => {
+    const newChatId = crypto.randomUUID();
+    setMessages(INITIAL_MESSAGES);
+    router.push(`?chatId=${newChatId}`);
+    setPageJumpNumber(0);
+  };
 
   const handleSourceClick = useCallback((sourceIndex: number) => {
     // Since sourceIndex is 1-based, subtract 1 for array index.
@@ -133,6 +154,7 @@ const ChatWithDocs = () => {
           messages={messages}
           onSendMessage={handleSendMessage}
           onSourceClick={handleSourceClick}
+          onNewChat={handleNewChat}
         />
       </div>
     </div>
