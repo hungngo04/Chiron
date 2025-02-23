@@ -167,7 +167,40 @@ async def get_student_conversation_titles(student_id: str):
 
     return {"student_id": student_id, "conversation_titles": titles}
 
+@chat_routes.get("/classes")
+async def get_all_classes():
+    """ Retrieve all unique class IDs from the chats collection. """
+    
+    # Get distinct class_ids from the chats collection
+    class_ids = await mongodb.db["chats"].distinct("class_id")
+    
+    # Format the response
+    classes = [{"class_id": class_id} for class_id in class_ids]
+    return {"classes": classes}
 
+# Modified endpoint to get students by class_id
+@chat_routes.get("/classes/{class_id}/students")
+async def get_students_by_class(class_id: str):
+    """ Retrieve all unique student IDs for a specific class. """
+    
+    # Get distinct student_ids from the chats collection for the specified class
+    student_ids = await mongodb.db["chats"].distinct(
+        "student_id",
+        {"class_id": class_id}  # Filter by class_id
+    )
+    
+    if not student_ids:
+        raise HTTPException(
+            status_code=404,
+            detail=f"No students found for class {class_id}"
+        )
+    
+    # Format the response
+    students = [{"student_id": student_id} for student_id in student_ids]
+    return {
+        "class_id": class_id,
+        "students": students
+    }
 #retrieve all students
 @chat_routes.get("/students")
 async def get_all_students():
@@ -179,3 +212,4 @@ async def get_all_students():
     # Format the response
     students = [{"student_id": student_id} for student_id in student_ids]
     return {"students": students}
+

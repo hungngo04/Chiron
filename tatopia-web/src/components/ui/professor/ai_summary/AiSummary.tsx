@@ -1,8 +1,36 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ClipLoader } from "react-spinners"; // Import the spinner component
 import styles from "./AiSummary.module.css";
+import { PulseLoader } from "react-spinners";
+import Latex from "react-latex-next";
+
+/*
+from this will wil parse the id of the student and then we will fetch the data of the student from the backend
+
+Sample:
+[
+    {
+      "id": 1,
+      "name": "Student 1",
+      "summary": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus lacinia odio vitae vestibulum vestibulum.",
+      "highlights": ["Development", "Frontend Development"]
+    },
+    {
+      "id": 2,
+      "name": "Student 2",
+      "summary": "Praesent euismod tincidunt augue, ac cursus metus. Nulla et massa vestibulum, porttitor risus eget.",
+      "highlights": ["Backend Development"]
+    }
+  ]
+*/
+
+// ... existing imports ...
+
+interface ClassInfo {
+  class_id: string;
+  class_name: string;
+}
 
 interface ConversationDetails {
   student_id: string;
@@ -11,17 +39,73 @@ interface ConversationDetails {
   questions: string[];
 }
 
+const CLASS_NAMES: { [key: string]: string } = {
+  "123": "CSCI 307",
+  abc: "CSCI 204",
+};
+
 const AiSummary = () => {
+  const [classes, setClasses] = useState<ClassInfo[]>([]);
+  const [selectedClass, setSelectedClass] = useState<string | null>(null);
   const [students, setStudents] = useState<string[]>([]);
   const [selectedStudent, setSelectedStudent] = useState<string | null>(null);
   const [conversationTitles, setConversationTitles] = useState<string[]>([]);
   const [selectedConversation, setSelectedConversation] =
     useState<ConversationDetails | null>(null);
   const [loading, setLoading] = useState(true);
-  const [conversationLoading, setConversationLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [conversationLoading, setConversationLoading] = useState(false);
 
-  // Fetch unique student IDs from the backend
+  // Fetch classes first
+  useEffect(() => {
+    const fetchClasses = async () => {
+      try {
+        const response = await fetch("http://127.0.0.1:8000/classes");
+        if (!response.ok) throw new Error("Failed to fetch classes");
+        const data = await response.json();
+        // Map class_ids to include class names
+        const classesWithNames = data.classes.map(
+          (c: { class_id: string }) => ({
+            class_id: c.class_id,
+            class_name: CLASS_NAMES[c.class_id] || c.class_id,
+          })
+        );
+        setClasses(classesWithNames);
+      } catch (error) {
+        console.error("Error fetching classes:", error);
+        setClasses([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchClasses();
+  }, []);
+
+  // Fetch students when a class is selected
+  const handleClassClick = async (classId: string) => {
+    setSelectedClass(classId);
+    setSelectedStudent(null);
+    setConversationTitles([]);
+    setSelectedConversation(null);
+
+    try {
+      const response = await fetch(
+        `http://127.0.0.1:8000/classes/${classId}/students`
+      );
+      if (!response.ok) throw new Error("Failed to fetch students");
+      const data = await response.json();
+      const studentIds = data.students.map(
+        (student: { student_id: string }) => student.student_id
+      );
+      setStudents(studentIds);
+    } catch (error) {
+      console.error("Error fetching students:", error);
+      setStudents([]);
+    }
+  };
+
+  // Fetch unique student IDs from the chats collection
   useEffect(() => {
     const fetchStudents = async () => {
       try {
@@ -53,12 +137,12 @@ const AiSummary = () => {
       );
       if (!response.ok) throw new Error("Failed to fetch conversation titles");
       const data = await response.json();
-      console.log("Conversation titles:", data);
+      console.log("Conversation titles:", data); // Debug log
       setConversationTitles(data.conversation_titles);
-      setSelectedConversation(null);
+      setSelectedConversation(null); // Reset selected conversation
     } catch (error) {
       console.error("Error fetching conversation titles:", error);
-      setConversationTitles([]);
+      setConversationTitles([]); // Reset on error
     }
   };
 
@@ -73,7 +157,6 @@ const AiSummary = () => {
       );
       if (!response.ok) throw new Error("Failed to fetch conversation details");
       const data = await response.json();
-      console.log("Conversation details:", data);
       setSelectedConversation(data);
     } catch (error) {
       console.error("Error fetching conversation details:", error);
@@ -82,59 +165,95 @@ const AiSummary = () => {
     }
   };
 
-  const filteredStudents = students.filter((student) =>
-    student.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredClasses = classes.filter((c) =>
+    c.class_name.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  // Render math related text
+  const renderMathText = (text: string) => {
+    if (!text) return null;
+    return <Latex>{text}</Latex>;
+  };
 
   return (
     <div className={styles.container}>
       {/* Left Sidebar */}
       <div className={styles.sidebar}>
-        <h3 className={styles.title}>Student Analysis</h3>
+        <h3 className={styles.title}>Class Analysis</h3>
+
         {/* Search Bar */}
         <input
           type="text"
-          placeholder="Search students..."
+          placeholder="Search classes..."
           className={styles.searchInput}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
-        {/* Student List */}
+
+        {/* Class List */}
         {loading ? (
-          <div className={styles.loading}>Loading students...</div>
+          <div className={styles.loading}>Loading classes...</div>
         ) : (
-          <ul className={styles.studentList}>
-            {filteredStudents.map((student) => (
+          <ul className={styles.classList}>
+            {filteredClasses.map((classInfo) => (
               <li
-                key={student}
-                className={`${styles.studentItem} ${
-                  selectedStudent === student ? styles.active : ""
+                key={classInfo.class_id}
+                className={`${styles.classItem} ${
+                  selectedClass === classInfo.class_id ? styles.active : ""
                 }`}
-                onClick={() => handleStudentClick(student)}
+                onClick={() => handleClassClick(classInfo.class_id)}
               >
-                {student}
+                {classInfo.class_name}
               </li>
             ))}
           </ul>
+        )}
+
+        {/* Student List - Only show when a class is selected */}
+        {selectedClass && (
+          <>
+            <h4 className={styles.subtitle}>Students</h4>
+            <ul className={styles.studentList}>
+              {students.map((student) => (
+                <li
+                  key={student}
+                  className={`${styles.studentItem} ${
+                    selectedStudent === student ? styles.active : ""
+                  }`}
+                  onClick={() => handleStudentClick(student)}
+                >
+                  {student}
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </div>
 
       {/* Main Content */}
       <div className={styles.mainContent}>
-        <h1 className={styles.heading}>Student Analysis</h1>
-        <span className={styles.studentCount}>{students.length} students</span>
+        <h1 className={styles.heading}>
+          {selectedClass ? CLASS_NAMES[selectedClass] : "Class Analysis"}
+        </h1>
+        <span className={styles.studentCount}>
+          {selectedClass
+            ? `${students.length} students`
+            : `${classes.length} classes`}
+        </span>
 
-        {selectedStudent && (
+        {selectedStudent ? (
           <div className={styles.studentCard}>
             <h3 className={styles.studentName}>{selectedStudent}</h3>
 
             {/* Conversation Titles */}
+            <h4 style={{ marginTop: "1rem", marginBottom: "1rem" }}>
+              Conversations
+            </h4>
             <div className={styles.conversationList}>
-              <h4>Conversations</h4>
               {conversationTitles.length > 0 ? (
                 conversationTitles.map((title, index) => (
                   <button
-                    key={`${title}-${index}`}
+                    key={`${title}-${index}`} // Ensure unique keys
                     className={`${styles.conversationButton} ${
                       selectedConversation?.title_id === title
                         ? styles.active
@@ -150,24 +269,29 @@ const AiSummary = () => {
               )}
             </div>
 
-            {/* Conversation Details with Spinner */}
+            {/* Conversation Details */}
             {conversationLoading ? (
-              <div className={styles.spinnerContainer}>
-                <ClipLoader color="#36d7b7" loading={true} size={50} />
+              <div className={styles.loadingContainer}>
+                <PulseLoader
+                  color="#01b67a"
+                  loading={true}
+                  size={15}
+                  speedMultiplier={0.8}
+                />
+                <p>Loading conversation details...</p>
               </div>
             ) : (
               selectedConversation && (
                 <div className={styles.summaryBox}>
                   <h4>Conversation Summary</h4>
-                  <div className={styles.summaryContent}>
-                    <p>{selectedConversation.summary}</p>
-                  </div>
+                  <p>{renderMathText(selectedConversation.summary)}</p>
+                  {/* Markdown rendering */}
                   {selectedConversation.questions.length > 0 && (
                     <div className={styles.highlightBox}>
                       <h4>Questions Asked</h4>
                       {selectedConversation.questions.map((question, index) => (
                         <span key={index} className={styles.highlight}>
-                          {question}
+                          {renderMathText(question)}
                         </span>
                       ))}
                     </div>
@@ -176,11 +300,11 @@ const AiSummary = () => {
               )
             )}
           </div>
-        )}
-
-        {!selectedStudent && (
+        ) : (
           <p className={styles.noSelection}>
-            Select a student to view their conversations.
+            {selectedClass
+              ? "Select a student to view their conversations."
+              : "Select a class to view its students."}
           </p>
         )}
       </div>

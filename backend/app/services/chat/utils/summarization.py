@@ -58,7 +58,7 @@ async def summarize_text(text: str, retries=5):
                     client.chat.completions.create,
                     model="gpt-4o",
                     messages=[
-                        {"role": "system", "content": "Summarize this text concisely:"},
+                        {"role": "system", "content": "Summarize this text concisely. If there are any mathematical expressions, format them using LaTeX notation. For inline math, use \\( and \\) delimiters. For block math, use \\[ and \\] delimiters."},
                         {"role": "user", "content": truncate_text(text)}
                     ],
                     temperature=0.7,

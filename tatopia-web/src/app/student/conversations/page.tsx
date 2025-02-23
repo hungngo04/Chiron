@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import NavigationBar from "@/components/ui/student/Navigation-bar/NavigationBar";
 import ChatCard from "@/components/ui/common/ChatCard";
 import styles from "./page.module.css";
+import { useRouter } from "next/navigation";
 
 // Chat Interface based on the backend model
 interface Chat {
@@ -27,6 +28,7 @@ const StudentConversations = () => {
   const [chats, setChats] = useState<Chat[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const router = useRouter();
 
   const toggleSidebar = () => {
     setSidebarVisible(!isSidebarVisible);
@@ -61,6 +63,10 @@ const StudentConversations = () => {
     fetchChats();
   }, []);
 
+  const handleChatClick = (threadId: string) => {
+    router.push(`/student/chat?chatId=${threadId}`);
+  };
+
   return (
     <div className={styles.container}>
       {/* Navigation Bar with sidebar control */}
@@ -92,6 +98,7 @@ const StudentConversations = () => {
                     chatId={chat.thread_ID} // Use thread_ID as chatId
                     chatName={chat.class_ID} // Assuming class_ID is used to identify the chat topic
                     threadId={chat.thread_ID} // Use thread_ID for thread reference
+                    onClick={handleChatClick}
                   />
                 ))
               ) : (
