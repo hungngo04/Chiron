@@ -42,7 +42,8 @@ class Class(BaseModel):
     description: str
     prof_ID: str
     students: List[str]  # List of student_IDs
-    materials: List[str]  # List of material_IDs
+    material_paths: List[str]
+    qdrant_collections: str # One class one collection
 
 class ChatMessage(BaseModel):
     role: str

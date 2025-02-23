@@ -26,6 +26,32 @@
   margin-right: 0px;
 }
 
+.btnGroup {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+}
+
+.classDropdown {
+  background-color: white;
+  border: 1px solid #c4bebe;
+  color: #000000;
+  width: 5rem;
+  height: 2rem;
+  font-size: small;
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 0.2rem; /* Adjust padding to prevent overflow */
+  box-sizing: border-box; /* Ensures padding and border fit inside width/height */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
 .newChatBtn {
   background-color: white;
   border: 1px solid #c4bebe;
