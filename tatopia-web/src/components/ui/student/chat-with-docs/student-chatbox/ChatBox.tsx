@@ -18,6 +18,7 @@ interface ChatBoxProps {
   messages: ChatMessage[];
   onSendMessage: (message: string) => Promise<void>;
   onSourceClick: (source: number) => void;
+  onNewChat: () => void;
 }
 
 // --- Custom Paragraph Renderer ---
@@ -83,6 +84,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   messages,
   onSendMessage,
   onSourceClick,
+  onNewChat,
 }) => {
   const [inputMessage, setInputMessage] = useState("");
   const [isWaiting, setIsWaiting] = useState(false);
@@ -114,7 +116,13 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   };
 
   return (
-    <div className="chatBoxContainer" ref={chatBoxRef}>
+    <div className="chatBoxContainer" ref={chatBoxRef}>      
+      <div className="chatBoxBtn">
+        <div className="btnGroup">
+          <button className="newChatBtn" onClick={onNewChat}>New Chat</button>
+        </div>
+        <div className="divider"></div>
+      </div>
       <div className="chatMessage">
         {messages.map((message, index) => (
           <div

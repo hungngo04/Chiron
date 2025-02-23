@@ -59,9 +59,6 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
     const [, setCurrentDocument] = React.useState<PdfJs.PdfDocument | null>(null);
     // Default scale state
     const [scale, setScale] = React.useState<number | SpecialZoomLevel>(1);
-    // Dimensions for potential layout adjustments
-    const [pdfWidth] = React.useState<number>(720);
-    const [pdfHeight] = React.useState<number>(540);
 
     /* --------------------------- Event Handlers --------------------------- */
 

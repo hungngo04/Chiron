@@ -1,5 +1,3 @@
-// src/components/ui/student/chat-with-docs/ChatTypes.ts
-
 export interface Prov {
   page_no: number;
   bbox: {
@@ -14,8 +12,8 @@ export interface Prov {
 
 export interface DocItem {
   self_ref: string;
-  parent: any;
-  children: any[];
+  parent: unknown;
+  children: unknown[];
   content_layer: string;
   label: string;
   prov: Prov[];

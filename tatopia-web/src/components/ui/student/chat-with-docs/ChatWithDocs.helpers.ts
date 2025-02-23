@@ -1,4 +1,4 @@
-import { ToolResult, SourceMapEntry, PageBbox } from "./ChatTypes";
+import { ToolResult, PageBbox } from "./ChatTypes";
 
 export function parseToolResultsContent(content: string): string[] {
   try {
