@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import styles from "./AiSummary.module.css";
 import { FiEdit, FiTrash2, FiShare2 } from "react-icons/fi";
 import { PulseLoader } from "react-spinners";
+import 'katex/dist/katex.min.css';
+import Latex from 'react-latex-next';
 
 
 /*
@@ -160,6 +162,11 @@ const AiSummary = () => {
     c.class_name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
+  const renderMathText = (text: string) => {
+    if (!text) return null;
+    return <Latex>{text}</Latex>;
+  };
+
   return (
     <div className={styles.container}>
       {/* Left Sidebar */}
@@ -228,9 +235,9 @@ const AiSummary = () => {
             <div className={styles.conversationList}>
               <h4>Conversations</h4>
               {conversationTitles.length > 0 ? (
-                conversationTitles.map((title) => (
+                conversationTitles.map((title, index) => (
                   <button
-                    key={title}
+                    key={`${title}-${index}`} // Ensures uniqueness
                     className={`${styles.conversationButton} ${
                       selectedConversation?.title_id === title ? styles.active : ""
                     }`}
@@ -239,6 +246,7 @@ const AiSummary = () => {
                     {title}
                   </button>
                 ))
+                
               ) : (
                 <p>No conversations found for this student</p>
               )}
@@ -258,14 +266,14 @@ const AiSummary = () => {
             ) : selectedConversation && (
               <div className={styles.summaryBox}>
                 <h4>Conversation Summary</h4>
-                <p>{selectedConversation.summary}</p>
+                <p>{renderMathText(selectedConversation.summary)}</p>
 
                 {selectedConversation.questions.length > 0 && (
                   <div className={styles.highlightBox}>
                     <h4>Questions Asked</h4>
                     {selectedConversation.questions.map((question, index) => (
                       <span key={index} className={styles.highlight}>
-                        {question}
+                        {renderMathText(question)}
                       </span>
                     ))}
                   </div>
