@@ -5,7 +5,7 @@
   flex-direction: column;
   height: 100vh;
   transition: all 0.3s ease;
-  background: linear-gradient(180deg, #423845 20%, #736178 63%, #423845 93%);
+  background: linear-gradient(180deg, #464655 20%, #6f6892 63%, #3c3845 93%);
   color: white;
   box-shadow: 2px 0px 10px rgba(0, 0, 0, 0.2);
 }
@@ -42,7 +42,7 @@
   top: 50%;
   right: -40px;
   transform: translateY(-50%);
-  background: #564760;
+  background: #6f6892 63%;
   color: white;
   border: none;
   border-radius: 8px; /* Make it a rounded rectangle */
@@ -118,8 +118,7 @@
 }
 
 /* Active Navigation Item */
-.nav-item.active,
-.nav-item:global(.active) {
+.nav-item.active {
   /* Global scope for Next.js active links */
   background: rgba(0, 255, 255, 0.2);
   box-shadow: 0 0 10px rgba(0, 255, 255, 0.4);
