@@ -12,22 +12,22 @@ async def create_class(class_: Class):
 
 @chiron_db_router.get("/classes/{class_id}", response_model=Class)
 async def read_class(class_id: str):
-    class_ = await mongodb.db["classes"].find_one({"class_ID": class_id})
+    class_ = await mongodb.db["classes"].find_one({"class_id": class_id})
     if class_ is not None:
         return class_
     raise HTTPException(status_code=404, detail="Class not found")
 
 @chiron_db_router.put("/classes/{class_id}", response_model=Class)
 async def update_class(class_id: str, class_: Class):
-    updated_result = await mongodb.db["classes"].update_one({"class_ID": class_id}, {"$set": class_.dict()})
+    updated_result = await mongodb.db["classes"].update_one({"class_id": class_id}, {"$set": class_.dict()})
     if updated_result.modified_count == 1:
-        updated_class = await mongodb.db["classes"].find_one({"class_ID": class_id})
+        updated_class = await mongodb.db["classes"].find_one({"class_id": class_id})
         return updated_class
     raise HTTPException(status_code=404, detail="Class not found")
 
 @chiron_db_router.delete("/classes/{class_id}", status_code=204)
 async def delete_class(class_id: str):
-    delete_result = await mongodb.db["classes"].delete_one({"class_ID": class_id})
+    delete_result = await mongodb.db["classes"].delete_one({"class_id": class_id})
     if delete_result.deleted_count == 1:
         return
     raise HTTPException(status_code=404, detail="Class not found")

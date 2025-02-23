@@ -99,7 +99,7 @@ const UploadMaterial = () => {
 
         // Upload metadata to MongoDB
         const formDataMongo = {
-          material_ID: `${fileItem.name}_${uuid}`,
+          material_id: `${fileItem.name}_${uuid}`,
           original_name: `${fileItem.name}`,
           qdrant_collection_name: `${username}`,
         };

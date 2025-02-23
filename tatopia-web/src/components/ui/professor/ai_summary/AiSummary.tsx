@@ -27,6 +27,7 @@ Sample:
 
 // ... existing imports ...
 
+// TODO: Make AI summary more versatile
 interface ClassInfo {
   class_id: string;
   class_name: string;

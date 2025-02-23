@@ -34,7 +34,13 @@ const ChatWithDocs: React.FC = () => {
   const [pageBboxes, setPageBboxes] = useState<PageBbox[][]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [highlightAreas, setHighlightAreas] = useState<
-    Array<{ pageIndex: number; top: number; left: number; width: number; height: number }>
+    Array<{
+      pageIndex: number;
+      top: number;
+      left: number;
+      width: number;
+      height: number;
+    }>
   >([]);
   const [pdfSize, setPdfSize] = useState<{ width: number; height: number }>({
     width: 720,
@@ -67,7 +73,9 @@ const ChatWithDocs: React.FC = () => {
       try {
         const response = await fetchChat(chatThreadId);
         if (response.status === 404) {
-          console.log("No existing chat found. Likely a new chat. Waiting for the first message to create the chat.");
+          console.log(
+            "No existing chat found. Likely a new chat. Waiting for the first message to create the chat."
+          );
           return;
         }
         if (!response.ok) {
@@ -76,17 +84,19 @@ const ChatWithDocs: React.FC = () => {
         }
         const chatData = await response.json();
         console.log(chatData);
-        const mappedMessages: ChatMessage[] = chatData.messages.map((item: any, index: number) => ({
-          id: item.index || index,
-          role: item.role,
-          name: item.agent_name || "Student",
-          time: new Date(item.updated_at).toLocaleTimeString(undefined, {
-            hour: "2-digit",
-            minute: "2-digit",
-            hour12: true,
-          }),
-          text: item.text,
-        }));
+        const mappedMessages: ChatMessage[] = chatData.messages.map(
+          (item: any, index: number) => ({
+            id: item.index || index,
+            role: item.role,
+            name: item.agent_name || "Student",
+            time: new Date(item.updated_at).toLocaleTimeString(undefined, {
+              hour: "2-digit",
+              minute: "2-digit",
+              hour12: true,
+            }),
+            text: item.text,
+          })
+        );
         setMessages(mappedMessages);
       } catch (error) {
         console.error("Error fetching chat data:", error);
@@ -99,7 +109,11 @@ const ChatWithDocs: React.FC = () => {
   /**
    * Converts a bounding box from PDF coordinates to percentage values relative to the PDF size.
    */
-  const convertHighlightAreaToPercentage = (bbox: Bbox, pdfWidth: number, pdfHeight: number) => {
+  const convertHighlightAreaToPercentage = (
+    bbox: Bbox,
+    pdfWidth: number,
+    pdfHeight: number
+  ) => {
     const bboxWidth = bbox.r - bbox.l;
     const bboxHeight = bbox.t - bbox.b;
 
@@ -134,7 +148,10 @@ const ChatWithDocs: React.FC = () => {
       setMessages((prev) => [...prev, studentMessage]);
 
       try {
-        const responseData: ChatResponse = await sendChatMessage(message, chatThreadId);
+        const responseData: ChatResponse = await sendChatMessage(
+          message,
+          chatThreadId
+        );
         if (responseData.response) {
           const aiMessage: ChatMessage = {
             id: Date.now() + 1,
@@ -169,21 +186,40 @@ const ChatWithDocs: React.FC = () => {
             const chatResponse = await fetchChat(chatThreadId);
             if (chatResponse.status === 404) {
               // Create a new chat if none exists
-              const createResponse = await createChat(chatThreadId, studentBackendMessage, aiBackendMessage);
+              const createResponse = await createChat(
+                chatThreadId,
+                studentBackendMessage,
+                aiBackendMessage
+              ); // TODO: Make UI for class ID
               if (!createResponse.ok) {
-                console.error("Failed to create chat:", createResponse.statusText);
+                console.error(
+                  "Failed to create chat:",
+                  createResponse.statusText
+                );
               } else {
                 console.log("Chat created successfully");
               }
             } else if (chatResponse.ok) {
               // Append messages to the existing chat
-              const studentAppend = await appendMessageToChat(chatThreadId, studentBackendMessage);
+              const studentAppend = await appendMessageToChat(
+                chatThreadId,
+                studentBackendMessage
+              );
               if (!studentAppend.ok) {
-                console.error("Failed to append student message:", studentAppend.statusText);
+                console.error(
+                  "Failed to append student message:",
+                  studentAppend.statusText
+                );
               }
-              const aiAppend = await appendMessageToChat(chatThreadId, aiBackendMessage);
+              const aiAppend = await appendMessageToChat(
+                chatThreadId,
+                aiBackendMessage
+              );
               if (!aiAppend.ok) {
-                console.error("Failed to append AI message:", aiAppend.statusText);
+                console.error(
+                  "Failed to append AI message:",
+                  aiAppend.statusText
+                );
               }
             }
             // Clear the new chat flag once the chat is persisted.
@@ -203,14 +239,16 @@ const ChatWithDocs: React.FC = () => {
           responseData.tool_results.length > 0
         ) {
           const firstToolResult = responseData.tool_results[0];
-          const pageBboxesPerToolResult: PageBbox[][] = firstToolResult.map((result: any) =>
-            extractPageBboxes([result])
+          const pageBboxesPerToolResult: PageBbox[][] = firstToolResult.map(
+            (result: any) => extractPageBboxes([result])
           );
           setPageBboxes(pageBboxesPerToolResult);
         }
       } catch (sendError) {
         console.error("Error sending message:", sendError);
-        setErrorMessage("There was an error sending your message. Please try again later.");
+        setErrorMessage(
+          "There was an error sending your message. Please try again later."
+        );
       }
     },
     [chatThreadId, isNewChat]
@@ -243,7 +281,11 @@ const ChatWithDocs: React.FC = () => {
 
       const { width: pdfWidth, height: pdfHeight } = pdfSize;
       const highlightAreasForSource = sourceBboxes.map((item) => {
-        const converted = convertHighlightAreaToPercentage(item.bbox, pdfWidth, pdfHeight);
+        const converted = convertHighlightAreaToPercentage(
+          item.bbox,
+          pdfWidth,
+          pdfHeight
+        );
         return { ...converted, pageIndex: item.page_number - 1 };
       });
       setHighlightAreas(highlightAreasForSource);

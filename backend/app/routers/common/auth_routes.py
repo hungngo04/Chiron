@@ -48,7 +48,7 @@ async def register(register_request: RegisterRequest):
     
     if register_request.role.lower() == "student":
         new_student = Student(
-            student_ID=str(uuid4()),
+            student_id=str(uuid4()),
             username=register_request.username,
             password=hash_password(register_request.password),  # Hash the password
             email=register_request.email,
@@ -62,12 +62,12 @@ async def register(register_request: RegisterRequest):
         
     elif register_request.role.lower() == "professor":
         new_professor = Professor(
-            prof_ID=str(uuid4()),
+            prof_id=str(uuid4()),
             username=register_request.username,
             password=hash_password(register_request.password),
             email=register_request.email,
             role=register_request.role,
-            classes=[]  # List of class_IDs
+            classes=[]  # List of class_ids
         )
         
         user = await create_professor(professor=new_professor)

@@ -20,7 +20,7 @@ class ChatCharacteristics:
         self.thread_id = thread_id
         self.messages = messages
         self.characteristic = {
-            "characteristic_ID": str(uuid4()),
+            "characteristic_id": str(uuid4()),
             "top_asked_topic": None,
             "confusion_topic": None,
             "engagement_level": None,

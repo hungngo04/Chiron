@@ -8,9 +8,10 @@ from collections import Counter
 
 chat_routes = APIRouter()
 
+# TODO: Make AI summary more versatile
 # Define StudentCharacteristic model
 class StudentCharacteristic(BaseModel):
-    characteristic_ID: str = Field(default_factory=lambda: str(uuid4()))
+    characteristic_id: str = Field(default_factory=lambda: str(uuid4()))
     top_asked_topic: Optional[str] = None
     confusion_topic: Optional[str] = None
     engagement_level: Optional[str] = None

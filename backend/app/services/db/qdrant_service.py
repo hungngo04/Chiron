@@ -67,7 +67,7 @@ async def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
 
         # Add original pages to the MongoDB collection
         new_material = Material(
-            material_ID=str(uuid4()), # placeholder for now
+            material_id=str(uuid4()), # placeholder for now
             original_name=file_name,
             qdrant_collection_name=collect_name
         )

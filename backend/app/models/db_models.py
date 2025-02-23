@@ -5,25 +5,25 @@ from uuid import uuid4
 from langchain.schema import Document
 
 class Professor(BaseModel):
-    prof_ID: str = Field(default_factory=lambda: str(uuid4()))
+    prof_id: str = Field(default_factory=lambda: str(uuid4()))
     username: str
     password: str
     email: str
     role: str
-    classes: List[str]  # List of class_IDs
+    classes: List[str]  # List of class_ids
 
 class Student(BaseModel):
-    student_ID: str = Field(default_factory=lambda: str(uuid4()))
+    student_id: str = Field(default_factory=lambda: str(uuid4()))
     username: str
     password: str
     email: str
     role: str
-    classes: List[str]  # List of class_IDs
+    classes: List[str]  # List of class_ids
     characteristic_id: Optional[str] = None # Characteristic ID
-    chats: List[str]  # List of chat_IDs
+    chats: List[str]  # List of chat_ids
 
 class StudentCharacteristic(BaseModel):
-    characteristic_ID: str = Field(default_factory=lambda: str(uuid4()))
+    characteristic_id: str = Field(default_factory=lambda: str(uuid4()))
     top_asked_topic: Optional[str] = None
     confusion_topic: Optional[str] = None
     engagement_level: Optional[str] = None
@@ -31,7 +31,7 @@ class StudentCharacteristic(BaseModel):
     total_time_spent: Optional[float] = None 
 
 class ClassCharacteristic(BaseModel):
-    class_ID: str
+    class_id: str
     top_asked_topic: Optional[str] = None
     confusion_topic: Optional[str] = None
     engagement_level: Optional[str] = None
@@ -39,12 +39,12 @@ class ClassCharacteristic(BaseModel):
     total_time_spent: Optional[float] = None 
 
 class Class(BaseModel):
-    class_ID: str = Field(default_factory=lambda: str(uuid4()))
+    class_id: str = Field(default_factory=lambda: str(uuid4()))
     class_Name: str
     description: str
-    prof_ID: str
-    students: List[str]  # List of student_IDs
-    materials: List[str]  # List of material_IDs
+    prof_id: str
+    students: List[str]  # List of student_ids
+    materials: List[str]  # List of material_ids
 
 class ChatMessage(BaseModel):
     role: str
@@ -55,14 +55,14 @@ class ChatMessage(BaseModel):
     updated_at: Optional[str] = None
 
 class Chat(BaseModel):
-    thread_ID: str = Field(default_factory=lambda: str(uuid4())) # Similar to chat_ID, but use for Langgraph persistence
-    student_ID: str
+    thread_id: str = Field(default_factory=lambda: str(uuid4())) # Similar to chat_id, but use for Langgraph persistence
+    student_id: str
     date_created: str
-    class_ID: str
+    class_id: str
     has_messages: bool = False
     messages: List[ChatMessage]
 
 class Material(BaseModel):
-    material_ID: str 
+    material_id: str 
     original_name: str
     qdrant_collection_name: str

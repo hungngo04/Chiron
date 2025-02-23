@@ -8,10 +8,10 @@ import { useRouter } from "next/navigation";
 
 // Chat Interface based on the backend model
 interface Chat {
-  thread_ID: string;
-  student_ID: string;
+  thread_id: string;
+  student_id: string;
   date_created: string;
-  class_ID: string;
+  class_id: string;
   has_messages: boolean;
   messages: ChatMessage[];
 }
@@ -38,10 +38,13 @@ const StudentConversations = () => {
   useEffect(() => {
     const fetchChats = async () => {
       try {
-        const response = await fetch("http://localhost:8000/chats/student", {
-          method: "GET",
-          credentials: "include", // Include cookies for authentication
-        });
+        const response = await fetch(
+          "http://localhost:8000/chiron_db/chats_all",
+          {
+            method: "GET",
+            credentials: "include", // Include cookies for authentication
+          }
+        );
 
         if (!response.ok) {
           throw new Error("Failed to fetch chats");
@@ -95,9 +98,9 @@ const StudentConversations = () => {
                 chats.map((chat, index) => (
                   <ChatCard
                     key={index}
-                    chatId={chat.thread_ID} // Use thread_ID as chatId
-                    chatName={chat.class_ID} // Assuming class_ID is used to identify the chat topic
-                    threadId={chat.thread_ID} // Use thread_ID for thread reference
+                    chatId={chat.thread_id} // Use thread_id as chatId
+                    chatName={chat.class_id} // Assuming class_id is used to identify the chat topic
+                    threadId={chat.thread_id} // Use thread_id for thread reference
                     onClick={handleChatClick}
                   />
                 ))

@@ -15,7 +15,7 @@ async def create_material(material: Material):
 @chiron_db_router.get("/materials/{material_id}", response_model=Material)
 async def read_material(material_id: str):
     from app.core.database import mongodb
-    material = await mongodb.db["materials"].find_one({"material_ID": material_id})
+    material = await mongodb.db["materials"].find_one({"material_id": material_id})
     if material is not None:
         return material
     raise HTTPException(status_code=404, detail="Material not found")
@@ -23,16 +23,16 @@ async def read_material(material_id: str):
 @chiron_db_router.put("/materials/{material_id}", response_model=Material)
 async def update_material(material_id: str, material: Material):
     from app.core.database import mongodb
-    updated_result = await mongodb.db["materials"].update_one({"material_ID": material_id}, {"$set": material.dict()})
+    updated_result = await mongodb.db["materials"].update_one({"material_id": material_id}, {"$set": material.dict()})
     if updated_result.modified_count == 1:
-        updated_material = await mongodb.db["materials"].find_one({"material_ID": material_id})
+        updated_material = await mongodb.db["materials"].find_one({"material_id": material_id})
         return updated_material
     raise HTTPException(status_code=404, detail="Material not found")
 
 @chiron_db_router.delete("/materials/{material_id}", status_code=204)
 async def delete_material(material_id: str):
     from app.core.database import mongodb
-    delete_result = await mongodb.db["materials"].delete_one({"material_ID": material_id})
+    delete_result = await mongodb.db["materials"].delete_one({"material_id": material_id})
     if delete_result.deleted_count == 1:
         return
     raise HTTPException(status_code=404, detail="Material not found")

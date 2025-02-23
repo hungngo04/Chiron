@@ -83,9 +83,12 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   const lastMessageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    lastMessageRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages]);  
-      
+    lastMessageRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "end",
+    });
+  }, [messages]);
+
   const handleSendMessage = async () => {
     if (inputMessage.trim() !== "") {
       setInputMessage("");
@@ -176,11 +179,15 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               handleSendMessage();
             }
           }}
-          placeholder = {isWaiting ? "" : "Let me know your question ⁉️"}
+          placeholder={isWaiting ? "" : "Let me know your question ⁉️"}
           className="chatInput"
           disabled={isWaiting}
         />
-        <button onClick={handleSendMessage} className="sendButton" disabled={isWaiting}>
+        <button
+          onClick={handleSendMessage}
+          className="sendButton"
+          disabled={isWaiting}
+        >
           {isWaiting ? <PuffLoader color="#ffffff" size={20} /> : "Send"}
         </button>
       </div>

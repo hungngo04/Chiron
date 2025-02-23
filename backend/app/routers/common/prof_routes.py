@@ -12,22 +12,22 @@ async def create_professor(professor: Professor):
 
 @chiron_db_router.get("/professors/{prof_id}", response_model=Professor)
 async def read_professor(prof_id: str):
-    professor = await mongodb.db["professors"].find_one({"prof_ID": prof_id})
+    professor = await mongodb.db["professors"].find_one({"prof_id": prof_id})
     if professor is not None:
         return professor
     raise HTTPException(status_code=404, detail="Professor not found")
 
 @chiron_db_router.put("/professors/{prof_id}", response_model=Professor)
 async def update_professor(prof_id: str, professor: Professor):
-    updated_result = await mongodb.db["professors"].update_one({"prof_ID": prof_id}, {"$set": professor.dict()})
+    updated_result = await mongodb.db["professors"].update_one({"prof_id": prof_id}, {"$set": professor.dict()})
     if updated_result.modified_count == 1:
-        updated_professor = await mongodb.db["professors"].find_one({"prof_ID": prof_id})
+        updated_professor = await mongodb.db["professors"].find_one({"prof_id": prof_id})
         return updated_professor
     raise HTTPException(status_code=404, detail="Professor not found")
 
 @chiron_db_router.delete("/professors/{prof_id}", status_code=204)
 async def delete_professor(prof_id: str):
-    delete_result = await mongodb.db["professors"].delete_one({"prof_ID": prof_id})
+    delete_result = await mongodb.db["professors"].delete_one({"prof_id": prof_id})
     if delete_result.deleted_count == 1:
         return
     raise HTTPException(status_code=404, detail="Professor not found")

@@ -2,7 +2,10 @@ import { ChatResponse } from "./ChatTypes";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
-export async function sendChatMessage(message: string, thread_id: string): Promise<ChatResponse> {
+export async function sendChatMessage(
+  message: string,
+  thread_id: string
+): Promise<ChatResponse> {
   const response = await fetch(`${API_URL}/chat/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -30,14 +33,16 @@ export async function fetchChat(chatThreadId: string): Promise<Response> {
 // Creates a new chat with initial messages.
 export async function createChat(
   chatThreadId: string,
-  studentBackendMessage: any,
-  aiBackendMessage: any
+  studentBackendMessage: unknown,
+  aiBackendMessage: unknown
+  // student_id: string,
+  // class_id: string
 ): Promise<Response> {
   const newChat = {
-    thread_ID: chatThreadId,
-    student_ID: "hungngo",
+    thread_id: chatThreadId,
+    student_id: "hungngo",
     date_created: new Date().toISOString(),
-    class_ID: "your_class_id",
+    class_id: "your_class_id",
     has_messages: true,
     messages: [studentBackendMessage, aiBackendMessage],
   };
@@ -52,13 +57,19 @@ export async function createChat(
 }
 
 // Appends a single message to an existing chat.
-export async function appendMessageToChat(chatThreadId: string, message: any): Promise<Response> {
-  return fetch(`http://127.0.0.1:8000/chiron_db/chats/${chatThreadId}/message`, {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(message),
-  });
+export async function appendMessageToChat(
+  chatThreadId: string,
+  message: any
+): Promise<Response> {
+  return fetch(
+    `http://127.0.0.1:8000/chiron_db/chats/${chatThreadId}/message`,
+    {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(message),
+    }
+  );
 }
