@@ -78,12 +78,20 @@ class ChatService:
             return None
         
         parsed_tool_results = []
+
+        print("****** Tool results: ******\n", tool_results);
         
         for result in tool_results:
             json_str = result.get("tool_results")
-            parsed_data = json.loads(json_str)
-            parsed_tool_results.append(parsed_data)
-        
+
+            if isinstance(json_str, str):
+                try:
+                    parsed_data = json.loads(json_str)
+                    parsed_tool_results.append(parsed_data)
+                except json.JSONDecodeError:
+                    print(f"Skipping invalid JSON: {json_str}")
+                    parsed_tool_results = []
+
         return {
             "agent_name": agent_name,
             "tool_results": parsed_tool_results
@@ -155,6 +163,7 @@ class ChatService:
             tool_results = []
 
             for event in events:
+                print("---- Event -----\n", event)
                 text = self._collect_text_event(event, seen_messages)
                 metadata = self._collect_metadata_event(event, seen_messages)
 
