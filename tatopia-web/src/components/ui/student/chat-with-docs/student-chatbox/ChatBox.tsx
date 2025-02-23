@@ -109,6 +109,11 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           <button className="newChatBtn" onClick={onNewChat}>
             New Chat
           </button>
+          <select className="classDropdown">
+            <option value="class1">Class 1</option>
+            <option value="class2">Class 2</option>
+            <option value="class3">Class 3</option>
+          </select>
         </div>
         <div className="divider"></div>
       </div>
