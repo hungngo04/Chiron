@@ -61,9 +61,10 @@ async def verify_token(token: str):
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         username = payload.get("sub")
+        role = payload.get("role")
         
         # Verify user exists in MongoDB
-        user = await get_user(username)
+        user = await get_user(username, role)
         if not user:
             raise HTTPException(status_code=401, detail="User not found")
             
@@ -73,24 +74,9 @@ async def verify_token(token: str):
     except jwt.InvalidTokenError:
         raise HTTPException(status_code=401, detail="Invalid authentication credentials")
 
-async def authenticate_user(username: str, password: str):
-    user = await get_user(username)
-    if not user:
-        return False
-    if not verify_password(password, user["password"]):
-        return False
-    
-    # Determine role based on collection (you might want to adjust this logic)
-    role = "student"  # Since we're working with student collection
-    
-    return {
-        "username": user["username"],
-        "role": role,
-        "user_data": user
-    }
-async def validate_registration(username: str, password: str):
+async def validate_registration(username: str, password: str, role: str):
     # Check if username already exists
-    existing_user = await get_user(username)
+    existing_user = await get_user(username, role)
     if existing_user:
         raise HTTPException(status_code=400, detail="Username already exists")
     

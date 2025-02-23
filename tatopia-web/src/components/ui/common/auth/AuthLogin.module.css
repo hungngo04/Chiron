@@ -57,10 +57,17 @@
   transform: scale(1.05);
 }
 
-/* Role Button Hover */
-.roleButton:hover {
-  background: white;
-  color: black;
+/* Inactive Role Button - Greyed Out */
+.roleButton:not(.activeRole) {
+  color: #a0a0a0;
+  border-color: #a0a0a0;
+}
+
+/* Hover effect for inactive role buttons */
+.roleButton:not(.activeRole):hover {
+  background: #e0e0e0;
+  color: #a0a0a0;
+  border-color: #a0a0a0;
 }
 
 /* Input Groups */

@@ -56,7 +56,7 @@ app.add_middleware(LimitUploadSizeMiddleware)
 # ✅ Include API Routers
 app.include_router(chatbot_routes.chat_router)
 app.include_router(chatbot_routes.generate_thread_id_router)
-app.include_router(material_routes.object_upload_material_to_object_storage_router)
+app.include_router(material_routes.object_storage_router)
 app.include_router(chatbot_routes.messages_router)
 app.include_router(chatbot_routes.prompt_polishing_router)
 app.include_router(auth_routes.auth_router)

@@ -5,6 +5,7 @@ from datetime import datetime
 class LoginRequest(BaseModel):
     username: str
     password: str
+    role: str
     
 
 class RegisterRequest(BaseModel):
