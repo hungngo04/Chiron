@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import styles from "./AiSummary.module.css";
 import { FiEdit, FiTrash2, FiShare2 } from "react-icons/fi";
+import { PulseLoader } from "react-spinners";
 
 
 /*
@@ -28,6 +29,11 @@ Sample:
 
 // ... existing imports ...
 
+interface ClassInfo {
+  class_id: string;
+  class_name: string;
+}
+
 interface ConversationDetails {
   student_id: string;
   title_id: string;
@@ -35,13 +41,64 @@ interface ConversationDetails {
   questions: string[];
 }
 
+const CLASS_NAMES: { [key: string]: string } = {
+  "123": "CSCI 307",
+  "abc": "CSCI 204"
+};
+
 const AiSummary = () => {
+  const [classes, setClasses] = useState<ClassInfo[]>([]);
+  const [selectedClass, setSelectedClass] = useState<string | null>(null);
   const [students, setStudents] = useState<string[]>([]);
   const [selectedStudent, setSelectedStudent] = useState<string | null>(null);
   const [conversationTitles, setConversationTitles] = useState<string[]>([]);
   const [selectedConversation, setSelectedConversation] = useState<ConversationDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [conversationLoading, setConversationLoading] = useState(false);
+
+  // Fetch classes first
+  useEffect(() => {
+    const fetchClasses = async () => {
+      try {
+        const response = await fetch("http://127.0.0.1:8000/classes");
+        if (!response.ok) throw new Error("Failed to fetch classes");
+        const data = await response.json();
+        // Map class_ids to include class names
+        const classesWithNames = data.classes.map((c: { class_id: string }) => ({
+          class_id: c.class_id,
+          class_name: CLASS_NAMES[c.class_id] || c.class_id
+        }));
+        setClasses(classesWithNames);
+      } catch (error) {
+        console.error("Error fetching classes:", error);
+        setClasses([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchClasses();
+  }, []);
+
+  // Fetch students when a class is selected
+  const handleClassClick = async (classId: string) => {
+    setSelectedClass(classId);
+    setSelectedStudent(null);
+    setConversationTitles([]);
+    setSelectedConversation(null);
+    
+    try {
+      const response = await fetch(`http://127.0.0.1:8000/classes/${classId}/students`);
+      if (!response.ok) throw new Error("Failed to fetch students");
+      const data = await response.json();
+      const studentIds = data.students.map((student: { student_id: string }) => student.student_id);
+      setStudents(studentIds);
+    } catch (error) {
+      console.error("Error fetching students:", error);
+      setStudents([]);
+    }
+  };
 
   // Fetch unique student IDs from the chats collection
   useEffect(() => {
@@ -84,62 +141,86 @@ const AiSummary = () => {
   const handleConversationClick = async (titleId: string) => {
     if (!selectedStudent) return;
     
+    setConversationLoading(true);
     try {
       const response = await fetch(
         `http://127.0.0.1:8000/students/${selectedStudent}/conversations/${titleId}/details`
       );
       if (!response.ok) throw new Error("Failed to fetch conversation details");
       const data = await response.json();
-      console.log("Conversation details:", data); // Debug log
       setSelectedConversation(data);
     } catch (error) {
       console.error("Error fetching conversation details:", error);
+    } finally {
+      setConversationLoading(false);
     }
   };
 
-  const filteredStudents = students.filter((student) =>
-    student.toLowerCase().includes(searchQuery.toLowerCase())
+  const filteredClasses = classes.filter((c) =>
+    c.class_name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
     <div className={styles.container}>
       {/* Left Sidebar */}
       <div className={styles.sidebar}>
-        <h3 className={styles.title}>Student Analysis</h3>
+        <h3 className={styles.title}>Class Analysis</h3>
 
         {/* Search Bar */}
         <input
           type="text"
-          placeholder="Search students..."
+          placeholder="Search classes..."
           className={styles.searchInput}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
 
-        {/* Student List */}
+        {/* Class List */}
         {loading ? (
-          <div className={styles.loading}>Loading students...</div>
+          <div className={styles.loading}>Loading classes...</div>
         ) : (
-          <ul className={styles.studentList}>
-            {filteredStudents.map((student) => (
+          <ul className={styles.classList}>
+            {filteredClasses.map((classInfo) => (
               <li
-                key={student}
-                className={`${styles.studentItem} ${selectedStudent === student ? styles.active : ""}`}
-                onClick={() => handleStudentClick(student)}
+                key={classInfo.class_id}
+                className={`${styles.classItem} ${selectedClass === classInfo.class_id ? styles.active : ""}`}
+                onClick={() => handleClassClick(classInfo.class_id)}
               >
-                {student}
+                {classInfo.class_name}
               </li>
             ))}
           </ul>
+        )}
+
+        {/* Student List - Only show when a class is selected */}
+        {selectedClass && (
+          <>
+            <h4 className={styles.subtitle}>Students</h4>
+            <ul className={styles.studentList}>
+              {students.map((student) => (
+                <li
+                  key={student}
+                  className={`${styles.studentItem} ${selectedStudent === student ? styles.active : ""}`}
+                  onClick={() => handleStudentClick(student)}
+                >
+                  {student}
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </div>
 
       {/* Main Content */}
       <div className={styles.mainContent}>
-        <h1 className={styles.heading}>Student Analysis</h1>
-        <span className={styles.studentCount}>{students.length} students</span>
+        <h1 className={styles.heading}>
+          {selectedClass ? CLASS_NAMES[selectedClass] : "Class Analysis"}
+        </h1>
+        <span className={styles.studentCount}>
+          {selectedClass ? `${students.length} students` : `${classes.length} classes`}
+        </span>
 
-        {selectedStudent && (
+        {selectedStudent ? (
           <div className={styles.studentCard}>
             <h3 className={styles.studentName}>{selectedStudent}</h3>
 
@@ -164,7 +245,17 @@ const AiSummary = () => {
             </div>
 
             {/* Conversation Details */}
-            {selectedConversation && (
+            {conversationLoading ? (
+              <div className={styles.loadingContainer}>
+                <PulseLoader
+                  color="#01b67a"
+                  loading={true}
+                  size={15}
+                  speedMultiplier={0.8}
+                />
+                <p>Loading conversation details...</p>
+              </div>
+            ) : selectedConversation && (
               <div className={styles.summaryBox}>
                 <h4>Conversation Summary</h4>
                 <p>{selectedConversation.summary}</p>
@@ -182,10 +273,12 @@ const AiSummary = () => {
               </div>
             )}
           </div>
-        )}
-
-        {!selectedStudent && (
-          <p className={styles.noSelection}>Select a student to view their conversations.</p>
+        ) : (
+          <p className={styles.noSelection}>
+            {selectedClass 
+              ? "Select a student to view their conversations."
+              : "Select a class to view its students."}
+          </p>
         )}
       </div>
     </div>
