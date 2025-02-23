@@ -51,8 +51,8 @@ class ChatMessage(BaseModel):
     text: str
     tool_call_res: Optional[str] = None
     agent_name: Optional[str] = None
-    created_at: str
-    updated_at: str
+    created_at: Optional[str] = None
+    updated_at: Optional[str] = None
 
 class Chat(BaseModel):
     thread_ID: str = Field(default_factory=lambda: str(uuid4())) # Similar to chat_ID, but use for Langgraph persistence

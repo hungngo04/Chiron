@@ -18,3 +18,47 @@ export async function sendChatMessage(message: string, thread_id: string): Promi
   }
   return await response.json();
 }
+
+// Checks if a chat with the given thread ID exists.
+export async function fetchChat(chatThreadId: string): Promise<Response> {
+  return fetch(`http://127.0.0.1:8000/chiron_db/chats/${chatThreadId}`, {
+    method: "GET",
+    credentials: "include",
+  });
+}
+
+// Creates a new chat with initial messages.
+export async function createChat(
+  chatThreadId: string,
+  studentBackendMessage: any,
+  aiBackendMessage: any
+): Promise<Response> {
+  const newChat = {
+    thread_ID: chatThreadId,
+    student_ID: "hungngo",
+    date_created: new Date().toISOString(),
+    class_ID: "your_class_id",
+    has_messages: true,
+    messages: [studentBackendMessage, aiBackendMessage],
+  };
+  return fetch("http://127.0.0.1:8000/chiron_db/chats/", {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(newChat),
+  });
+}
+
+// Appends a single message to an existing chat.
+export async function appendMessageToChat(chatThreadId: string, message: any): Promise<Response> {
+  return fetch(`http://127.0.0.1:8000/chiron_db/chats/${chatThreadId}/message`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(message),
+  });
+}
