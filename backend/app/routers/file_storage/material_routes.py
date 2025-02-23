@@ -13,9 +13,9 @@ from app.services.db.qdrant_service import qdrant_add_pdf_to_storage
 
 logger = logging.getLogger(__name__)
 
-object_upload_material_to_object_storage_router = APIRouter(prefix="/upload_material", tags=["PDF Management"])
+object_storage_router = APIRouter(prefix="/upload_material", tags=["PDF Management"])
 
-@object_upload_material_to_object_storage_router.post("/", response_model=UploadMaterialResponse)
+@object_storage_router.post("/", response_model=UploadMaterialResponse)
 async def object_upload_material_to_object_storage(
     file: UploadFile = File(...), 
     file_name: str = Form(...),
@@ -60,13 +60,14 @@ async def object_upload_material_to_object_storage(
         s3_url = await upload_material_to_object_storage(pdf_path, folder=folder)
         
         # Step 7: Add to qdrant
-        qdrant_request = AddPDFRequest(embed_model="REPLACE LATER", collect_name=collect_name, file_path=pdf_path)
+        qdrant_request = AddPDFRequest(embed_model="REPLACE LATER", collect_name=collect_name, file_path=pdf_path, file_name=file_name)
         await qdrant_add_pdf_to_storage(qdrant_request)
 
+        # TODO: Delete when can retrieve from wasabi directly
         # Step 8: Cleanup temporary files
-        os.remove(input_path)
-        if pdf_path != input_path:
-            os.remove(pdf_path)
+        # os.remove(input_path)
+        # if pdf_path != input_path:
+        #     os.remove(pdf_path)
 
         return UploadMaterialResponse(status="success", details={"s3_url": s3_url})
 

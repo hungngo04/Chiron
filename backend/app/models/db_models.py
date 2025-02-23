@@ -8,6 +8,8 @@ class Professor(BaseModel):
     prof_ID: str = Field(default_factory=lambda: str(uuid4()))
     username: str
     password: str
+    email: str
+    role: str
     classes: List[str]  # List of class_IDs
 
 class Student(BaseModel):

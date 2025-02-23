@@ -1,12 +1,12 @@
 import datetime
 from fastapi import APIRouter, HTTPException, Depends, Response
-from fastapi.security import OAuth2PasswordRequestForm
-from app.models.auth_model import RegisterRequest
+from app.models.auth_model import LoginRequest, RegisterRequest
 from app.services.db.auth_db_service import get_user
 from app.middlewares.auth import hash_password, verify_password, create_access_token, require_role, get_current_user
 from app.routers.common.student_routes import create_student
+from app.routers.common.prof_routes import create_professor
 from app.middlewares.auth import validate_registration
-from app.models.db_models import Student
+from app.models.db_models import Student, Professor
 from uuid import uuid4
 
 ACCESS_TOKEN_EXPIRE_MINUTES = 120
@@ -14,8 +14,8 @@ auth_router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 # Login Route
 @auth_router.post("/login")
-async def login(response: Response, form_data: OAuth2PasswordRequestForm = Depends()):
-    user = await get_user(form_data.username)
+async def login(response: Response, form_data: LoginRequest):
+    user = await get_user(form_data.username, form_data.role)
     print(f"Login attempt for username: {form_data.username}")
     print(f"Found user: {user}")
     if not user or not verify_password(form_data.password, user["password"]):
@@ -44,20 +44,33 @@ async def logout(response: Response):
 @auth_router.post("/register")
 async def register(register_request: RegisterRequest):
     # Validate registration data
-    await validate_registration(register_request.username, register_request.password)
+    await validate_registration(register_request.username, register_request.password, register_request.role)
     
-    new_student = Student(
-        student_ID=str(uuid4()),
-        username=register_request.username,
-        password=hash_password(register_request.password),  # Hash the password
-        email=register_request.email,
-        role=register_request.role,
-        classes=[],
-        chats=[]
-    )
-    
-    # Call create_student with the Student model
-    user = await create_student(student=new_student)
+    if register_request.role.lower() == "student":
+        new_student = Student(
+            student_ID=str(uuid4()),
+            username=register_request.username,
+            password=hash_password(register_request.password),  # Hash the password
+            email=register_request.email,
+            role=register_request.role,
+            classes=[],
+            chats=[]
+        )
+        
+        # Call create_student with the Student model
+        user = await create_student(student=new_student)
+        
+    elif register_request.role.lower() == "professor":
+        new_professor = Professor(
+            prof_ID=str(uuid4()),
+            username=register_request.username,
+            password=hash_password(register_request.password),
+            email=register_request.email,
+            role=register_request.role,
+            classes=[]  # List of class_IDs
+        )
+        
+        user = await create_professor(professor=new_professor)
     
     if not user:
         raise HTTPException(
@@ -65,7 +78,7 @@ async def register(register_request: RegisterRequest):
             detail="Failed to create user"
         )
 
-    return {"message": "Student registered successfully"}
+    return {"message": "user registered successfully"}
 
 # Admin Dashboard Route
 @auth_router.get("/admin")

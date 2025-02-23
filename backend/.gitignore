@@ -3,4 +3,5 @@ venv
 .langgraph_api
 
 qdrant_storage/*
-local_storage/*
+temp/local_storage/*
+temp/uploads/*
