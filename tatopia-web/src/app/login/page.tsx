@@ -2,7 +2,7 @@
 
 import React, { memo } from "react";
 import Navigation from "@/components/ui/common/landing-page/components/Navigation";
-import AuthLogin from "@/components/ui/common/Auth/AuthLogin";
+import AuthLogin from "@/components/ui/common/auth/AuthLogin";
 import styles from "./page.module.css";
 
 const LoginPage = () => {

@@ -8,13 +8,10 @@ from app.core.database import connect_to_mongo, close_mongo_connection
 from app.routers.file_storage import material_routes, qdrant_routes
 from app.routers.chatbot import chatbot_routes
 from app.routers.common import common_routes, auth_routes
-<<<<<<< HEAD
 from app.routers.common import database_routes, summary_routes
 import app.routers.common.student_routes
-=======
 import app.routers.common.prof_routes
 import app.routers.common.material_routes
->>>>>>> dev
 
 app = FastAPI(
     title="TATopia backend",
