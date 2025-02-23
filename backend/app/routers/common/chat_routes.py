@@ -1,8 +1,9 @@
-from fastapi import HTTPException
+from fastapi import HTTPException, Request, Depends
 
 from app.routers.common.common_routes import chiron_db_router
 from app.models.db_models import Chat, ChatMessage
 from app.core.database import mongodb
+from app.middlewares.auth import get_current_user
 
 @chiron_db_router.post("/chats/", response_model=Chat)
 async def create_chat(chat: Chat):
@@ -50,3 +51,23 @@ async def delete_chat(chat_id: str):
     if delete_result.deleted_count == 1:
         return
     raise HTTPException(status_code=404, detail="Chat not found")
+
+@chiron_db_router.get("/chats/student", response_model=List[Chat])
+async def get_chats_by_student(request: Request, user: dict = Depends(get_current_user)):
+    username = user.get("username")
+
+    # Retrieve the student ID associated with the username
+    student_record = await mongodb.db["students"].find_one({"username": username})
+    
+    if not student_record or "student_id" not in student_record:
+        raise HTTPException(status_code=404, detail="Student ID not found for this user")
+
+    student_id = student_record["student_id"]
+
+    # Retrieve chats where the student is listed
+    chats = await mongodb.db["chats"].find({"students": student_id}).to_list(None)
+
+    if chats:
+        return chats
+
+    raise HTTPException(status_code=404, detail="No chats found for this student")

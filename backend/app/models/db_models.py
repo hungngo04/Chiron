@@ -48,7 +48,7 @@ class Class(BaseModel):
 
 class ChatMessage(BaseModel):
     role: str
-    content: str
+    text: str
     tool_call_res: Optional[str] = None
     agent_name: Optional[str] = None
     created_at: str

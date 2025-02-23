@@ -1,125 +1,65 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import NavigationBar from "@/components/ui/student/Navigation-bar/NavigationBar";
 import ChatCard from "@/components/ui/common/ChatCard";
 import styles from "./page.module.css";
 
-const courses = [
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
-  {
-    chatId: "Computer Science 101",
-    chatName: "Dr. Smith",
-    threadId: "Mon & Wed",
-  },
+// Chat Interface based on the backend model
+interface Chat {
+  thread_ID: string;
+  student_ID: string;
+  date_created: string;
+  class_ID: string;
+  has_messages: boolean;
+  messages: ChatMessage[];
+}
 
-];
+// Define ChatMessage structure
+interface ChatMessage {
+  sender: string;
+  content: string;
+  timestamp: string;
+}
 
 const StudentConversations = () => {
   const [isSidebarVisible, setSidebarVisible] = useState(true);
+  const [chats, setChats] = useState<Chat[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const toggleSidebar = () => {
     setSidebarVisible(!isSidebarVisible);
   };
+
+  // Fetch student chats from the backend
+  useEffect(() => {
+    const fetchChats = async () => {
+      try {
+        const response = await fetch("http://localhost:8000/chats/student", {
+          method: "GET",
+          credentials: "include", // Include cookies for authentication
+        });
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch chats");
+        }
+
+        const data: Chat[] = await response.json(); // Typecast response to Chat[]
+        setChats(data);
+      } catch (err) {
+        if (err instanceof Error) {
+          setError(err.message);
+        } else {
+          setError("An unknown error occurred");
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchChats();
+  }, []);
 
   return (
     <div className={styles.container}>
@@ -135,16 +75,31 @@ const StudentConversations = () => {
           isSidebarVisible ? styles.sidebarOpen : styles.sidebarClosed
         }`}
       >
-        <h1 className={styles.title}>Your chats</h1>
+        <h1 className={styles.title}>Your Chats</h1>
 
-        {/* Course Cards Section */}
-        <div className={styles.courseSection}>
-          <div className={styles.courseList}>
-            {courses.map((course, index) => (
-              <ChatCard key={index} {...course} />
-            ))}
+        {/* Loading and Error Handling */}
+        {loading ? (
+          <p>Loading chats...</p>
+        ) : error ? (
+          <p className={styles.error}>{error}</p>
+        ) : (
+          <div className={styles.courseSection}>
+            <div className={styles.courseList}>
+              {chats.length > 0 ? (
+                chats.map((chat, index) => (
+                  <ChatCard
+                    key={index}
+                    chatId={chat.thread_ID} // Use thread_ID as chatId
+                    chatName={chat.class_ID} // Assuming class_ID is used to identify the chat topic
+                    threadId={chat.thread_ID} // Use thread_ID for thread reference
+                  />
+                ))
+              ) : (
+                <p>No chats found</p>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );
