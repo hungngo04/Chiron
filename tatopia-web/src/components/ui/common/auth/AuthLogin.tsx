@@ -22,8 +22,12 @@ const AuthLogin: React.FC = () => {
     try {
       const response = await fetch("http://localhost:8000/auth/login", {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ username, password }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          username: username,
+          password: password,
+          role: role,
+        }),
         credentials: "include",
       });
 
