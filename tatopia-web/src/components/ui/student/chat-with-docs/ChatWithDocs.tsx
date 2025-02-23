@@ -1,15 +1,18 @@
-// src/components/ui/student/chat-with-docs/ChatWithDocs.tsx
 "use client";
 
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import styles from "./ChatWithDocs.module.css";
 import PDFViewer from "../../common/pdf-viewer/PDFViewer";
 import ChatBox from "./student-chatbox/ChatBox";
-import { ChatMessage, ToolResult, ChatResponse, PageBbox, Bbox } from "./ChatTypes";
-import { sendChatMessage } from "./ChatWithDocs.api";
+import { ChatMessage, ChatResponse, PageBbox, Bbox } from "./ChatTypes";
+import {
+  sendChatMessage,
+  fetchChat,
+  createChat,
+  appendMessageToChat,
+} from "./ChatWithDocs.api";
 import { extractPageBboxes } from "./ChatWithDocs.helpers";
-import { useRouter } from "next/navigation";
-import { useSearchParams } from "next/navigation";
 
 const INITIAL_MESSAGES: ChatMessage[] = [
   {
@@ -21,119 +24,237 @@ const INITIAL_MESSAGES: ChatMessage[] = [
   },
 ];
 
-const ChatWithDocs = () => {
+const ChatWithDocs: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
-
+  const [chatThreadId, setChatThreadId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
   const [pageJumpNumber, setPageJumpNumber] = useState<number>(0);
   const [jumpTrigger, setJumpTrigger] = useState<number>(1);
   const [pageBboxes, setPageBboxes] = useState<PageBbox[][]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [highlightAreas, setHighlightAreas] = useState<
-  { pageIndex: number; top: number; left: number; width: number; height: number }[]
->([]);
+    Array<{ pageIndex: number; top: number; left: number; width: number; height: number }>
+  >([]);
   const [pdfSize, setPdfSize] = useState<{ width: number; height: number }>({
     width: 720,
     height: 540,
   });
+  // Flag indicating whether this chat has not been persisted to the backend.
+  const [isNewChat, setIsNewChat] = useState<boolean>(false);
 
-  const handleSendMessage = useCallback(async (message: string) => {
-    setErrorMessage(null);
-    const newMessage: ChatMessage = {
-      id: Date.now(),
-      role: "student",
-      name: "Chang Min Bark",
-      time: new Date().toLocaleTimeString(),
-      text: message,
+  /**
+   * On mount, extract chatThreadId from the URL (if available) and initialize isNewChat.
+   * The isNewChat flag is read from sessionStorage so that refreshes of a new chat page won't try to fetch data.
+   */
+  useEffect(() => {
+    const chatIdFromUrl = searchParams.get("chatId");
+    if (chatIdFromUrl && !chatThreadId) {
+      setChatThreadId(chatIdFromUrl);
+      const newFlag = sessionStorage.getItem("isNewChat") === "true";
+      setIsNewChat(newFlag);
+    }
+  }, [searchParams, chatThreadId]);
+
+  /**
+   * Fetch chat data if we have a valid chatThreadId and this chat is not marked as new.
+   * If the chat doesn't exist (404), we log that it's a new chat and simply return.
+   */
+  useEffect(() => {
+    if (!chatThreadId || isNewChat) return;
+
+    const fetchChatData = async () => {
+      try {
+        const response = await fetchChat(chatThreadId);
+        if (response.status === 404) {
+          console.log("No existing chat found. Likely a new chat. Waiting for the first message to create the chat.");
+          return;
+        }
+        if (!response.ok) {
+          console.error("Failed to fetch chat data:", response.statusText);
+          return;
+        }
+        const chatData = await response.json();
+        console.log(chatData);
+        const mappedMessages: ChatMessage[] = chatData.messages.map((item: any, index: number) => ({
+          id: item.index || index,
+          role: item.role,
+          name: item.agent_name || "Student",
+          time: new Date(item.updated_at).toLocaleTimeString(undefined, {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          }),
+          text: item.text,
+        }));
+        setMessages(mappedMessages);
+      } catch (error) {
+        console.error("Error fetching chat data:", error);
+      }
     };
-    setMessages((prev) => [...prev, newMessage]);
 
-    try {
-      let chat_thread_id = searchParams.get("chatId");
-      if (chat_thread_id == null) {
-        chat_thread_id = crypto.randomUUID();
-        router.push(`?chatId=${chat_thread_id}`);
-        setPageJumpNumber(0);
-      }
+    fetchChatData();
+  }, [chatThreadId, isNewChat]);
 
-      const responseData: ChatResponse = await sendChatMessage(message, chat_thread_id);
-
-      if (responseData.response) {
-        const aiMessage: ChatMessage = {
-          id: Date.now() + 1,
-          role: "ai",
-          name: "Chiron TA",
-          time: new Date().toLocaleTimeString(),
-          text: responseData.response,
-        };
-        setMessages((prev) => [...prev, aiMessage]);
-      }
-
-      if (
-        responseData.tool_results &&
-        Array.isArray(responseData.tool_results) &&
-        responseData.tool_results.length > 0
-      ) {
-        const toolResultsArray: ToolResult[][] = responseData.tool_results;
-        const firstToolResult = toolResultsArray[0];
-        const pageBboxesPerToolResult: PageBbox[][] = firstToolResult.map((singleToolResult) => {
-          return extractPageBboxes([singleToolResult]);
-        });
-        
-        // Extract temproary page numbers for citation buttons: Take the first page number from each tool result
-        setPageBboxes(pageBboxesPerToolResult);      
-      }
-    } catch (error) {
-      console.error("Error sending message:", error);
-      setErrorMessage("There was an error sending your message. Please try again later.");
-    }
-  }, []);
-
-  const handleNewChat = () => {
-    const newChatId = crypto.randomUUID();
-    setMessages(INITIAL_MESSAGES);
-    router.push(`?chatId=${newChatId}`);
-    setPageJumpNumber(0);
-  };
-
-  const handleSourceClick = useCallback((sourceIndex: number) => {
-    // Since sourceIndex is 1-based, subtract 1 for array index.
-    const sourceBboxes = pageBboxes[sourceIndex - 1];
-    const entry = sourceBboxes?.[0];
-
-    const pdfWidth = pdfSize.width;
-    const pdfHeight = pdfSize.height;
-
-    const highlightAreasForSource = sourceBboxes 
-      ? sourceBboxes.map((item) => {
-        const converted = convertHighlightAreaToPercentage(item.bbox, pdfWidth, pdfHeight);
-        return {...converted, pageIndex: item.page_number - 1};
-      })
-      : [];
-
-    setHighlightAreas(highlightAreasForSource);
-        
-    if (entry) {
-      setPageJumpNumber(entry.page_number - 1);
-      setJumpTrigger((prev) => prev + 1);
-    } else {
-      console.warn(`No page bbox found for source ${sourceIndex}`);
-    }
-  }, [pageBboxes]);
-
-  function convertHighlightAreaToPercentage(bbox: Bbox, pdfWidth: number, pdfHeight: number) {
+  /**
+   * Converts a bounding box from PDF coordinates to percentage values relative to the PDF size.
+   */
+  const convertHighlightAreaToPercentage = (bbox: Bbox, pdfWidth: number, pdfHeight: number) => {
     const bboxWidth = bbox.r - bbox.l;
     const bboxHeight = bbox.t - bbox.b;
-  
-    const top = ((pdfHeight - bbox.t) / pdfHeight) * 100;
-    const left = (bbox.l / pdfWidth) * 100;
-    const width = (bboxWidth / pdfWidth) * 100;
-    const height = (bboxHeight / pdfHeight) * 100;
-  
-    return { top, left, width, height };
-  }
-  
+
+    return {
+      top: ((pdfHeight - bbox.t) / pdfHeight) * 100,
+      left: (bbox.l / pdfWidth) * 100,
+      width: (bboxWidth / pdfWidth) * 100,
+      height: (bboxHeight / pdfHeight) * 100,
+    };
+  };
+
+  /**
+   * Handles sending a chat message.
+   * It updates local state immediately and sends the message to the backend.
+   * On a successful response, it appends the AI reply and persists the conversation.
+   * Once the chat is persisted, we clear the "new chat" flag.
+   */
+  const handleSendMessage = useCallback(
+    async (message: string) => {
+      if (!chatThreadId) return;
+
+      setErrorMessage(null);
+
+      // Append student message locally
+      const studentMessage: ChatMessage = {
+        id: Date.now(),
+        role: "student",
+        name: "Student",
+        time: new Date().toLocaleTimeString(),
+        text: message,
+      };
+      setMessages((prev) => [...prev, studentMessage]);
+
+      try {
+        const responseData: ChatResponse = await sendChatMessage(message, chatThreadId);
+        if (responseData.response) {
+          const aiMessage: ChatMessage = {
+            id: Date.now() + 1,
+            role: "ai",
+            name: "Chiron TA",
+            time: new Date().toLocaleTimeString(),
+            text: responseData.response,
+          };
+          setMessages((prev) => [...prev, aiMessage]);
+
+          // Prepare backend messages with a shared timestamp
+          const timestamp = new Date().toISOString();
+          const studentBackendMessage = {
+            role: "student",
+            text: message,
+            tool_call_res: null,
+            agent_name: null,
+            created_at: timestamp,
+            updated_at: timestamp,
+          };
+
+          const aiBackendMessage = {
+            role: "ai",
+            text: responseData.response,
+            tool_call_res: null,
+            agent_name: "Chiron TA",
+            created_at: timestamp,
+            updated_at: timestamp,
+          };
+
+          try {
+            const chatResponse = await fetchChat(chatThreadId);
+            if (chatResponse.status === 404) {
+              // Create a new chat if none exists
+              const createResponse = await createChat(chatThreadId, studentBackendMessage, aiBackendMessage);
+              if (!createResponse.ok) {
+                console.error("Failed to create chat:", createResponse.statusText);
+              } else {
+                console.log("Chat created successfully");
+              }
+            } else if (chatResponse.ok) {
+              // Append messages to the existing chat
+              const studentAppend = await appendMessageToChat(chatThreadId, studentBackendMessage);
+              if (!studentAppend.ok) {
+                console.error("Failed to append student message:", studentAppend.statusText);
+              }
+              const aiAppend = await appendMessageToChat(chatThreadId, aiBackendMessage);
+              if (!aiAppend.ok) {
+                console.error("Failed to append AI message:", aiAppend.statusText);
+              }
+            }
+            // Clear the new chat flag once the chat is persisted.
+            if (isNewChat) {
+              setIsNewChat(false);
+              sessionStorage.removeItem("isNewChat");
+            }
+          } catch (persistError) {
+            console.error("Error persisting chat data:", persistError);
+          }
+        }
+
+        // Process any tool results from the response
+        if (
+          responseData.tool_results &&
+          Array.isArray(responseData.tool_results) &&
+          responseData.tool_results.length > 0
+        ) {
+          const firstToolResult = responseData.tool_results[0];
+          const pageBboxesPerToolResult: PageBbox[][] = firstToolResult.map((result: any) =>
+            extractPageBboxes([result])
+          );
+          setPageBboxes(pageBboxesPerToolResult);
+        }
+      } catch (sendError) {
+        console.error("Error sending message:", sendError);
+        setErrorMessage("There was an error sending your message. Please try again later.");
+      }
+    },
+    [chatThreadId, isNewChat]
+  );
+
+  /**
+   * Starts a new chat session by generating a new UUID, resetting messages, updating the URL,
+   * and marking this chat as new in both state and sessionStorage.
+   */
+  const handleNewChat = useCallback(() => {
+    const newChatId = crypto.randomUUID();
+    setMessages(INITIAL_MESSAGES);
+    setChatThreadId(newChatId);
+    setPageJumpNumber(0);
+    setIsNewChat(true);
+    sessionStorage.setItem("isNewChat", "true");
+    router.push(`?chatId=${newChatId}`);
+  }, [router]);
+
+  /**
+   * Handles clicking a source item, setting the corresponding highlighted areas and page jump.
+   */
+  const handleSourceClick = useCallback(
+    (sourceIndex: number) => {
+      const sourceBboxes = pageBboxes[sourceIndex - 1];
+      if (!sourceBboxes || sourceBboxes.length === 0) {
+        console.warn(`No page bbox found for source ${sourceIndex}`);
+        return;
+      }
+
+      const { width: pdfWidth, height: pdfHeight } = pdfSize;
+      const highlightAreasForSource = sourceBboxes.map((item) => {
+        const converted = convertHighlightAreaToPercentage(item.bbox, pdfWidth, pdfHeight);
+        return { ...converted, pageIndex: item.page_number - 1 };
+      });
+      setHighlightAreas(highlightAreasForSource);
+
+      // Jump to the first page of the selected source
+      setPageJumpNumber(sourceBboxes[0].page_number - 1);
+      setJumpTrigger((prev) => prev + 1);
+    },
+    [pageBboxes, pdfSize]
+  );
+
   return (
     <div className={styles.container}>
       {errorMessage && <div className={styles.error}>{errorMessage}</div>}
@@ -144,9 +265,7 @@ const ChatWithDocs = () => {
           pageJumpNumber={pageJumpNumber}
           jumpTrigger={jumpTrigger}
           highlightAreas={highlightAreas}
-          onPageSizeChange={(size) => {
-            setPdfSize(size);
-          }}
+          onPageSizeChange={(size) => setPdfSize(size)}
         />
       </div>
       <div className={styles.chatBox}>

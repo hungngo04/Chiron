@@ -42,9 +42,8 @@ async def get_chat_messages(thread_id: str):
     if chat is not None:
         return chat["messages"]
     raise HTTPException(status_code=404, detail="Chat not found")
-                                        
-                                               
-@chiron_db_routes.delete("/chats/{chat_id}", status_code=204)
+                                                              
+@chiron_db_router.delete("/chats/{chat_id}", status_code=204)
 async def delete_chat(chat_id: str):
     delete_result = await mongodb.db["chats"].delete_one({"thread_ID": chat_id})
     if delete_result.deleted_count == 1:

@@ -38,6 +38,7 @@ class ChatService:
             Optional[str]: The text message if new, else None.
         """
         message = event.get("messages")
+        print("---- Message ----", message)
         if not message:
             return None
 
@@ -118,6 +119,9 @@ class ChatService:
             str: Sanitized response text.
         """
         sanitized_text = response_text.split("================================== Ai Message ==================================")[-1]
+        # TODO: Handle this properly
+        if "Human Message" in sanitized_text:
+            return "Sorry, this question is out of my scope. Please contact your Professor for help"
         return sanitized_text.strip()
 
     async def get_chat_response(self, request) -> Dict[str, Any]:

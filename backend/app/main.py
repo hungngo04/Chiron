@@ -12,6 +12,7 @@ from app.routers.common import database_routes, summary_routes
 import app.routers.common.student_routes
 import app.routers.common.prof_routes
 import app.routers.common.material_routes
+import app.routers.common.chat_routes
 
 app = FastAPI(
     title="TATopia backend",
@@ -76,7 +77,3 @@ async def startup_event():
 @app.on_event("shutdown")
 async def shutdown_event():
     await close_mongo_connection()
-
-
-
-
