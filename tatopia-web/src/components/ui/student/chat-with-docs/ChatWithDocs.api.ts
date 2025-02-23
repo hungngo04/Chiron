@@ -40,9 +40,9 @@ export async function createChat(
 ): Promise<Response> {
   const newChat = {
     thread_id: chatThreadId,
-    student_id: "hungngo",
+    student_id: "hungngo", // TODO: Replace this with call to backend to get student id
     date_created: new Date().toISOString(),
-    class_id: "your_class_id",
+    class_id: "your_class_id", // TODO: Replace with dropdown in frontend
     has_messages: true,
     messages: [studentBackendMessage, aiBackendMessage],
   };
