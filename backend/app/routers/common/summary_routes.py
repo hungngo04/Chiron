@@ -166,3 +166,16 @@ async def get_student_conversation_titles(student_id: str):
     titles = [convo["title_id"] for convo in student_conversations]
 
     return {"student_id": student_id, "conversation_titles": titles}
+
+
+#retrieve all students
+@chat_routes.get("/students")
+async def get_all_students():
+    """ Retrieve all unique student IDs from the chats collection. """
+    
+    # Get distinct student_ids from the chats collection
+    student_ids = await mongodb.db["chats"].distinct("student_id")
+    
+    # Format the response
+    students = [{"student_id": student_id} for student_id in student_ids]
+    return {"students": students}
