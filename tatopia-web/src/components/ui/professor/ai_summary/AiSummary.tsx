@@ -2,10 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import styles from "./AiSummary.module.css";
-import { FiEdit, FiTrash2, FiShare2 } from "react-icons/fi";
 import { PulseLoader } from "react-spinners";
 import 'katex/dist/katex.min.css';
 import Latex from 'react-latex-next';
+import Tooltip from '@mui/material/Tooltip';
+import Dialog from '@mui/material/Dialog';
+import DialogContent from '@mui/material/DialogContent';
 
 
 /*
@@ -27,9 +29,7 @@ Sample:
     }
   ]
 */
- 
 
-// ... existing imports ...
 
 interface ClassInfo {
   class_id: string;
@@ -58,6 +58,8 @@ const AiSummary = () => {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [conversationLoading, setConversationLoading] = useState(false);
+  const [openDialog, setOpenDialog] = useState(false);
+  const [selectedTerm, setSelectedTerm] = useState('');
 
   // Fetch classes first
   useEffect(() => {
@@ -162,9 +164,50 @@ const AiSummary = () => {
     c.class_name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const renderMathText = (text: string) => {
+  const renderFormattedText = (text: string) => {
     if (!text) return null;
-    return <Latex>{text}</Latex>;
+
+    // First process the text to handle code blocks
+    const withCodeBlocks = text.replace(/```([\s\S]*?)```/g, 
+      (match, code) => (
+        `<pre class="${styles.codeBlock}"><code>${code.replace(/AiSummary_codeBlock__\w+/g, '')}</code></pre>`
+      )
+    );
+
+    // Handle bold text (**), quotes, and program-like patterns
+    const withQuotes = withCodeBlocks.replace(
+      /\*\*([^*]+)\*\*|"([^"]+)"|(?:\b(?:[A-Z][a-z]*(?:\s+[A-Z][a-z]*)+)\b)/g,
+      (match, boldText, quote) => {
+        if (boldText) return `<span class="${styles.greyBox}">${boldText}</span>`;
+        if (quote) return `<span class="${styles.greyBox}">${quote}</span>`;
+        return `<span class="${styles.greyBox}">${match}</span>`;
+      }
+    );
+
+    // Handle inline code terms with backticks
+    const withBackticks = withQuotes.replace(/`([^`]+)`/g, 
+      (_, term) => `<span class="${styles.blueBox}" data-term="${term}">${term}</span>`
+    );
+
+    // Process the text first, then pass it to Latex
+    const processedHtml = `<div>${withBackticks}</div>`;
+    
+    return (
+      <div onClick={(e) => handleTermClick(e)}>
+        <Latex>{processedHtml}</Latex>
+      </div>
+    );
+  };
+
+  const handleTermClick = (e: React.MouseEvent) => {
+    const target = e.target as HTMLElement;
+    if (target.classList.contains(styles.blueBox)) {
+      const term = target.getAttribute('data-term');
+      if (term) {
+        setSelectedTerm(term);
+        setOpenDialog(true);
+      }
+    }
   };
 
   return (
@@ -266,15 +309,17 @@ const AiSummary = () => {
             ) : selectedConversation && (
               <div className={styles.summaryBox}>
                 <h4>Conversation Summary</h4>
-                <p>{renderMathText(selectedConversation.summary)}</p>
+                <div className={styles.summaryContent}>
+                  {renderFormattedText(selectedConversation.summary)}
+                </div>
 
                 {selectedConversation.questions.length > 0 && (
                   <div className={styles.highlightBox}>
                     <h4>Questions Asked</h4>
                     {selectedConversation.questions.map((question, index) => (
-                      <span key={index} className={styles.highlight}>
-                        {renderMathText(question)}
-                      </span>
+                      <div key={index} className={styles.highlight}>
+                        {renderFormattedText(question)}
+                      </div>
                     ))}
                   </div>
                 )}
@@ -289,6 +334,32 @@ const AiSummary = () => {
           </p>
         )}
       </div>
+
+      <Dialog 
+        open={openDialog} 
+        onClose={() => setOpenDialog(false)}
+        PaperProps={{ className: styles.dialogContent }}
+      >
+        <button 
+          className={styles.closeButton}
+          onClick={() => setOpenDialog(false)}
+        >
+          <span className={styles.closeIcon}>×</span>
+        </button>
+        <h3 className={styles.dialogTitle}>{selectedTerm}</h3>
+        <p className={styles.dialogText}>
+          Definition and explanation for <strong>{selectedTerm}</strong>. 
+          This technical term is commonly used in programming and development contexts.
+        </p>
+        <a 
+          href={`https://developer.mozilla.org/en-US/search?q=${selectedTerm}`} 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className={styles.dialogLink}
+        >
+          Learn more about {selectedTerm}
+        </a>
+      </Dialog>
     </div>
   );
 };

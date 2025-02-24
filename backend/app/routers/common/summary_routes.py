@@ -138,7 +138,7 @@ async def get_student_conversation_details(student_id: str, title_id: str):
     messages = student_conversation["messages"]
 
     # Extract only student questions
-    student_questions = [msg["text"] for msg in messages if msg["role"] == "user"]
+    student_questions = [msg["text"] for msg in messages if msg["role"] == "student"]
 
     # Generate summary for this specific conversation
     conversation_summary = await recursive_summary(messages)
@@ -159,7 +159,6 @@ async def get_student_conversation_titles(student_id: str):
     student_conversations = await mongodb.db["chats"].find(
         {"student_id": student_id}, {"title_id": 1, "_id": 0}
     ).to_list(length=1000)
-
     if not student_conversations or len(student_conversations) == 0:
         raise HTTPException(status_code=404, detail="No conversations found.")
 

@@ -1,7 +1,0 @@
-{
-  "dependencies": {
-    "katex": "^0.16.21",
-    "react-icons": "^5.4.0",
-    "react-latex-next": "^3.0.0"
-  }
-}

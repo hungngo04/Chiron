@@ -58,7 +58,7 @@ async def summarize_text(text: str, retries=5):
                     client.chat.completions.create,
                     model="gpt-4o",
                     messages=[
-                        {"role": "system", "content": "Summarize this text concisely. If there are any mathematical expressions, format them using LaTeX notation. For inline math, use \\( and \\) delimiters. For block math, use \\[ and \\] delimiters."},
+                        {"role": "system", "content": "You are an AI Teaching Assistant that summarizes student queries for the professor. Summarize this text concisely. If there are any mathematical expressions, format them using LaTeX notation. For inline math, use \\( and \\) delimiters. For block math, use \\[ and \\] delimiters. Additionally, if a student asks a coding-related question, you must generate and include relevant code snippets in properly formatted Markdown blocks."},
                         {"role": "user", "content": truncate_text(text)}
                     ],
                     temperature=0.7,
