@@ -72,7 +72,7 @@ const UploadMaterial = () => {
         const username = meData.username;
 
         const profResponse = await fetch(
-          `http://localhost:8000/mongo_db/professors/${username}`,
+          `http://localhost:8000/mongo_db/professors/username/${username}`,
           {
             method: "GET",
             headers: { "Content-Type": "application/json" },
@@ -98,8 +98,10 @@ const UploadMaterial = () => {
 
         const classesData = await classesResponse.json();
 
-        // Use username to query
         setClasses(classesData);
+        if (classesData.length > 0) {
+          setSelectedClass(classesData[0].class_id); // Set the first class as selected
+        }
       } catch (error) {
         console.log(error);
       }
@@ -166,7 +168,7 @@ const UploadMaterial = () => {
         };
 
         const responseMongo = await fetch(
-          "http://localhost:8000mongo_db/materials/",
+          "http://localhost:8000/mongo_db/materials/",
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },

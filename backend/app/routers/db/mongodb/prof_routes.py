@@ -18,7 +18,7 @@ async def read_professor(prof_id: str):
         return professor
     raise HTTPException(status_code=404, detail="Professor not found")
 
-@mongo_db_router.get("/professors/{username}", response_model=Professor)
+@mongo_db_router.get("/professors/username/{username}", response_model=Professor)
 async def read_professor(username: str):
     professor = await mongodb.db["professors"].find_one({"username": username})
     if professor is not None:
@@ -26,11 +26,15 @@ async def read_professor(username: str):
     raise HTTPException(status_code=404, detail="Professor not found")
 
 @mongo_db_router.get("/professors/{prof_id}/classes", response_model=List[Class])
-async def read_professor(prof_id: str):
-    classes = await mongodb.db["classes"].find_one({"prof_id": prof_id})
-    if classes is not None:
-        return classes
-    raise HTTPException(status_code=404, detail="Professor not found")
+async def read_professor_classes(prof_id: str):
+    classes_cursor = mongodb.db["classes"].find({"prof_id": prof_id})
+    classes_list = await classes_cursor.to_list(length=None)  # Convert cursor to a list
+
+    if not classes_list:
+        raise HTTPException(status_code=404, detail="No classes found for the professor")
+
+    return classes_list  # This correctly returns a list
+
 
 @mongo_db_router.put("/professors/{prof_id}", response_model=Professor)
 async def update_professor(prof_id: str, professor: Professor):

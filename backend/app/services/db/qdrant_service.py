@@ -65,14 +65,6 @@ async def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
         # Add pages to the Qdrant collection
         qdclient.add_to_collection(collect_name, dense_embeddings, pages)
 
-        # Add original pages to the MongoDB collection
-        new_material = Material(
-            material_id=str(uuid4()), # placeholder for now
-            original_name=file_name,
-            qdrant_collection_name=collect_name
-        )
-        
-        asyncio.create_task(create_material(new_material))
 
         return f"PDF '{file_path}' added to collection '{collect_name}' successfully."
     

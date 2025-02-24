@@ -1,4 +1,5 @@
 from fastapi import HTTPException
+from pydantic import BaseModel
 
 from app.routers.common.common_routes import mongo_db_router
 from app.models.mongodb_models import Class
@@ -6,8 +7,26 @@ from app.core.database import mongodb
 
 @mongo_db_router.post("/classes/", response_model=Class)
 async def create_class(class_: Class):
-    new_class = await mongodb.db["classes"].insert_one(class_.dict())
+    class_dict = class_.dict()
+
+    # Insert class into MongoDB
+    new_class = await mongodb.db["classes"].insert_one(class_dict)
+
+    # Retrieve the newly inserted class
     created_class = await mongodb.db["classes"].find_one({"_id": new_class.inserted_id})
+
+    if not created_class:
+        raise HTTPException(status_code=500, detail="Failed to create class")
+
+    # Update the professor's document to add the new class_id
+    update_result = await mongodb.db["professors"].update_one(
+        {"prof_id": class_.prof_id},
+        {"$addToSet": {"classes": class_.class_id}}  # Ensure class_id is not duplicated
+    )
+
+    if update_result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Professor not found")
+
     return created_class
 
 @mongo_db_router.get("/classes/{class_id}", response_model=Class)
