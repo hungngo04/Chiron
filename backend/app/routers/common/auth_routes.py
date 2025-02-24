@@ -54,7 +54,7 @@ async def register(register_request: RegisterRequest):
             email=register_request.email,
             role=register_request.role,
             classes=[],
-            chats=[]
+            characteristic_id=[]
         )
         
         # Call create_student with the Student model
