@@ -31,3 +31,30 @@ async def delete_class(class_id: str):
     if delete_result.deleted_count == 1:
         return
     raise HTTPException(status_code=404, detail="Class not found")
+
+class MaterialUpdateRequest(BaseModel):
+    material_id: str
+
+@mongo_db_router.put("/classes/{class_id}/materials", response_model=Class)
+async def add_material_to_class(class_id: str, material_update: MaterialUpdateRequest):
+    """Update the materials list in a class document by adding a new material_id"""
+    
+    class_obj = await mongodb.db["classes"].find_one({"class_id": class_id})
+    if not class_obj:
+        raise HTTPException(status_code=404, detail="Class not found")
+
+    # Append the new material_id if it's not already in the list
+    updated_materials = class_obj.get("materials", [])
+    if material_update.material_id not in updated_materials:
+        updated_materials.append(material_update.material_id)
+
+    updated_result = await mongodb.db["classes"].update_one(
+        {"class_id": class_id},
+        {"$set": {"materials": updated_materials}}
+    )
+
+    if updated_result.modified_count == 1:
+        updated_class = await mongodb.db["classes"].find_one({"class_id": class_id})
+        return updated_class
+
+    raise HTTPException(status_code=500, detail="Failed to update class materials")
