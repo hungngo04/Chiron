@@ -61,7 +61,7 @@ const AiSummary = () => {
   useEffect(() => {
     const fetchClasses = async () => {
       try {
-        const response = await fetch("http://127.0.0.1:8000/classes");
+        const response = await fetch("http://127.0.0.1:8000/summary/classes");
         if (!response.ok) throw new Error("Failed to fetch classes");
         const data = await response.json();
         // Map class_ids to include class names
@@ -92,7 +92,7 @@ const AiSummary = () => {
 
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/classes/${classId}/students`
+        `http://127.0.0.1:8000/summary/classes/${classId}/students`
       );
       if (!response.ok) throw new Error("Failed to fetch students");
       const data = await response.json();
@@ -110,7 +110,7 @@ const AiSummary = () => {
   useEffect(() => {
     const fetchStudents = async () => {
       try {
-        const response = await fetch("http://127.0.0.1:8000/students");
+        const response = await fetch("http://127.0.0.1:8000/summary/students");
         if (!response.ok) throw new Error("Failed to fetch students");
         const data = await response.json();
         // Extract student_ids from the response
@@ -134,7 +134,7 @@ const AiSummary = () => {
     setSelectedStudent(studentId);
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/students/${studentId}/conversation_titles`
+        `http://127.0.0.1:8000/summary/students/${studentId}/conversation_titles`
       );
       if (!response.ok) throw new Error("Failed to fetch conversation titles");
       const data = await response.json();
@@ -154,7 +154,7 @@ const AiSummary = () => {
     setConversationLoading(true);
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/students/${selectedStudent}/conversations/${titleId}/details`
+        `http://127.0.0.1:8000/summary/students/${selectedStudent}/conversations/${titleId}/details`
       );
       if (!response.ok) throw new Error("Failed to fetch conversation details");
       const data = await response.json();
