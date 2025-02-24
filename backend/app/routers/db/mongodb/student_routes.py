@@ -6,6 +6,9 @@ from app.core.database import mongodb
 
 @mongo_db_router.post("/students/", response_model=Student)
 async def create_student(student: Student):
+    existing_student = await mongodb.db["students"].find_one({"student_id": student.student_id})
+    if existing_student:
+        raise HTTPException(status_code=400, detail="Student already exists")
     new_student = await mongodb.db["students"].insert_one(student.dict())
     created_student = await mongodb.db["students"].find_one({"_id": new_student.inserted_id})
     return created_student

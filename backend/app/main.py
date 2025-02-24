@@ -5,7 +5,6 @@ from starlette.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.core.database import connect_to_mongo, close_mongo_connection
-
 from app.routers.chatbot import chatbot_routes
 from app.routers.common import common_routes
 import app.routers.common.auth_routes
@@ -17,6 +16,7 @@ import app.routers.db.mongodb.chat_routes
 import app.routers.db.mongodb.class_characteristic_routes
 import app.routers.db.mongodb.class_routes
 import app.routers.db.mongodb.student_characteristic_routes
+import app.routers.db.mongodb.compound_routes
 import app.routers.db.s3_routes
 
 app = FastAPI(
