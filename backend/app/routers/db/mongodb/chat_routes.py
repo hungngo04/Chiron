@@ -2,7 +2,7 @@ from fastapi import HTTPException, Request, Depends
 from typing import List
 
 from app.routers.common.common_routes import mongo_db_router
-from app.models.db_models import Chat, ChatMessage
+from app.models.mongodb_models import Chat, ChatMessage
 from app.core.database import mongodb
 from app.middlewares.auth import get_current_user
 

@@ -9,8 +9,8 @@ from app.routers.common.common_routes import object_storage_router
 from app.services.db.material_service import upload_material_to_object_storage
 from app.services.db.converter import convert_to_pdf
 from app.services.db.qdrant_service import qdrant_add_pdf_to_storage
-from app.models.material_model import UploadMaterialResponse
-from app.models.qdrant_model import AddPDFRequest
+from app.models.s3_models import UploadMaterialResponse
+from app.models.qdrant_models import AddPDFRequest
 
 logger = logging.getLogger(__name__)
 

@@ -2,8 +2,8 @@ import datetime
 from fastapi import APIRouter, HTTPException, Depends, Response
 from uuid import uuid4
 
-from app.models.auth_model import LoginRequest, RegisterRequest
-from app.models.db_models import Student, Professor
+from app.models.auth_models import LoginRequest, RegisterRequest
+from app.models.mongodb_models import Student, Professor
 from app.services.db.auth_db_service import get_user
 from app.middlewares.auth import hash_password, verify_password, create_access_token, require_role, get_current_user, validate_registration
 from app.routers.db.mongodb.student_routes import create_student

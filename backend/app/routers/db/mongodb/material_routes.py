@@ -3,7 +3,7 @@ from typing import List, Optional
 from fastapi import Query
 
 from app.routers.common.common_routes import mongo_db_router
-from app.models.db_models import Material
+from app.models.mongodb_models import Material
 
 @mongo_db_router.post("/materials/", response_model=Material)
 async def create_material(material: Material):

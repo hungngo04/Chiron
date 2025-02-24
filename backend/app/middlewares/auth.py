@@ -3,7 +3,7 @@ import jwt
 from typing import List
 from fastapi import HTTPException, Depends, Request
 from passlib.context import CryptContext
-from app.models.db_models import Student
+from app.models.mongodb_models import Student
 from app.core.database import mongodb
 from app.services.db.auth_db_service import get_user, verify_password
 
