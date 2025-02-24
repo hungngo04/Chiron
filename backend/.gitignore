@@ -5,3 +5,5 @@ venv
 qdrant_storage/*
 temp/local_storage/*
 temp/uploads/*
+
+requirements.txt

@@ -6,6 +6,7 @@ from langchain.schema import Document
 
 class Professor(BaseModel):
     prof_id: str = Field(default_factory=lambda: str(uuid4()))
+    prof_name: str
     username: str
     password: str
     email: str
@@ -14,6 +15,7 @@ class Professor(BaseModel):
 
 class Student(BaseModel):
     student_id: str = Field(default_factory=lambda: str(uuid4()))
+    student_name: str
     username: str
     password: str
     email: str
