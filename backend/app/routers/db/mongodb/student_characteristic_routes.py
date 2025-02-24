@@ -1,7 +1,7 @@
 from fastapi import HTTPException
 
 from app.routers.common.common_routes import mongo_db_router
-from app.models.db_models import StudentCharacteristic
+from app.models.mongodb_models import StudentCharacteristic
 from app.core.database import mongodb
 
 @mongo_db_router.post("/student-characteristics/", response_model=StudentCharacteristic)

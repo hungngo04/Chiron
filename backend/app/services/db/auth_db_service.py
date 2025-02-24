@@ -1,7 +1,7 @@
 from typing import Optional
 from passlib.context import CryptContext
 from app.core.database import mongodb
-from app.models.db_models import Student
+from app.models.mongodb_models import Student
 from uuid import uuid4
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")

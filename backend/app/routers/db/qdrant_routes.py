@@ -3,7 +3,7 @@ import uuid
 from fastapi import APIRouter, HTTPException
 
 from app.services.db.qdrant_service import qdrant_add_pdf_to_storage
-from app.models.qdrant_model import AddPDFRequest, AddPDFResponse
+from app.models.qdrant_models import AddPDFRequest, AddPDFResponse
 
 # TODO: DELETE WHEN RELEASE
 # add_pdf_to_storage_router = APIRouter(prefix="/add_pdf_to_storage", tags=["PDF Management"])
