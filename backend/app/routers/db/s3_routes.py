@@ -5,15 +5,14 @@ import shutil
 
 from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 
+from app.routers.common.common_routes import object_storage_router
 from app.services.db.material_service import upload_material_to_object_storage
 from app.services.db.converter import convert_to_pdf
+from app.services.db.qdrant_service import qdrant_add_pdf_to_storage
 from app.models.material_model import UploadMaterialResponse
 from app.models.qdrant_model import AddPDFRequest
-from app.services.db.qdrant_service import qdrant_add_pdf_to_storage
 
 logger = logging.getLogger(__name__)
-
-object_storage_router = APIRouter(prefix="/upload_material", tags=["PDF Management"])
 
 @object_storage_router.post("/", response_model=UploadMaterialResponse)
 async def object_upload_material_to_object_storage(

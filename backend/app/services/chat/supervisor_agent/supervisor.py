@@ -8,7 +8,7 @@ from langgraph.types import Command
 
 from app.core.settings import OPENAI_API_KEY, ANTH_API_KEY, ModelSettings
 from app.models.message_states import CustomMessageState
-from langchain_core.messages import AnyMessage
+from langchain_core.messages import AIMessage
 
 logger = logging.getLogger(__name__)
 
@@ -71,13 +71,13 @@ class SupervisorAgent:
             return Command(goto="fallback_agent")  # Ensure a safe default
 
         if not response.get("next"):
-            state["messages"].append(AnyMessage(content="Sorry this is out of my scope. Plese contact your Professor for assistance."))
+            state["messages"].append(AIMessage(content="Sorry this is out of my scope. Plese contact your Professor for assistance."))
             goto = END 
         else:
             goto = response.get("next")
 
         if goto not in self.members:
-            state["messages"].append(AnyMessage(content="Sorry this is out of my scope. Plese contact your Professor for assistance."))
+            state["messages"].append(AIMessage(content="Sorry this is out of my scope. Plese contact your Professor for assistance."))
             goto = END
 
         return Command(goto=goto)

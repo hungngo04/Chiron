@@ -17,7 +17,7 @@ from app.core.config import root_path
 from app.services.chat.utils.helper import load_pdf
 from app.models.qdrant_model import AddPDFRequest
 from app.models.db_models import Material
-from app.routers.common.material_routes import create_material
+from app.routers.db.mongodb.material_routes import create_material
 
 logger = logging.getLogger(__name__)
 
@@ -67,7 +67,7 @@ async def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
 
         # Add original pages to the MongoDB collection
         new_material = Material(
-            material_ID=str(uuid4()), # placeholder for now
+            material_id=str(uuid4()), # placeholder for now
             original_name=file_name,
             qdrant_collection_name=collect_name
         )

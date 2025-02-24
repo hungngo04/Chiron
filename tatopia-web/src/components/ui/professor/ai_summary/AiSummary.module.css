@@ -2,7 +2,7 @@
 .container {
   display: flex;
   width: 100%;
-  height: 90vh;
+  height: 100vh;
   background: #f7f9fc; /* Matching soft background */
   font-family: "Inter", sans-serif;
   color: #374151;
@@ -13,27 +13,27 @@
 .sidebar {
   width: 25%;
   background: #ffffff;
-  border-right: 0.0625rem solid #e0e0e0; /* 1px */
-  padding: 1.25rem; /* 20px */
-  box-shadow: 0.125rem 0 0.3125rem rgba(0, 0, 0, 0.1); /* 2px 0px 5px */
+  border-right: 1px solid #e0e0e0;
+  padding: 20px;
+  box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.1);
   overflow-y: auto;
-  border-radius: 0.75rem; /* 12px */
+  border-radius: 12px;
 }
 
 .title {
-  font-size: 1rem; /* 16px */
+  font-size: 16px;
   font-weight: 600;
-  margin-bottom: 0.9375rem; /* 15px */
+  margin-bottom: 15px;
 }
 
 /* Search Input */
 .searchInput {
   width: 100%;
-  padding: 0.625rem; /* 10px */
-  border: 0.0625rem solid #d1d9e6; /* 1px */
-  margin-bottom: 1.25rem; /* 20px */
-  border-radius: 0.5rem; /* 8px */
-  font-size: 0.875rem; /* 14px */
+  padding: 10px;
+  border: 1px solid #d1d9e6;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  font-size: 14px;
   background: #f4f6fa;
 }
 
@@ -45,11 +45,11 @@
 }
 
 .studentItem {
-  padding: 0.625rem; /* 10px */
+  padding: 10px;
   background: #ffffff;
-  border-radius: 0.375rem; /* 6px */
-  margin-bottom: 0.625rem; /* 10px */
-  box-shadow: 0 0.0625rem 0.1875rem rgba(0, 0, 0, 0.1); /* 0 1px 3px */
+  border-radius: 6px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   transition: background 0.3s ease;
   cursor: pointer;
 }
@@ -61,15 +61,15 @@
 /* Add New Button */
 .addButton {
   width: 100%;
-  padding: 0.75rem; /* 12px */
+  padding: 12px;
   background: #3b82f6;
   color: #ffffff;
-  font-size: 0.875rem; /* 14px */
+  font-size: 14px;
   font-weight: bold;
   border: none;
-  border-radius: 0.5rem; /* 8px */
+  border-radius: 8px;
   cursor: pointer;
-  margin-top: 0.625rem; /* 10px */
+  margin-top: 10px;
 }
 
 .addButton:hover {
@@ -79,7 +79,7 @@
 /* Main Content */
 .mainContent {
   width: 75%;
-  padding: 1.25rem; /* 20px */
+  padding: 20px;
   overflow-y: auto;
   background: #f7f9fc;
 }
@@ -89,59 +89,58 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 0.9375rem; /* 15px */
+  margin-bottom: 15px;
 }
 
 .heading {
-  font-size: 1.5rem; /* 24px */
+  font-size: 24px;
 }
 
 .studentCount {
-  font-size: 1rem; /* 16px */
+  font-size: 16px;
   color: #6b7280;
 }
 
 /* Student Cards */
 .studentCard {
   background: #ffffff;
-  padding: 1.25rem; /* 20px */
-  margin-top: 1rem;
-  margin-bottom: 1.25rem; /* 20px */
-  border-radius: 0.75rem; /* 12px */
-  border: 0.0625rem solid #e5e7eb; /* 1px */
-  box-shadow: 0 0.125rem 0.375rem rgba(0, 0, 0, 0.1); /* 0px 2px 6px */
+  padding: 20px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.1);
   transition: transform 0.2s ease-in-out;
 }
 
 .studentCard:hover {
-  transform: translateY(-0.1875rem); /* -3px */
+  transform: translateY(-3px);
 }
 
 .studentName {
-  font-size: 1.125rem; /* 18px */
+  font-size: 18px;
   color: #1f2937;
   font-weight: 600;
 }
 
 .studentSummary {
-  font-size: 0.875rem; /* 14px */
+  font-size: 14px;
   color: #4b5563;
-  margin: 0.625rem 0; /* 10px 0 */
+  margin: 10px 0;
 }
 
 /* Tags */
 .tagContainer {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.375rem; /* 6px */
+  gap: 6px;
 }
 
 .tag {
-  padding: 0.3125rem 0.625rem; /* 5px 10px */
+  padding: 5px 10px;
   background: #e5e7eb;
   color: #374151;
-  font-size: 0.75rem; /* 12px */
-  border-radius: 0.5rem; /* 8px */
+  font-size: 12px;
+  border-radius: 8px;
 }
 
 .tag:hover {
@@ -152,15 +151,15 @@
 /* More Button */
 .moreButton {
   width: 100%;
-  padding: 0.75rem; /* 12px */
+  padding: 12px;
   background: #e5e7eb;
   color: #374151;
-  font-size: 0.875rem; /* 14px */
+  font-size: 14px;
   font-weight: bold;
   border: none;
-  border-radius: 0.5rem; /* 8px */
+  border-radius: 8px;
   cursor: pointer;
-  margin-top: 0.625rem; /* 10px */
+  margin-top: 10px;
 }
 
 .moreButton:hover {
@@ -170,29 +169,29 @@
 /* Inputs */
 .input {
   width: 100%;
-  padding: 0.625rem; /* 10px */
-  border: 0.0625rem solid #d1d9e6; /* 1px */
-  margin-bottom: 0.625rem; /* 10px */
-  border-radius: 0.5rem; /* 8px */
-  font-size: 0.875rem; /* 14px */
+  padding: 10px;
+  border: 1px solid #d1d9e6;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  font-size: 14px;
   background: #f4f6fa;
 }
 
 /* Button Group */
 .buttonGroup {
   display: flex;
-  gap: 0.625rem; /* 10px */
-  margin-top: 0.625rem; /* 10px */
+  gap: 10px;
+  margin-top: 10px;
 }
 
 .saveButton {
-  padding: 0.625rem 0.875rem; /* 10px 14px */
+  padding: 10px 14px;
   background: #3b82f6;
   color: #ffffff;
-  font-size: 0.875rem; /* 14px */
+  font-size: 14px;
   font-weight: bold;
   border: none;
-  border-radius: 0.5rem; /* 8px */
+  border-radius: 8px;
   cursor: pointer;
 }
 
@@ -201,13 +200,13 @@
 }
 
 .cancelButton {
-  padding: 0.625rem 0.875rem; /* 10px 14px */
+  padding: 10px 14px;
   background: #e5e7eb;
   color: #374151;
-  font-size: 0.875rem; /* 14px */
+  font-size: 14px;
   font-weight: bold;
   border: none;
-  border-radius: 0.5rem; /* 8px */
+  border-radius: 8px;
   cursor: pointer;
 }
 
@@ -215,7 +214,7 @@
   background: #d1d9e6;
 }
 
-/* Student List (repeated for consistency) */
+/* Student List */
 .studentList {
   list-style: none;
   padding: 0;
@@ -223,18 +222,18 @@
 }
 
 .studentItem {
-  padding: 0.625rem; /* 10px */
+  padding: 10px;
   background: #ffffff;
-  border-radius: 0.375rem; /* 6px */
-  margin-bottom: 0.625rem; /* 10px */
-  box-shadow: 0 0.0625rem 0.1875rem rgba(0, 0, 0, 0.1);
+  border-radius: 6px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
   transition: background 0.3s ease, transform 0.1s;
   cursor: pointer;
 }
 
 .studentItem:hover {
   background: #f4f6fa;
-  transform: translateY(-0.125rem); /* -2px */
+  transform: translateY(-2px);
 }
 
 .studentItem.active {
@@ -245,33 +244,33 @@
 
 /* No Selection */
 .noSelection {
-  font-size: 1rem; /* 16px */
+  font-size: 16px;
   color: #6b7280;
   text-align: center;
-  padding: 1.25rem; /* 20px */
+  padding: 20px;
 }
 
 .studentCount {
-  font-size: 1rem; /* 16px */
+  font-size: 16px;
   color: #6b7280;
   font-weight: 500;
 }
 
 .conversationList {
-  margin: 1.25rem 0; /* 20px 0 */
-  padding: 0.9375rem; /* 15px */
+  margin: 20px 0;
+  padding: 15px;
   background: #f5f5f5;
-  border-radius: 0.5rem; /* 8px */
+  border-radius: 8px;
 }
 
 .conversationButton {
   display: block;
   width: 100%;
-  padding: 0.625rem; /* 10px */
-  margin: 0.5rem 0; /* 8px 0 */
+  padding: 10px;
+  margin: 8px 0;
   border: none;
   background: white;
-  border-radius: 0.375rem; /* 6px */
+  border-radius: 6px;
   text-align: left;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -287,26 +286,26 @@
 }
 
 .summaryBox {
-  margin-top: 1.25rem; /* 20px */
-  padding: 1.25rem; /* 20px */
+  margin-top: 20px;
+  padding: 20px;
   background: white;
-  border-radius: 0.5rem; /* 8px */
-  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.1); /* 0 2px 4px */
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .summaryBox h4 {
-  margin-bottom: 0.625rem; /* 10px */
+  margin-bottom: 10px;
   color: #5b4f7a;
 }
 
 .conversationList {
-  margin: 1.25rem 0; /* 20px 0 */
-  padding: 0.9375rem; /* 15px */
+  margin: 20px 0;
+  padding: 15px;
   background: #f8fafc;
-  border-radius: 0.5rem; /* 8px */
-  border: 0.0625rem solid #e5e7eb; /* 1px */
-  max-height: 50rem; /* 800px */
-  overflow-y: auto;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  max-height: 800px; /* Fixed height to show ~10 items */
+  overflow-y: auto; /* Enable vertical scrolling */
 }
 
 .conversationList h4 {
@@ -314,35 +313,35 @@
   font-size: 1rem;
   font-weight: 600;
   margin-bottom: 1rem;
-  position: sticky;
+  position: sticky; /* Keep the header visible */
   top: 0;
   background: #f8fafc;
-  padding-bottom: 0.625rem; /* 10px */
-  border-bottom: 0.0625rem solid #e5e7eb; /* 1px */
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e5e7eb;
   z-index: 1;
 }
 
 .conversationButton {
   display: block;
   width: 100%;
-  padding: 0.75rem 1rem; /* 12px 16px */
-  margin: 0.5rem 0; /* 8px 0 */
-  border: 0.0625rem solid #e5e7eb; /* 1px */
+  padding: 12px 16px;
+  margin: 8px 0;
+  border: 1px solid #e5e7eb;
   background: white;
-  border-radius: 0.5rem; /* 8px */
+  border-radius: 8px;
   text-align: left;
   cursor: pointer;
   transition: all 0.2s ease;
   color: #1f2937;
-  font-size: 0.875rem; /* 14px */
+  font-size: 0.875rem;
   font-weight: 500;
 }
 
 .conversationButton:hover {
   background: #f1f5f9;
   border-color: #cbd5e1;
-  transform: translateY(-0.0625rem); /* -1px */
-  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.05); /* 0 2px 4px */
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
 .conversationButton.active {
@@ -354,17 +353,17 @@
 
 /* Custom scrollbar for the conversation list */
 .conversationList::-webkit-scrollbar {
-  width: 0.375rem; /* 6px */
+  width: 6px;
 }
 
 .conversationList::-webkit-scrollbar-track {
   background: #f1f5f9;
-  border-radius: 0.1875rem; /* 3px */
+  border-radius: 3px;
 }
 
 .conversationList::-webkit-scrollbar-thumb {
   background: #cbd5e1;
-  border-radius: 0.1875rem; /* 3px */
+  border-radius: 3px;
 }
 
 .conversationList::-webkit-scrollbar-thumb:hover {
@@ -378,16 +377,61 @@
   bottom: 0;
   left: 0;
   right: 0;
-  height: 1.25rem; /* 20px */
+  height: 20px;
   background: linear-gradient(to top, #f8fafc, transparent);
   pointer-events: none;
 }
 
-/* Spinner Container */
-.spinnerContainer {
+.classList {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px 0;
+}
+
+.classItem {
+  padding: 12px 16px;
+  background: #ffffff;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.classItem:hover {
+  background: #f4f6fa;
+  transform: translateY(-1px);
+}
+
+.classItem.active {
+  background: #3b82f6;
+  color: white;
+}
+
+.subtitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #6b7280;
+  margin: 20px 0 10px 0;
+  padding-top: 20px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.loadingContainer {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
-  padding: 1.25rem;
-  width: 100%;
+  justify-content: center;
+  padding: 40px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-top: 20px;
+}
+
+.loadingContainer p {
+  margin-top: 16px;
+  color: #066545;
+  font-size: 0.875rem;
 }
