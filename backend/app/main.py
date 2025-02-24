@@ -7,8 +7,8 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from app.core.database import connect_to_mongo, close_mongo_connection
 from app.routers.chatbot import chatbot_routes
 from app.routers.common import common_routes
-
 import app.routers.common.auth_routes
+import app.routers.common.summary_routes
 import app.routers.db.mongodb.student_routes
 import app.routers.db.mongodb.prof_routes
 import app.routers.db.mongodb.material_routes
