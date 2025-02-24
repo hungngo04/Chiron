@@ -1,16 +1,16 @@
 import datetime
 from fastapi import APIRouter, HTTPException, Depends, Response
-from app.models.auth_model import LoginRequest, RegisterRequest
-from app.services.db.auth_db_service import get_user
-from app.middlewares.auth import hash_password, verify_password, create_access_token, require_role, get_current_user
-from app.routers.common.student_routes import create_student
-from app.routers.common.prof_routes import create_professor
-from app.middlewares.auth import validate_registration
-from app.models.db_models import Student, Professor
 from uuid import uuid4
 
+from app.models.auth_model import LoginRequest, RegisterRequest
+from app.models.db_models import Student, Professor
+from app.services.db.auth_db_service import get_user
+from app.middlewares.auth import hash_password, verify_password, create_access_token, require_role, get_current_user, validate_registration
+from app.routers.db.mongodb.student_routes import create_student
+from app.routers.db.mongodb.prof_routes import create_professor
+from app.routers.common.common_routes import auth_router
+
 ACCESS_TOKEN_EXPIRE_MINUTES = 120
-auth_router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 # Login Route
 @auth_router.post("/login")
@@ -40,7 +40,7 @@ async def logout(response: Response):
     response.delete_cookie("access_token")
     return {"message": "Logged out"}
 
-# User Registration (Admin Only)
+# User Registration (ADMIN ONLY) ===================================
 @auth_router.post("/register")
 async def register(register_request: RegisterRequest):
     # Validate registration data

@@ -24,7 +24,7 @@ export async function sendChatMessage(
 
 // Checks if a chat with the given thread ID exists.
 export async function fetchChat(chatThreadId: string): Promise<Response> {
-  return fetch(`http://127.0.0.1:8000/chiron_db/chats/${chatThreadId}`, {
+  return fetch(`http://127.0.0.1:8000mongo_db/chats/${chatThreadId}`, {
     method: "GET",
     credentials: "include",
   });
@@ -46,7 +46,7 @@ export async function createChat(
     has_messages: true,
     messages: [studentBackendMessage, aiBackendMessage],
   };
-  return fetch("http://127.0.0.1:8000/chiron_db/chats/", {
+  return fetch("http://127.0.0.1:8000mongo_db/chats/", {
     method: "POST",
     credentials: "include",
     headers: {
@@ -61,15 +61,12 @@ export async function appendMessageToChat(
   chatThreadId: string,
   message: any
 ): Promise<Response> {
-  return fetch(
-    `http://127.0.0.1:8000/chiron_db/chats/${chatThreadId}/message`,
-    {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(message),
-    }
-  );
+  return fetch(`http://127.0.0.1:8000mongo_db/chats/${chatThreadId}/message`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(message),
+  });
 }

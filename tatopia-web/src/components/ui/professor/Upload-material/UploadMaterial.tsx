@@ -14,7 +14,8 @@ interface FileItem {
 
 const UploadMaterial = () => {
   const [selectedFiles, setSelectedFiles] = useState<FileItem[]>([]);
-  const [selectedWeek, setSelectedWeek] = useState("Week 1");
+  const [selectedClass, setSelectedClass] = useState("");
+  const [classes, setClasses] = useState<string[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const uploadQueue = useRef<FileItem[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -45,6 +46,31 @@ const UploadMaterial = () => {
       setUploading(true);
     }
   };
+
+  // Load in professor's classes
+  useEffect(() => {
+    const loadClasses = async () => {
+      try {
+        // Fetch user details
+        const meResponse = await fetch("http://localhost:8000/auth/me", {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+        });
+
+        if (!meResponse.ok) throw new Error("Failed to fetch user role.");
+        const meData = await meResponse.json();
+        const username = meData.username;
+
+        // Use username to query
+        setClasses();
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    loadClasses();
+  }, []);
 
   // Background upload process
   useEffect(() => {
@@ -82,17 +108,14 @@ const UploadMaterial = () => {
           "file_extension",
           fileItem.file.name.split(".").pop() || ""
         );
-        formDataS3.append("folder", `${username}/${selectedWeek}`);
+        formDataS3.append("folder", `${username}/${selectedClass}`);
         formDataS3.append("collect_name", `${username}`);
 
-        const responseS3 = await fetch(
-          "http://localhost:8000/upload_material/",
-          {
-            method: "POST",
-            body: formDataS3,
-            credentials: "include",
-          }
-        );
+        const responseS3 = await fetch("http://localhost:8000/wasabi/", {
+          method: "POST",
+          body: formDataS3,
+          credentials: "include",
+        });
 
         if (!responseS3.ok)
           throw new Error(`Failed to upload ${fileItem.name} to S3.`);
@@ -105,7 +128,7 @@ const UploadMaterial = () => {
         };
 
         const responseMongo = await fetch(
-          "http://localhost:8000/chiron_db/materials/",
+          "http://localhost:8000mongo_db/materials/",
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -217,13 +240,12 @@ const UploadMaterial = () => {
         <label className="input-label">Week</label>
         <select
           className="dropdown"
-          value={selectedWeek}
-          onChange={(e) => setSelectedWeek(e.target.value)}
+          value={selectedClass}
+          onChange={(e) => setSelectedClass(e.target.value)}
         >
-          {Array.from({ length: 15 }, (_, i) => `Week ${i + 1}`).map((week) => (
-            <option key={week}>{week}</option>
+          {classes.map((c) => (
+            <option key={c}>{c}</option>
           ))}
-          <option>Finals</option>
         </select>
 
         {/* ✅ File Drop Area */}

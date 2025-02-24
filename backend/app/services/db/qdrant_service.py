@@ -17,7 +17,7 @@ from app.core.config import root_path
 from app.services.chat.utils.helper import load_pdf
 from app.models.qdrant_model import AddPDFRequest
 from app.models.db_models import Material
-from app.routers.common.material_routes import create_material
+from app.routers.db.mongodb.material_routes import create_material
 
 logger = logging.getLogger(__name__)
 
