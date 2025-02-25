@@ -38,7 +38,6 @@ class ChatService:
             Optional[str]: The text message if new, else None.
         """
         message = event.get("messages")
-        print("---- Message ----", message)
         if not message:
             return None
 
@@ -79,8 +78,6 @@ class ChatService:
             return None
         
         parsed_tool_results = []
-
-        print("****** Tool results: ******\n", tool_results);
         
         for result in tool_results:
             json_str = result.get("tool_results")
@@ -167,7 +164,6 @@ class ChatService:
             tool_results = []
 
             for event in events:
-                print("---- Event -----\n", event)
                 text = self._collect_text_event(event, seen_messages)
                 metadata = self._collect_metadata_event(event, seen_messages)
 

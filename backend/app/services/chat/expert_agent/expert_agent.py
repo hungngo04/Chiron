@@ -1,7 +1,8 @@
 import logging
+import json
 from typing import Dict, Literal, List, Type
 
-from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 
 from langgraph.graph import MessagesState, END
 from langgraph.types import Command
@@ -39,6 +40,22 @@ class ExpertAgent(BaseAgent):
         logger.info(f"Updating system prompt for agent '{self.agent_name}'")
         self.system_prompt = new_prompt
 
+    def parsed_tool_message(self, tool_message):
+        tool_message_content = tool_message.content
+        tool_call_id = tool_message.tool_call_id
+
+        try:
+            parsed_data = json.loads(tool_message_content)
+            return [item["content"] for item in parsed_data], tool_call_id
+        except: 
+            return "No tool results available", tool_call_id
+        
+    def number_citation_message(self, citation_message):
+        numbered_msg = ""
+        for i, string in enumerate(citation_message, 1):
+            numbered_msg += f"**Source {i}**: \n {string} \n"
+        return numbered_msg
+
     def handle(self, state: CustomMessageState) -> Command[Literal["supervisor"]]:
         logger.debug(f"{self.agent_name} handling new message state.")
 
@@ -55,7 +72,15 @@ class ExpertAgent(BaseAgent):
             AIMessage(content=response.content, tool_calls=response.tool_calls)
         )
 
-        conversations.extend(tool_messages)
+        parsed_tool_message, tool_call_id = self.parsed_tool_message(tool_messages[0])
+        citation_format_message = self.number_citation_message(parsed_tool_message)
+
+        formated_tool_message = ToolMessage(
+            content=citation_format_message,
+            tool_call_id = tool_call_id
+        )
+
+        conversations.extend([formated_tool_message])
 
         conversations.append(HumanMessage(content="Now provide a final answer."))
 
