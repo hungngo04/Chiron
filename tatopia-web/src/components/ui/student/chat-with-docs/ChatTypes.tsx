@@ -68,8 +68,26 @@ export interface ChatMessage {
   text: string;
 }
 
+export interface BackendChatMessage {
+  role: string;
+  text: string;
+  tool_call_res?: string | null;
+  agent_name?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+}
+
 export interface ChatResponse {
   response: string;
   agent_name: string;
   tool_results?: ToolResult[][];
+}
+
+export interface ClassType {
+  class_id: string;
+  class_name: string;
+  description: string;
+  prof_id: string;
+  students: string[];
+  materials: string[];
 }

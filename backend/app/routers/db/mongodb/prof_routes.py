@@ -19,7 +19,7 @@ async def read_professor(prof_id: str):
     raise HTTPException(status_code=404, detail="Professor not found")
 
 @mongo_db_router.get("/professors/username/{username}", response_model=Professor)
-async def read_professor(username: str):
+async def read_professor_username(username: str):
     professor = await mongodb.db["professors"].find_one({"username": username})
     if professor is not None:
         return professor

@@ -5,7 +5,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 import styles from "./ChatWithDocs.module.css";
 import PDFViewer from "../../common/pdf-viewer/PDFViewer";
 import ChatBox from "./student-chatbox/ChatBox";
-import { ChatMessage, ChatResponse, PageBbox, Bbox } from "./ChatTypes";
+import {
+  BackendChatMessage,
+  ChatMessage,
+  ChatResponse,
+  PageBbox,
+  Bbox,
+  ToolResult,
+} from "./ChatTypes";
 import {
   sendChatMessage,
   fetchChat,
@@ -85,15 +92,17 @@ const ChatWithDocs: React.FC = () => {
         const chatData = await response.json();
         console.log(chatData);
         const mappedMessages: ChatMessage[] = chatData.messages.map(
-          (item: any, index: number) => ({
-            id: item.index || index,
+          (item: BackendChatMessage, index: number) => ({
+            id: index,
             role: item.role,
             name: item.agent_name || "Student",
-            time: new Date(item.updated_at).toLocaleTimeString(undefined, {
-              hour: "2-digit",
-              minute: "2-digit",
-              hour12: true,
-            }),
+            time: item.updated_at
+              ? new Date(item.updated_at).toLocaleTimeString(undefined, {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: true,
+                })
+              : "N/A", // Provide a fallback value if `updated_at` is undefined,
             text: item.text,
           })
         );
@@ -132,7 +141,7 @@ const ChatWithDocs: React.FC = () => {
    * Once the chat is persisted, we clear the "new chat" flag.
    */
   const handleSendMessage = useCallback(
-    async (message: string) => {
+    async (message: string, selectedClass: string) => {
       if (!chatThreadId) return;
 
       setErrorMessage(null);
@@ -148,10 +157,13 @@ const ChatWithDocs: React.FC = () => {
       setMessages((prev) => [...prev, studentMessage]);
 
       try {
+        // Send user message and receive AI response
         const responseData: ChatResponse = await sendChatMessage(
           message,
           chatThreadId
         );
+
+        // If we receive AI response
         if (responseData.response) {
           const aiMessage: ChatMessage = {
             id: Date.now() + 1,
@@ -162,7 +174,7 @@ const ChatWithDocs: React.FC = () => {
           };
           setMessages((prev) => [...prev, aiMessage]);
 
-          // Prepare backend messages with a shared timestamp
+          // Prepare backend messages (for mongodb) with a shared timestamp
           const timestamp = new Date().toISOString();
           const studentBackendMessage = {
             role: "student",
@@ -172,7 +184,6 @@ const ChatWithDocs: React.FC = () => {
             created_at: timestamp,
             updated_at: timestamp,
           };
-
           const aiBackendMessage = {
             role: "ai",
             text: responseData.response,
@@ -182,6 +193,7 @@ const ChatWithDocs: React.FC = () => {
             updated_at: timestamp,
           };
 
+          // Update MongoDB
           try {
             const chatResponse = await fetchChat(chatThreadId);
             if (chatResponse.status === 404) {
@@ -189,9 +201,13 @@ const ChatWithDocs: React.FC = () => {
               const createResponse = await createChat(
                 chatThreadId,
                 studentBackendMessage,
-                aiBackendMessage
-              ); // TODO: Make UI for class ID
-              if (!createResponse.ok) {
+                aiBackendMessage,
+                selectedClass
+              );
+              if (!createResponse) {
+                // ✅ Check for null first
+                console.error("Failed to create chat: No response received.");
+              } else if (!createResponse.ok) {
                 console.error(
                   "Failed to create chat:",
                   createResponse.statusText
@@ -240,7 +256,7 @@ const ChatWithDocs: React.FC = () => {
         ) {
           const firstToolResult = responseData.tool_results[0];
           const pageBboxesPerToolResult: PageBbox[][] = firstToolResult.map(
-            (result: any) => extractPageBboxes([result])
+            (result: ToolResult) => extractPageBboxes([result])
           );
           setPageBboxes(pageBboxesPerToolResult);
         }
@@ -258,6 +274,7 @@ const ChatWithDocs: React.FC = () => {
    * Starts a new chat session by generating a new UUID, resetting messages, updating the URL,
    * and marking this chat as new in both state and sessionStorage.
    */
+  // TODO: EDIT THIS FOR CHAT
   const handleNewChat = useCallback(() => {
     const newChatId = crypto.randomUUID();
     setMessages(INITIAL_MESSAGES);
