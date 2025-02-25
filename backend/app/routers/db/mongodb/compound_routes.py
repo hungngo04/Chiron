@@ -5,7 +5,7 @@ from app.routers.common.common_routes import mongo_db_router
 from app.models.mongodb_models import Student
 from app.core.database import mongodb
 
-@mongo_db_router.get("/compound/class_list/{prof_username}")
+@mongo_db_router.get("/compound/class_list/prof/{prof_username}")
 async def get_classes_by_professor(prof_username: str):
     """
     Get all classes taught by a professor using their username
@@ -27,6 +27,35 @@ async def get_classes_by_professor(prof_username: str):
             
         return classes
         
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error retrieving classes: {str(e)}")
+    
+@mongo_db_router.get("/compound/class_list/student/{student_username}")
+async def get_classes_by_student(student_username: str):
+    """
+    Get all classes taken by a student using their username
+    """
+    try:
+        student = await mongodb.db["students"].find_one({"username": student_username})
+        
+        if not student:
+            raise HTTPException(status_code=404, detail=f"Student with username {student_username} not found")
+        
+        class_ids = student.get("classes", [])  # List of class IDs the student is taking
+        
+        if not class_ids:
+            return []  # Return an empty list if the student isn't enrolled in any classes
+
+        # Fetch all class documents where class_id is in class_ids
+        cursor = mongodb.db.classes.find({"class_id": {"$in": class_ids}})
+        classes_raw = await cursor.to_list(length=100)  # Convert cursor to list
+
+        # Convert ObjectId to string for JSON response
+        for class_doc in classes_raw:
+            class_doc["_id"] = str(class_doc["_id"])
+
+        return classes_raw  # Return the list of classes
+
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error retrieving classes: {str(e)}")
 

@@ -39,7 +39,7 @@ const StudentConversations = () => {
     const fetchChats = async () => {
       try {
         const response = await fetch(
-          "http://localhost:8000mongo_db/chats_all",
+          "http://localhost:8000/mongo_db/chats_all",
           {
             method: "GET",
             credentials: "include", // Include cookies for authentication
