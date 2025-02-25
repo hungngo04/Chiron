@@ -11,6 +11,7 @@ class LoginRequest(BaseModel):
 class RegisterRequest(BaseModel):
     username: str
     password: str
+    student_name: str
     email: str
     role: str
 

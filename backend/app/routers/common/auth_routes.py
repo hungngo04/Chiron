@@ -49,6 +49,7 @@ async def register(register_request: RegisterRequest):
     if register_request.role.lower() == "student":
         new_student = Student(
             student_id=str(uuid4()),
+            student_name=register_request.student_name,
             username=register_request.username,
             password=hash_password(register_request.password),  # Hash the password
             email=register_request.email,
