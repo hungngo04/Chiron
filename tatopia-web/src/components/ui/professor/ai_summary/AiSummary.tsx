@@ -298,9 +298,8 @@ const AiSummary = () => {
             <div className={styles.conversationList}>
               {conversationTitles.length > 0 ? (
                 conversationTitles.map((title, index) => (
-                conversationTitles.map((title, index) => (
                   <button
-                    key={`${title}-${index}`} // Ensures uniqueness
+                    key={`${title}-${index}`}
                     className={`${styles.conversationButton} ${
                       selectedConversation?.title_id === title
                         ? styles.active
@@ -311,7 +310,6 @@ const AiSummary = () => {
                     {title}
                   </button>
                 ))
-                
               ) : (
                 <p>No conversations found for this student</p>
               )}
