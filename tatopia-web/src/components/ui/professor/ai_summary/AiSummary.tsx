@@ -45,7 +45,7 @@ interface ConversationDetails {
 
 const CLASS_NAMES: { [key: string]: string } = {
   "123": "CSCI 307",
-  "abc": "CSCI 204"
+  abc: "CSCI 204",
 };
 
 const AiSummary = () => {
@@ -54,7 +54,8 @@ const AiSummary = () => {
   const [students, setStudents] = useState<string[]>([]);
   const [selectedStudent, setSelectedStudent] = useState<string | null>(null);
   const [conversationTitles, setConversationTitles] = useState<string[]>([]);
-  const [selectedConversation, setSelectedConversation] = useState<ConversationDetails | null>(null);
+  const [selectedConversation, setSelectedConversation] =
+    useState<ConversationDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [conversationLoading, setConversationLoading] = useState(false);
@@ -65,14 +66,16 @@ const AiSummary = () => {
   useEffect(() => {
     const fetchClasses = async () => {
       try {
-        const response = await fetch("http://127.0.0.1:8000/classes");
+        const response = await fetch("http://127.0.0.1:8000/summary/classes");
         if (!response.ok) throw new Error("Failed to fetch classes");
         const data = await response.json();
         // Map class_ids to include class names
-        const classesWithNames = data.classes.map((c: { class_id: string }) => ({
-          class_id: c.class_id,
-          class_name: CLASS_NAMES[c.class_id] || c.class_id
-        }));
+        const classesWithNames = data.classes.map(
+          (c: { class_id: string }) => ({
+            class_id: c.class_id,
+            class_name: CLASS_NAMES[c.class_id] || c.class_id,
+          })
+        );
         setClasses(classesWithNames);
       } catch (error) {
         console.error("Error fetching classes:", error);
@@ -91,12 +94,16 @@ const AiSummary = () => {
     setSelectedStudent(null);
     setConversationTitles([]);
     setSelectedConversation(null);
-    
+
     try {
-      const response = await fetch(`http://127.0.0.1:8000/classes/${classId}/students`);
+      const response = await fetch(
+        `http://127.0.0.1:8000/summary/classes/${classId}/students`
+      );
       if (!response.ok) throw new Error("Failed to fetch students");
       const data = await response.json();
-      const studentIds = data.students.map((student: { student_id: string }) => student.student_id);
+      const studentIds = data.students.map(
+        (student: { student_id: string }) => student.student_id
+      );
       setStudents(studentIds);
     } catch (error) {
       console.error("Error fetching students:", error);
@@ -108,11 +115,13 @@ const AiSummary = () => {
   useEffect(() => {
     const fetchStudents = async () => {
       try {
-        const response = await fetch("http://127.0.0.1:8000/students");
+        const response = await fetch("http://127.0.0.1:8000/summary/students");
         if (!response.ok) throw new Error("Failed to fetch students");
         const data = await response.json();
         // Extract student_ids from the response
-        const studentIds = data.students.map((student: { student_id: string }) => student.student_id);
+        const studentIds = data.students.map(
+          (student: { student_id: string }) => student.student_id
+        );
         setStudents(studentIds);
       } catch (error) {
         console.error("Error fetching students:", error);
@@ -121,7 +130,7 @@ const AiSummary = () => {
         setLoading(false);
       }
     };
-  
+
     fetchStudents();
   }, []);
 
@@ -129,7 +138,9 @@ const AiSummary = () => {
   const handleStudentClick = async (studentId: string) => {
     setSelectedStudent(studentId);
     try {
-      const response = await fetch(`http://127.0.0.1:8000/students/${studentId}/conversation_titles`);
+      const response = await fetch(
+        `http://127.0.0.1:8000/summary/students/${studentId}/conversation_titles`
+      );
       if (!response.ok) throw new Error("Failed to fetch conversation titles");
       const data = await response.json();
       console.log("Conversation titles:", data); // Debug log
@@ -144,11 +155,11 @@ const AiSummary = () => {
   // Fetch conversation details when a title is clicked
   const handleConversationClick = async (titleId: string) => {
     if (!selectedStudent) return;
-    
+
     setConversationLoading(true);
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/students/${selectedStudent}/conversations/${titleId}/details`
+        `http://127.0.0.1:8000/summary/students/${selectedStudent}/conversations/${titleId}/details`
       );
       if (!response.ok) throw new Error("Failed to fetch conversation details");
       const data = await response.json();
@@ -233,7 +244,9 @@ const AiSummary = () => {
             {filteredClasses.map((classInfo) => (
               <li
                 key={classInfo.class_id}
-                className={`${styles.classItem} ${selectedClass === classInfo.class_id ? styles.active : ""}`}
+                className={`${styles.classItem} ${
+                  selectedClass === classInfo.class_id ? styles.active : ""
+                }`}
                 onClick={() => handleClassClick(classInfo.class_id)}
               >
                 {classInfo.class_name}
@@ -250,7 +263,9 @@ const AiSummary = () => {
               {students.map((student) => (
                 <li
                   key={student}
-                  className={`${styles.studentItem} ${selectedStudent === student ? styles.active : ""}`}
+                  className={`${styles.studentItem} ${
+                    selectedStudent === student ? styles.active : ""
+                  }`}
                   onClick={() => handleStudentClick(student)}
                 >
                   {student}
@@ -267,7 +282,9 @@ const AiSummary = () => {
           {selectedClass ? CLASS_NAMES[selectedClass] : "Class Analysis"}
         </h1>
         <span className={styles.studentCount}>
-          {selectedClass ? `${students.length} students` : `${classes.length} classes`}
+          {selectedClass
+            ? `${students.length} students`
+            : `${classes.length} classes`}
         </span>
 
         {selectedStudent ? (
@@ -275,14 +292,19 @@ const AiSummary = () => {
             <h3 className={styles.studentName}>{selectedStudent}</h3>
 
             {/* Conversation Titles */}
+            <h4 style={{ marginTop: "1rem", marginBottom: "1rem" }}>
+              Conversations
+            </h4>
             <div className={styles.conversationList}>
-              <h4>Conversations</h4>
               {conversationTitles.length > 0 ? (
+                conversationTitles.map((title, index) => (
                 conversationTitles.map((title, index) => (
                   <button
                     key={`${title}-${index}`} // Ensures uniqueness
                     className={`${styles.conversationButton} ${
-                      selectedConversation?.title_id === title ? styles.active : ""
+                      selectedConversation?.title_id === title
+                        ? styles.active
+                        : ""
                     }`}
                     onClick={() => handleConversationClick(title)}
                   >
@@ -328,7 +350,7 @@ const AiSummary = () => {
           </div>
         ) : (
           <p className={styles.noSelection}>
-            {selectedClass 
+            {selectedClass
               ? "Select a student to view their conversations."
               : "Select a class to view its students."}
           </p>

@@ -18,6 +18,62 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
+.divider {
+  background-color: #c4bebe;
+  width: 100%;
+  margin: 1rem;
+  margin-left: 0px;
+  margin-right: 0px;
+}
+
+.btnGroup {
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+}
+
+.classDropdown {
+  background-color: white;
+  border: 1px solid #c4bebe;
+  color: #000000;
+  width: 5rem;
+  height: 2rem;
+  font-size: small;
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 0.2rem; /* Adjust padding to prevent overflow */
+  box-sizing: border-box; /* Ensures padding and border fit inside width/height */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.newChatBtn {
+  background-color: white;
+  border: 1px solid #c4bebe;
+  color: #000000;
+  width: 5rem;
+  height: 2rem;
+  font-size: small;
+  text-align: center;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 0.2rem; /* Adjust padding to prevent overflow */
+  box-sizing: border-box; /* Ensures padding and border fit inside width/height */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+}
+
+.newChatBtn:hover {
+  background-color: #c4bebe;
+}
+
 /* Chat message container takes full available height */
 .chatMessage {
   flex-grow: 1;
@@ -38,7 +94,7 @@
   width: 1.5rem;
   height: 1.5rem;
   border-radius: 50%;
-  background-color: gray;
+  background-color: white;
   margin-right: 1rem;
   overflow: hidden;
 }
@@ -127,6 +183,11 @@
 /* Placeholder */
 .chatInput::placeholder {
   color: #aaa;
+}
+
+.chatInput:disabled {
+  cursor: not-allowed; 
+  opacity: 0.1;
 }
 
 /* Send button */

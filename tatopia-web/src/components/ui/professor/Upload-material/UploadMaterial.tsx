@@ -12,9 +12,19 @@ interface FileItem {
   file?: File;
 }
 
+interface Class {
+  class_id: string;
+  class_name: string;
+  description: string;
+  prof_id: string;
+  students: string[]; // List of student IDs
+  materials: string[]; // List of material IDs
+}
+
 const UploadMaterial = () => {
   const [selectedFiles, setSelectedFiles] = useState<FileItem[]>([]);
-  const [selectedWeek, setSelectedWeek] = useState("Week 1");
+  const [selectedClass, setSelectedClass] = useState("");
+  const [classes, setClasses] = useState<Class[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const uploadQueue = useRef<FileItem[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -46,6 +56,60 @@ const UploadMaterial = () => {
     }
   };
 
+  // Load in professor's classes
+  useEffect(() => {
+    const loadClasses = async () => {
+      try {
+        // Fetch user details
+        const meResponse = await fetch("http://localhost:8000/auth/me", {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+        });
+
+        if (!meResponse.ok) throw new Error("Failed to fetch user data.");
+        const meData = await meResponse.json();
+        const username = meData.username;
+
+        const profResponse = await fetch(
+          `http://localhost:8000/mongo_db/professors/username/${username}`,
+          {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+          }
+        );
+
+        if (!profResponse.ok) throw new Error("Failed to fetch prof object.");
+
+        const profData = await profResponse.json();
+        const profID = profData.prof_id;
+
+        const classesResponse = await fetch(
+          `http://localhost:8000/mongo_db/professors/${profID}/classes`,
+          {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+          }
+        );
+
+        if (!classesResponse.ok) throw new Error("Failed to fetch classes.");
+
+        const classesData = await classesResponse.json();
+
+        setClasses(classesData);
+        if (classesData.length > 0) {
+          setSelectedClass(classesData[0].class_id); // Set the first class as selected
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    loadClasses();
+  }, []);
+
   // Background upload process
   useEffect(() => {
     if (!uploading) return;
@@ -73,39 +137,38 @@ const UploadMaterial = () => {
         if (!username) throw new Error("Invalid user data: missing username.");
 
         const uuid = crypto.randomUUID();
+        const materialId = `${fileItem.name}_${uuid}`;
 
         // Upload file to S3
         const formDataS3 = new FormData();
         formDataS3.append("file", fileItem.file);
-        formDataS3.append("file_name", `${fileItem.name}_${uuid}`);
+        formDataS3.append("file_name", `${materialId}`);
         formDataS3.append(
           "file_extension",
           fileItem.file.name.split(".").pop() || ""
         );
-        formDataS3.append("folder", `${username}/${selectedWeek}`);
+        formDataS3.append("folder", `${username}/${selectedClass}`);
         formDataS3.append("collect_name", `${username}`);
 
-        const responseS3 = await fetch(
-          "http://localhost:8000/upload_material/",
-          {
-            method: "POST",
-            body: formDataS3,
-            credentials: "include",
-          }
-        );
+        const responseS3 = await fetch("http://localhost:8000/wasabi/", {
+          method: "POST",
+          body: formDataS3,
+          credentials: "include",
+        });
 
         if (!responseS3.ok)
           throw new Error(`Failed to upload ${fileItem.name} to S3.`);
 
         // Upload metadata to MongoDB
         const formDataMongo = {
-          material_ID: `${fileItem.name}_${uuid}`,
+          material_id: `${materialId}`,
           original_name: `${fileItem.name}`,
           qdrant_collection_name: `${username}`,
+          s3_path: `${username}/${selectedClass}`,
         };
 
         const responseMongo = await fetch(
-          "http://localhost:8000/chiron_db/materials/",
+          "http://localhost:8000/mongo_db/materials/",
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -116,6 +179,20 @@ const UploadMaterial = () => {
 
         if (!responseMongo.ok)
           throw new Error(`Failed to upload ${fileItem.name} metadata.`);
+
+        // Update materials in classes collection in MongoDB
+        const updateClassResponse = await fetch(
+          `http://localhost:8000/mongo_db/classes/${selectedClass}/materials`,
+          {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ material_id: `${materialId}` }),
+            credentials: "include",
+          }
+        );
+
+        if (!updateClassResponse.ok)
+          throw new Error(`Failed to update class materials.`);
 
         console.log(`Uploaded ${fileItem.name} successfully!`);
       } catch (error) {
@@ -213,17 +290,16 @@ const UploadMaterial = () => {
       <div className="right-panel">
         <h2 className="upload-title">Upload new material</h2>
 
-        {/* ✅ Week Selection Dropdown */}
-        <label className="input-label">Week</label>
+        {/* ✅ Class Selection Dropdown */}
+        <label className="input-label">Class</label>
         <select
           className="dropdown"
-          value={selectedWeek}
-          onChange={(e) => setSelectedWeek(e.target.value)}
+          value={selectedClass}
+          onChange={(e) => setSelectedClass(e.target.value)}
         >
-          {Array.from({ length: 15 }, (_, i) => `Week ${i + 1}`).map((week) => (
-            <option key={week}>{week}</option>
+          {classes.map((c) => (
+            <option key={c.class_name}>{c.class_name}</option>
           ))}
-          <option>Finals</option>
         </select>
 
         {/* ✅ File Drop Area */}

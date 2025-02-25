@@ -304,8 +304,8 @@
   background: #f8fafc;
   border-radius: 8px;
   border: 1px solid #e5e7eb;
-  max-height: 800px;  /* Fixed height to show ~10 items */
-  overflow-y: auto;  /* Enable vertical scrolling */
+  max-height: 800px; /* Fixed height to show ~10 items */
+  overflow-y: auto; /* Enable vertical scrolling */
 }
 
 .conversationList h4 {
@@ -313,7 +313,7 @@
   font-size: 1rem;
   font-weight: 600;
   margin-bottom: 1rem;
-  position: sticky;  /* Keep the header visible */
+  position: sticky; /* Keep the header visible */
   top: 0;
   background: #f8fafc;
   padding-bottom: 10px;
@@ -372,7 +372,7 @@
 
 /* Add a subtle fade effect at the bottom of the list */
 .conversationList::after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: 0;
   left: 0;
@@ -432,7 +432,7 @@
 
 .loadingContainer p {
   margin-top: 16px;
-  color: #066545;  
+  color: #066545;
   font-size: 0.875rem;
 }
 

@@ -3,8 +3,8 @@
 import React from "react";
 
 import HomePage from "@/components/ui/common/landing-page/HomePage";
-import AiSummary from "@/components/ui/professor/ai_summary/AiSummary";
+
+// TODO: WRAP main page.tsx with <AuthProvider>
 export default function Page() {
-  //return <HomePage />;
-   return <AiSummary />;
+  return <HomePage />;
 }

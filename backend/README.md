@@ -28,9 +28,12 @@ python -m pip install --upgrade pip setuptools wheel
 # Run the application
 uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 ```
+
 # how can we make the terminations to unwanted gate
-lsof -i :8000 
+
+lsof -i :8000
 kill -9 <ID>
+
 # Extract and store embeddings in local vector storage
 
 Send a POST request to the `/add_pdf_to_storage` endpoint with the AddPDFRequest body structure (models folder)
@@ -98,7 +101,7 @@ backend/
 │   │   └── tools.py                # Langchain tools
 │   ├── models/                     # Pydantic models for request/response
 │   │   ├── __init__.py
-│   │   └── chatbot_model.py
+│   │   └── chatbot_models.py
 │   ├── core/                       # Configuration and constants
 │   │   └── settings.py
 │   └── utils/                      # Helper functions, middleware

@@ -1,4 +1,3 @@
-import * as React from 'react';
 import { createStore, Plugin, PluginFunctions } from '@react-pdf-viewer/core';
 
 interface StoreProps {
@@ -9,9 +8,9 @@ interface JumpToPagePlugin extends Plugin {
     jumpToPage(pageIndex: number): void;
 }
 
-const jumpToPagePlugin = (): JumpToPagePlugin => {
-    const store = React.useMemo(() => createStore<StoreProps>(), []);
+const store = createStore<StoreProps>();
 
+const jumpToPagePlugin = (): JumpToPagePlugin => {
     return {
         install: (pluginFunctions: PluginFunctions) => {
             store.update('jumpToPage', pluginFunctions.jumpToPage);

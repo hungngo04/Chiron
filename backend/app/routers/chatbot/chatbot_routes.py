@@ -5,7 +5,7 @@ from typing import List
 
 from langgraph.graph import MessagesState
 
-from app.models.chatbot_model import (
+from app.models.chatbot_models import (
     ChatRequest, 
     ChatResponse, 
     ChatGeneration, 

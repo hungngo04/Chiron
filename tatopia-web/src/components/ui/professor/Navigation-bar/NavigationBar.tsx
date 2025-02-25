@@ -52,7 +52,8 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
           icon: "📚",
           path: "/professor/upload-material",
         },
-        { name: "AI Chatbot", icon: "🤖", path: "/professor/ai-chatbot" },
+        // { name: "AI Chatbot", icon: "🤖", path: "/professor/ai-chatbot" },
+        { name: "AI Summary", icon: "📰", path: "/professor/ai-summary" },
       ],
     },
     // {

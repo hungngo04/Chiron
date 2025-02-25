@@ -1,3 +1,7 @@
 from fastapi import APIRouter, HTTPException, Depends
 
-chiron_db_router = APIRouter(prefix="/chiron_db", tags=["Chiron DB"])
+# FILE FOR PUTTING COMMON ROUTES
+auth_router = APIRouter(prefix="/auth", tags=["Authentication"])
+mongo_db_router = APIRouter(prefix="/mongo_db", tags=["Mongo DB"])
+object_storage_router = APIRouter(prefix="/wasabi", tags=["Wasabi"])
+summary_router = APIRouter(prefix="/wasabi", tags=["PDF Management"])

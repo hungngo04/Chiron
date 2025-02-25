@@ -28,10 +28,10 @@ def load_pdf(file_path: str) -> tuple[List[Document], List[Document]]:
         export_type=ExportType.DOC_CHUNKS,
     )
 
-    original_pages = original_text_loader.lazy_load()
+    # original_pages = original_text_loader.lazy_load()
     semantic_pages = semantic_loader.lazy_load()
 
-    print("------ Original Pages: ------ \n", original_pages)
+    # print("------ Original Pages: ------ \n", original_pages)
     print("------ Semantic Pages: ------ \n", semantic_pages)
 
     all_chunks = []
@@ -44,7 +44,7 @@ def load_pdf(file_path: str) -> tuple[List[Document], List[Document]]:
             )
         )
 
-    return all_chunks, original_pages
+    return all_chunks
 
 def handle_tool_error(state) -> dict:
     error = state.get("error")

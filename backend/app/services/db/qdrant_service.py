@@ -15,9 +15,9 @@ from qdrant_client.http.models import Distance, VectorParams
 
 from app.core.config import root_path
 from app.services.chat.utils.helper import load_pdf
-from app.models.qdrant_model import AddPDFRequest
-from app.models.db_models import Material
-from app.routers.common.material_routes import create_material
+from app.models.qdrant_models import AddPDFRequest
+from app.models.mongodb_models import Material
+from app.routers.db.mongodb.material_routes import create_material
 
 logger = logging.getLogger(__name__)
 
@@ -43,6 +43,7 @@ async def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
         embed_model = request.embed_model # embed_model = text-embedding-3-small
         collect_name = request.collect_name # collect_name = test_docs
         file_path = request.file_path # file_path = root_path + /qdrant_storage
+        file_name = request.file_name
 
         # Initialize embeddings
         # embeddings = OpenAIEmbeddings(model=embed_model)
@@ -57,21 +58,12 @@ async def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
         qdclient.create_collection(collect_name)
 
         # Load and process PDF pages
-        pages, original_pages = load_pdf(file_path)
-        if not pages or not original_pages:
+        pages = load_pdf(file_path)
+        if not pages:
             raise ValueError("Failed to load the PDF document. Please check the file path or contents.")
 
         # Add pages to the Qdrant collection
         qdclient.add_to_collection(collect_name, dense_embeddings, pages)
-
-        # Add original pages to the MongoDB collection
-        new_material = Material(
-            material_ID=str(uuid4()), # placeholder for now
-            original_pages=original_pages,
-            qdrant_collection_name=collect_name
-        )
-        
-        asyncio.create_task(create_material(new_material))
 
         return f"PDF '{file_path}' added to collection '{collect_name}' successfully."
     
