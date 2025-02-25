@@ -5,18 +5,11 @@ import Image from "next/image";
 import ReactMarkdown from "react-markdown";
 import PuffLoader from "react-spinners/PuffLoader";
 import "./ChatBox.css";
-
-export interface ChatMessage {
-  id: string | number;
-  role: "student" | "ai";
-  name: string;
-  time: string;
-  text: string;
-}
+import { ChatMessage, ClassType } from "../ChatTypes";
 
 interface ChatBoxProps {
   messages: ChatMessage[];
-  onSendMessage: (message: string) => Promise<void>;
+  onSendMessage: (message: string, selectedClass: string) => Promise<void>;
   onSourceClick: (source: number) => void;
   onNewChat: () => void;
 }
@@ -48,15 +41,17 @@ const ParagraphRenderer: React.FC<ParagraphRendererProps> = ({
           .map((s) => s.trim())
           .map((s) => Number(s));
         sources.forEach((source, idx) => {
-          processedNodes.push(
-            <button
-              key={`source-${match.index}-${idx}`}
-              onClick={() => onSourceClick(source)}
-              className="source-button"
-            >
-              [Source {source}]
-            </button>
-          );
+          if (match) {
+            processedNodes.push(
+              <button
+                key={`source-${match.index}-${idx}`}
+                onClick={() => onSourceClick(source)}
+                className="source-button"
+              >
+                [Source {source}]
+              </button>
+            );
+          }
         });
         lastIndex = regex.lastIndex;
       }
@@ -77,10 +72,61 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   onSourceClick,
   onNewChat,
 }) => {
+  const [selectedClass, setSelectedClass] = useState<string>(""); // Default class
+  const [classes, setClasses] = useState<ClassType[]>([]);
+  const [loadingClasses, setLoadingClasses] = useState<boolean>(true);
   const [inputMessage, setInputMessage] = useState("");
   const [isWaiting, setIsWaiting] = useState(false);
   const chatBoxRef = useRef<HTMLDivElement>(null);
   const lastMessageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const fetchClasses = async () => {
+      try {
+        // 🔹 Step 1: Get the student's username
+        const userResponse = await fetch("http://localhost:8000/auth/me", {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+        });
+
+        if (!userResponse.ok) {
+          throw new Error("Failed to fetch user details.");
+        }
+
+        const userData = await userResponse.json();
+        const studentUsername = userData.username;
+
+        // 🔹 Step 2: Get the student's enrolled classes
+        const classResponse = await fetch(
+          `http://localhost:8000/mongo_db/compound/class_list/student/${studentUsername}`,
+          {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+          }
+        );
+
+        if (!classResponse.ok) {
+          throw new Error("Failed to fetch student classes.");
+        }
+
+        const classData: ClassType[] = await classResponse.json();
+        setClasses(classData);
+
+        // Set default selected class (first class in the list)
+        if (classData.length > 0) {
+          setSelectedClass(classData[0].class_id);
+        }
+      } catch (err) {
+        console.error("Error fetching classes:", err);
+      } finally {
+        setLoadingClasses(false);
+      }
+    };
+
+    fetchClasses();
+  }, []);
 
   useEffect(() => {
     lastMessageRef.current?.scrollIntoView({
@@ -94,7 +140,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
       setInputMessage("");
       setIsWaiting(true);
       try {
-        await onSendMessage(inputMessage);
+        await onSendMessage(inputMessage, selectedClass);
       } catch (error) {
         console.error("Error sending message:", error);
       }
@@ -109,14 +155,29 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           <button className="newChatBtn" onClick={onNewChat}>
             New Chat
           </button>
-          <select className="classDropdown">
-            <option value="class1">Class 1</option>
-            <option value="class2">Class 2</option>
-            <option value="class3">Class 3</option>
-          </select>
+          {loadingClasses ? (
+            <p>Loading classes...</p>
+          ) : (
+            <select
+              className="classDropdown"
+              value={selectedClass}
+              onChange={(e) => setSelectedClass(e.target.value)}
+            >
+              {classes.length === 0 ? (
+                <option disabled>No classes available</option>
+              ) : (
+                classes.map((c) => (
+                  <option key={c.class_id} value={c.class_id}>
+                    {c.class_name}
+                  </option>
+                ))
+              )}
+            </select>
+          )}
         </div>
         <div className="divider"></div>
       </div>
+
       <div className="chatMessage">
         {messages.map((message, index) => (
           <div

@@ -36,6 +36,13 @@ async def read_class(class_id: str):
         return class_
     raise HTTPException(status_code=404, detail="Class not found")
 
+@mongo_db_router.get("/classes/name/{class_name}", response_model=Class)
+async def read_class_name(class_name: str):
+    class_ = await mongodb.db["class"].find_one({"class_name": class_name})
+    if class_ is not None:
+        return class_
+    raise HTTPException(status_code=404, detail="Class not found")
+
 @mongo_db_router.put("/classes/{class_id}", response_model=Class)
 async def update_class(class_id: str, class_: Class):
     updated_result = await mongodb.db["classes"].update_one({"class_id": class_id}, {"$set": class_.dict()})
