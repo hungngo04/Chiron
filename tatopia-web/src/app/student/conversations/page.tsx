@@ -7,25 +7,18 @@ import styles from "./page.module.css";
 import { useRouter } from "next/navigation";
 
 // Chat Interface based on the backend model
-interface Chat {
+interface ChatMetadata {
+  title: string;
   thread_id: string;
   student_id: string;
-  date_created: string;
   class_id: string;
-  has_messages: boolean;
-  messages: ChatMessage[];
 }
 
 // Define ChatMessage structure
-interface ChatMessage {
-  sender: string;
-  content: string;
-  timestamp: string;
-}
 
 const StudentConversations = () => {
   const [isSidebarVisible, setSidebarVisible] = useState(true);
-  const [chats, setChats] = useState<Chat[]>([]);
+  const [chats, setChats] = useState<ChatMetadata[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
@@ -50,7 +43,7 @@ const StudentConversations = () => {
           throw new Error("Failed to fetch chats");
         }
 
-        const data: Chat[] = await response.json(); // Typecast response to Chat[]
+        const data: ChatMetadata[] = await response.json(); // Typecast response to Chat[]
         setChats(data);
       } catch (err) {
         if (err instanceof Error) {
@@ -98,8 +91,7 @@ const StudentConversations = () => {
                 chats.map((chat, index) => (
                   <ChatCard
                     key={index}
-                    chatId={chat.thread_id} // Use thread_id as chatId
-                    chatName={chat.class_id} // Assuming class_id is used to identify the chat topic
+                    chatName={chat.title} // Assuming class_id is used to identify the chat topic
                     threadId={chat.thread_id} // Use thread_id for thread reference
                     onClick={handleChatClick}
                   />
