@@ -61,14 +61,24 @@ const ChatWithDocs: React.FC = () => {
    * The isNewChat flag is read from sessionStorage so that refreshes of a new chat page won't try to fetch data.
    */
   useEffect(() => {
+    // If we already have a chatThreadId, do nothing.
+    if (chatThreadId) return;
+  
     const chatIdFromUrl = searchParams.get("chatId");
-    if (chatIdFromUrl && !chatThreadId) {
+    if (!chatIdFromUrl) {
+      const newChatId = crypto.randomUUID();
+      setChatThreadId(newChatId);
+      router.replace(`?chatId=${newChatId}`);
+      // We do not run setState again here 
+      // because we only do this once when there's no chatThreadId
+    } else {
+      // If we do have a chatId, set it once.
       setChatThreadId(chatIdFromUrl);
-      const newFlag = sessionStorage.getItem("isNewChat") === "true";
-      setIsNewChat(newFlag);
     }
-  }, [searchParams, chatThreadId]);
-
+    
+    // Since chatThreadId is now set, this won't repeat.
+  }, [searchParams, chatThreadId, router]);
+  
   /**
    * Fetch chat data if we have a valid chatThreadId and this chat is not marked as new.
    * If the chat doesn't exist (404), we log that it's a new chat and simply return.
@@ -213,7 +223,7 @@ const ChatWithDocs: React.FC = () => {
                   createResponse.statusText
                 );
               } else {
-                console.log("Chat created successfully");
+                
               }
             } else if (chatResponse.ok) {
               // Append messages to the existing chat
