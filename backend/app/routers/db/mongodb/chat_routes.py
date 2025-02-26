@@ -1,5 +1,6 @@
 from fastapi import HTTPException, Request, Depends
 from typing import List
+from pydantic import BaseModel
 
 from app.routers.common.common_routes import mongo_db_router
 from app.models.mongodb_models import Chat, ChatMessage
@@ -52,7 +53,15 @@ async def delete_chat(chat_id: str):
         return
     raise HTTPException(status_code=404, detail="Chat not found5")
 
-@mongo_db_router.get("/chats_all", response_model=List[Chat])
+
+# Define a new response model with only the required fields
+class ChatMetadata(BaseModel):
+    title: str
+    thread_id: str
+    student_id: str
+    class_id: str
+    
+@mongo_db_router.get("/chats_all", response_model=List[ChatMetadata])
 async def get_chats_by_student(request: Request, user: dict = Depends(get_current_user)):
     username = user.get("username")
 
@@ -64,8 +73,17 @@ async def get_chats_by_student(request: Request, user: dict = Depends(get_curren
 
     student_id = student_record["student_id"]
 
-    # Retrieve chats where the student is listed
-    chats = await mongodb.db["chats"].find({"student_id": student_id}).to_list(None)
+    # Define projection to return only the required fields
+    projection = {
+        "_id": 0,          # Exclude MongoDB's default _id field
+        "title": 1,
+        "thread_id": 1,
+        "student_id": 1,
+        "class_id": 1
+    }
+
+    # Retrieve chats where the student is listed, returning only projected fields
+    chats = await mongodb.db["chats"].find({"student_id": student_id}, projection).to_list(None)
 
     if chats:
         return chats

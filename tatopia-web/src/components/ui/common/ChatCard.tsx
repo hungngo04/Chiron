@@ -2,7 +2,6 @@ import React from "react";
 import styles from "./ChatCard.module.css";
 
 interface ChatCardProps {
-  chatId: string;
   chatName: string;
   threadId: string;
   onClick?: (threadId: string) => void;
