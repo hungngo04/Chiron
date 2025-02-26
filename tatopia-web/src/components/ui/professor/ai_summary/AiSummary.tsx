@@ -43,11 +43,6 @@ interface ConversationDetails {
   questions: string[];
 }
 
-const CLASS_NAMES: { [key: string]: string } = {
-  "123": "CSCI 307",
-  abc: "CSCI 204",
-};
-
 const AiSummary = () => {
   const [classes, setClasses] = useState<ClassInfo[]>([]);
   const [selectedClass, setSelectedClass] = useState<string | null>(null);
@@ -62,20 +57,19 @@ const AiSummary = () => {
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedTerm, setSelectedTerm] = useState('');
 
-  // Fetch classes first
+  // Fetch classes for the logged-in professor
   useEffect(() => {
     const fetchClasses = async () => {
       try {
-        const response = await fetch("http://127.0.0.1:8000/summary/classes");
+        const profUsername = "prof_username_placeholder"; // Replace with actual logic to get the logged-in professor's username
+        const response = await fetch(`http://127.0.0.1:8000/compound/class_list/${profUsername}`);
         if (!response.ok) throw new Error("Failed to fetch classes");
         const data = await response.json();
         // Map class_ids to include class names
-        const classesWithNames = data.classes.map(
-          (c: { class_id: string }) => ({
-            class_id: c.class_id,
-            class_name: CLASS_NAMES[c.class_id] || c.class_id,
-          })
-        );
+        const classesWithNames = data.map((c: { class_id: string, class_name: string }) => ({
+          class_id: c.class_id,
+          class_name: c.class_name,
+        }));
         setClasses(classesWithNames);
       } catch (error) {
         console.error("Error fetching classes:", error);
@@ -279,7 +273,7 @@ const AiSummary = () => {
       {/* Main Content */}
       <div className={styles.mainContent}>
         <h1 className={styles.heading}>
-          {selectedClass ? CLASS_NAMES[selectedClass] : "Class Analysis"}
+          {selectedClass ? classes.find(c => c.class_id === selectedClass)?.class_name : "Class Analysis"}
         </h1>
         <span className={styles.studentCount}>
           {selectedClass
