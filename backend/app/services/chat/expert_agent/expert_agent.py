@@ -57,7 +57,7 @@ class ExpertAgent(BaseAgent):
         return numbered_msg
 
     def handle(self, state: CustomMessageState) -> Command[Literal["supervisor"]]:
-        logger.debug(f"{self.agent_name} handling new message state.")
+        logger.info(f"{self.agent_name} handling new message state.")
 
         conversations = [SystemMessage(self.system_prompt)]
 
@@ -96,7 +96,9 @@ class ExpertAgent(BaseAgent):
 
         conversations = self._remove_system_message(conversations)
 
-        if self.agent_name == "application_procedural_agent" or self.agent_name == "analysis_reasoning_agent":
+        regeneration_attempts = state.get("regeneration_attempts", 0)
+
+        if self.agent_name in ["creation_synthesis_agent"]: 
             goto = "hint_only_evaluator"
         else:
             goto = END
@@ -104,7 +106,8 @@ class ExpertAgent(BaseAgent):
         return Command(
             update={
                 "messages": conversations, 
-                "previous_agent": self.agent_name
+                "previous_agent": self.agent_name,
+                "regeneration_attempts": regeneration_attempts
             },
             goto=goto # TODO - Hung: Return to END for now. Later, define a clear node to return to.
         )

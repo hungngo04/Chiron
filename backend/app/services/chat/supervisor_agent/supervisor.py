@@ -61,7 +61,8 @@ class SupervisorAgent:
         # Combine our system prompt with the conversation
         messages = [
             {"role": "system", "content": self.system_prompt},
-        ] + state["messages"]
+            state["messages"][-1]
+        ]
 
         # Invoke the LLM with the required structured output
         try:
