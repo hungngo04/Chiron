@@ -6,6 +6,8 @@ import ReactMarkdown from "react-markdown";
 import PuffLoader from "react-spinners/PuffLoader";
 import "./ChatBox.css";
 import { ChatMessage, ClassType } from "../ChatTypes";
+import rehypeHighlight from "rehype-highlight";
+import "highlight.js/styles/xcode.css";
 
 interface ChatBoxProps {
   messages: ChatMessage[];
@@ -48,7 +50,7 @@ const ParagraphRenderer: React.FC<ParagraphRendererProps> = ({
                 onClick={() => onSourceClick(source)}
                 className="source-button"
               >
-                [Source {source}]
+                {source}
               </button>
             );
           }
@@ -97,7 +99,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         const userData = await userResponse.json();
         const studentUsername = userData.username;
 
-        // 🔹 Step 2: Get the student's enrolled classes
+        // Step 2: Get the student's enrolled classes
         const classResponse = await fetch(
           `http://localhost:8000/mongo_db/compound/class_list/student/${studentUsername}`,
           {
@@ -211,24 +213,40 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               </div>
             </div>
             <div className="messageText">
-              <ReactMarkdown
-                components={{
-                  p: ({ children, ...props }) => (
-                    <ParagraphRenderer {...props} onSourceClick={onSourceClick}>
-                      {children}
+            <ReactMarkdown
+              className="markdown"
+              rehypePlugins={[rehypeHighlight]}
+              components={{
+                p: ({ children, ...props }) => (
+                  <ParagraphRenderer {...props} onSourceClick={onSourceClick}>
+                    {children}
+                  </ParagraphRenderer>
+                ),
+                li: (props) => (
+                  <li {...props}>
+                    <ParagraphRenderer onSourceClick={onSourceClick}>
+                      {props.children}
                     </ParagraphRenderer>
-                  ),
-                  li: (props) => (
-                    <li {...props}>
-                      <ParagraphRenderer onSourceClick={onSourceClick}>
-                        {props.children}
-                      </ParagraphRenderer>
-                    </li>
-                  ),
-                }}
-              >
-                {message.text}
-              </ReactMarkdown>
+                  </li>
+                ),
+                code({ node, inline, className, children, ...props }) {
+                  const match = /language-(\w+)/.exec(className || "");
+                  return !inline && match ? (
+                    <pre className="hljs">
+                      <code className={className} {...props}>
+                        {children}
+                      </code>
+                    </pre>
+                  ) : (
+                    <code className="hljs" {...props}>
+                      {children}
+                    </code>
+                  );
+                },
+              }}
+            >
+              {message.text}
+            </ReactMarkdown>
             </div>
           </div>
         ))}
