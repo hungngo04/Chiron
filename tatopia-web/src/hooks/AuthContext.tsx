@@ -1,3 +1,5 @@
+"use client";
+
 import React, { createContext, useState, useEffect, useContext } from "react";
 
 // TODO: WRAP main page.tsx with <AuthProvider>
@@ -43,54 +45,43 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       // Fetch from API if localStorage is empty
       const fetchUserData = async () => {
         try {
-          const meResponse = await fetch("http://localhost:8000/auth/me", {
+          // Use the /auth/me endpoint to get current user info
+          const meResponse = await fetch("/auth/me", {
             method: "GET",
             headers: { "Content-Type": "application/json" },
             credentials: "include",
           });
 
-          if (!meResponse.ok) throw new Error("Failed to fetch user data.");
-          const meData = await meResponse.json();
-          const { username, role } = meData;
-
-          let userData = null;
-          if (role === "professor") {
-            const profResponse = await fetch(
-              `http://localhost:8000/mongo_db/professors/username/${username}`,
-              {
-                method: "GET",
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-              }
-            );
-            if (!profResponse.ok)
-              throw new Error("Failed to fetch professor data.");
-            userData = await profResponse.json();
-          } else if (role === "student") {
-            const studentResponse = await fetch(
-              `http://localhost:8000/mongo_db/students/username/${username}`,
-              {
-                method: "GET",
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-              }
-            );
-            if (!studentResponse.ok)
-              throw new Error("Failed to fetch student data.");
-            userData = await studentResponse.json();
+          if (!meResponse.ok) {
+            console.log("Not logged in or session expired");
+            return;
           }
-
-          if (userData) {
-            setRole(role);
-            setUsername(username);
-            setUserId(userData.prof_id || userData.student_id);
-
-            localStorage.setItem("role", role);
-            localStorage.setItem("username", username);
-            localStorage.setItem(
-              "userId",
-              userData.prof_id || userData.student_id
-            );
+          
+          const userData = await meResponse.json();
+          
+          if (userData && userData.username && userData.role) {
+            // Get the user ID based on role
+            let userIdResponse;
+            if (userData.role === "professor") {
+              userIdResponse = await fetch(`/mongo_db/professors/username/${userData.username}`);
+            } else if (userData.role === "student") {
+              userIdResponse = await fetch(`/mongo_db/students/username/${userData.username}`);
+            }
+            
+            if (userIdResponse && userIdResponse.ok) {
+              const userDetails = await userIdResponse.json();
+              const userId = userData.role === "professor" ? userDetails.prof_id : userDetails.student_id;
+              
+              // Set the auth state
+              setRole(userData.role);
+              setUsername(userData.username);
+              setUserId(userId);
+              
+              // Store in localStorage
+              localStorage.setItem("role", userData.role);
+              localStorage.setItem("username", userData.username);
+              localStorage.setItem("userId", userId);
+            }
           }
         } catch (error) {
           console.error("⚠️ Error fetching user data:", error);

@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter, Roboto, Archivo } from "next/font/google";
 import "./globals.css";
 import { LoadingProvider } from "../components/ui/common/landing-page/contexts/LoadingContext"; // Import LoadingProvider
+import { AuthProvider } from "../hooks/AuthContext"; // Import AuthProvider
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -47,12 +48,11 @@ export default function RootLayout({
       <body
         className={`${archivo.variable} ${geistSans.variable} ${geistMono.variable} ${inter.variable} ${roboto.variable}`}
       >
-        {/* Wrap the entire app with LoadingProvider */}
         <GoogleOAuthProvider clientId="169478335965-5n38ids5r3kpv0enp2lemo8chervfjld.apps.googleusercontent.com">
           <LoadingProvider>
-            {" "}
-            {/* Added LoadingProvider here */}
-            {children}
+            <AuthProvider>
+              {children}
+            </AuthProvider>
           </LoadingProvider>
         </GoogleOAuthProvider>
       </body>

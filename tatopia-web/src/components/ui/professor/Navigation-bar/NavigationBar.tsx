@@ -27,7 +27,7 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
       // Call the FastAPI logout endpoint
       const response = await fetch("http://localhost:8000/auth/logout", {
         method: "POST",
-        credentials: "include", // 🔥 Ensures cookies are sent with the request
+        credentials: "include", // Ensures cookies are sent with the request
       });
 
       if (response.ok) {
@@ -54,6 +54,12 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
         },
         // { name: "AI Chatbot", icon: "🤖", path: "/professor/ai-chatbot" },
         { name: "AI Summary", icon: "📰", path: "/professor/ai-summary" },
+      ],
+    },
+    {
+      title: "CLASS MANAGEMENT",
+      items: [
+        { name: "Manage", icon: "🛠️", path: "/professor/class-management" },
       ],
     },
     // {

@@ -9,7 +9,6 @@ import Tooltip from '@mui/material/Tooltip';
 import Dialog from '@mui/material/Dialog';
 import DialogContent from '@mui/material/DialogContent';
 
-
 /*
 from this will wil parse the id of the student and then we will fetch the data of the student from the backend
 
@@ -30,7 +29,6 @@ Sample:
   ]
 */
 
-
 interface ClassInfo {
   class_id: string;
   class_name: string;
@@ -46,7 +44,7 @@ interface ConversationDetails {
 const AiSummary = () => {
   const [classes, setClasses] = useState<ClassInfo[]>([]);
   const [selectedClass, setSelectedClass] = useState<string | null>(null);
-  const [students, setStudents] = useState<string[]>([]);
+  const [students, setStudents] = useState<Array<{student_id: string, student_name: string}>>([]);
   const [selectedStudent, setSelectedStudent] = useState<string | null>(null);
   const [conversationTitles, setConversationTitles] = useState<string[]>([]);
   const [selectedConversation, setSelectedConversation] =
@@ -56,20 +54,58 @@ const AiSummary = () => {
   const [conversationLoading, setConversationLoading] = useState(false);
   const [openDialog, setOpenDialog] = useState(false);
   const [selectedTerm, setSelectedTerm] = useState('');
+  const [professorUsername, setProfessorUsername] = useState<string | null>(null);
+
+  // Fetch professor information
+  const fetchProfessorInfo = async () => {
+    try {
+      const response = await fetch('http://localhost:8000/auth/me', {
+        method: 'GET',
+        credentials: 'include', // Ensures cookies are sent
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+      
+      if (!response.ok) {
+        console.warn(`Failed to fetch professor info: ${response.status}`);
+        return null;
+      }
+      
+      return await response.json();
+    } catch (error) {
+      console.error('Error fetching professor info:', error);
+      return null;
+    }
+  };
 
   // Fetch classes for the logged-in professor
   useEffect(() => {
-    const fetchClasses = async () => {
+    const fetchData = async () => {
+      setLoading(true);
+      
+      // First get professor info
+      const professorData = await fetchProfessorInfo();
+      if (!professorData || !professorData.username) {
+        console.warn("Professor not authenticated or data not available");
+        setLoading(false);
+        return;
+      }
+      
+      setProfessorUsername(professorData.username);
+      
       try {
-        const profUsername = "prof_username_placeholder"; // Replace with actual logic to get the logged-in professor's username
-        const response = await fetch(`http://127.0.0.1:8000/compound/class_list/${profUsername}`);
+        // Use the professor username to fetch their classes
+        const response = await fetch(`http://localhost:8000/mongo_db/compound/class_list/prof/${professorData.username}`);
         if (!response.ok) throw new Error("Failed to fetch classes");
         const data = await response.json();
-        // Map class_ids to include class names
+        
+        // Map data to the expected format
         const classesWithNames = data.map((c: { class_id: string, class_name: string }) => ({
           class_id: c.class_id,
           class_name: c.class_name,
         }));
+        
         setClasses(classesWithNames);
       } catch (error) {
         console.error("Error fetching classes:", error);
@@ -79,7 +115,7 @@ const AiSummary = () => {
       }
     };
 
-    fetchClasses();
+    fetchData();
   }, []);
 
   // Fetch students when a class is selected
@@ -88,52 +124,39 @@ const AiSummary = () => {
     setSelectedStudent(null);
     setConversationTitles([]);
     setSelectedConversation(null);
-
+  
     try {
+      // Use the compound endpoint that requires professor username and class ID
+      if (!professorUsername) {
+        console.error("Professor username not available");
+        return;
+      }
+      
       const response = await fetch(
-        `http://127.0.0.1:8000/summary/classes/${classId}/students`
+        `http://localhost:8000/mongo_db/compound/student_list/${professorUsername}/${classId}`
       );
+      
       if (!response.ok) throw new Error("Failed to fetch students");
-      const data = await response.json();
-      const studentIds = data.students.map(
-        (student: { student_id: string }) => student.student_id
-      );
-      setStudents(studentIds);
+      const studentsData = await response.json();
+      
+      // Store the complete student objects with both ID and name
+      setStudents(studentsData.map((student: any) => ({
+        student_id: student.student_id,
+        student_name: student.student_name || student.username || student.student_id
+      })));
+      
     } catch (error) {
       console.error("Error fetching students:", error);
       setStudents([]);
     }
   };
 
-  // Fetch unique student IDs from the chats collection
-  useEffect(() => {
-    const fetchStudents = async () => {
-      try {
-        const response = await fetch("http://127.0.0.1:8000/summary/students");
-        if (!response.ok) throw new Error("Failed to fetch students");
-        const data = await response.json();
-        // Extract student_ids from the response
-        const studentIds = data.students.map(
-          (student: { student_id: string }) => student.student_id
-        );
-        setStudents(studentIds);
-      } catch (error) {
-        console.error("Error fetching students:", error);
-        setStudents([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchStudents();
-  }, []);
-
   // Fetch conversation titles when a student is selected
-  const handleStudentClick = async (studentId: string) => {
-    setSelectedStudent(studentId);
+  const handleStudentClick = async (student_id: string) => {
+    setSelectedStudent(student_id);
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/summary/students/${studentId}/conversation_titles`
+        `http://localhost:8000/mongo_db/students/${student_id}/conversation_titles`
       );
       if (!response.ok) throw new Error("Failed to fetch conversation titles");
       const data = await response.json();
@@ -153,7 +176,7 @@ const AiSummary = () => {
     setConversationLoading(true);
     try {
       const response = await fetch(
-        `http://127.0.0.1:8000/summary/students/${selectedStudent}/conversations/${titleId}/details`
+        `http://localhost:8000/mongo_db/students/${selectedStudent}/conversations/${titleId}/details`
       );
       if (!response.ok) throw new Error("Failed to fetch conversation details");
       const data = await response.json();
@@ -256,13 +279,13 @@ const AiSummary = () => {
             <ul className={styles.studentList}>
               {students.map((student) => (
                 <li
-                  key={student}
+                  key={student.student_id}
                   className={`${styles.studentItem} ${
-                    selectedStudent === student ? styles.active : ""
+                    selectedStudent === student.student_id ? styles.active : ""
                   }`}
-                  onClick={() => handleStudentClick(student)}
+                  onClick={() => handleStudentClick(student.student_id)}
                 >
-                  {student}
+                  {student.student_name}
                 </li>
               ))}
             </ul>
@@ -283,7 +306,9 @@ const AiSummary = () => {
 
         {selectedStudent ? (
           <div className={styles.studentCard}>
-            <h3 className={styles.studentName}>{selectedStudent}</h3>
+            <h3 className={styles.studentName}>
+              {students.find(student => student.student_id === selectedStudent)?.student_name}
+            </h3>
 
             {/* Conversation Titles */}
             <h4 style={{ marginTop: "1rem", marginBottom: "1rem" }}>
@@ -291,52 +316,52 @@ const AiSummary = () => {
             </h4>
             <div className={styles.conversationList}>
               {conversationTitles.length > 0 ? (
-                conversationTitles.map((title, index) => (
-                  <button
-                    key={`${title}-${index}`}
-                    className={`${styles.conversationButton} ${
-                      selectedConversation?.title_id === title
-                        ? styles.active
-                        : ""
-                    }`}
-                    onClick={() => handleConversationClick(title)}
-                  >
-                    {title}
-                  </button>
-                ))
+          conversationTitles.map((title, index) => (
+            <button
+              key={`${title}-${index}`}
+              className={`${styles.conversationButton} ${
+                selectedConversation?.title_id === title
+            ? styles.active
+            : ""
+              }`}
+              onClick={() => handleConversationClick(title)}
+            >
+              {title}
+            </button>
+          ))
               ) : (
-                <p>No conversations found for this student</p>
+          <p>No conversations found for this student</p>
               )}
             </div>
 
             {/* Conversation Details */}
             {conversationLoading ? (
               <div className={styles.loadingContainer}>
-                <PulseLoader
-                  color="#01b67a"
-                  loading={true}
-                  size={15}
-                  speedMultiplier={0.8}
-                />
-                <p>Loading conversation details...</p>
+          <PulseLoader
+            color="#01b67a"
+            loading={true}
+            size={15}
+            speedMultiplier={0.8}
+          />
+          <p>Loading conversation details...</p>
               </div>
             ) : selectedConversation && (
               <div className={styles.summaryBox}>
-                <h4>Conversation Summary</h4>
-                <div className={styles.summaryContent}>
-                  {renderFormattedText(selectedConversation.summary)}
-                </div>
+          <h4>Conversation Summary</h4>
+          <div className={styles.summaryContent}>
+            {renderFormattedText(selectedConversation.summary)}
+          </div>
 
-                {selectedConversation.questions.length > 0 && (
-                  <div className={styles.highlightBox}>
-                    <h4>Questions Asked</h4>
-                    {selectedConversation.questions.map((question, index) => (
-                      <div key={index} className={styles.highlight}>
-                        {renderFormattedText(question)}
-                      </div>
-                    ))}
-                  </div>
-                )}
+          {selectedConversation.questions.length > 0 && (
+            <div className={styles.highlightBox}>
+              <h4>Questions Asked</h4>
+              {selectedConversation.questions.map((question, index) => (
+                <div key={index} className={styles.highlight}>
+            {renderFormattedText(question)}
+                </div>
+              ))}
+            </div>
+          )}
               </div>
             )}
           </div>
