@@ -4,7 +4,7 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
 export async function sendChatMessage(
   message: string,
-  thread_id: string
+  thread_id: string,
 ): Promise<ChatResponse> {
   const response = await fetch(`${API_URL}/chat/`, {
     method: "POST",
@@ -98,6 +98,34 @@ export async function createChat(
   } catch (error) {
     console.error("Error creating chat:", error);
     return null; // ✅ Return `null` instead of a broken promise
+  }
+}
+
+/**
+ * Gets the Qdrant collection name for a class ID.
+ * @param classId The ID of the class
+ * @returns The Qdrant collection name or null if there was an error
+ */
+export async function getQdrantCollectionName(classId: string): Promise<string | null> {
+  try {
+    const response = await fetch(
+      `http://localhost:8000/mongo_db/compound/qdrant_collection/${classId}`,
+      {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Failed to get collection name: ${response.status} ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return data.collection_name;
+  } catch (error) {
+    console.error("Error fetching Qdrant collection name:", error);
+    return null;
   }
 }
 

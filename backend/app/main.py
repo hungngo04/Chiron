@@ -7,6 +7,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from app.core.database import connect_to_mongo, close_mongo_connection
 from app.routers.chatbot import chatbot_routes
 from app.routers.common import common_routes
+from app.routers.file_storage import file_routes
 import app.routers.common.auth_routes
 import app.routers.common.summary_routes
 import app.routers.db.mongodb.student_routes
@@ -18,6 +19,7 @@ import app.routers.db.mongodb.class_routes
 import app.routers.db.mongodb.student_characteristic_routes
 import app.routers.db.mongodb.compound_routes
 import app.routers.db.s3_routes
+import app.routers.file_storage.file_routes
 
 app = FastAPI(
     title="TATopia backend",
@@ -51,6 +53,7 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["Content-Disposition", "Content-Length", "Content-Range"],
 )
 
 # ✅ Enable GZip Compression for Faster Transfers
@@ -68,7 +71,7 @@ app.include_router(common_routes.auth_router)
 app.include_router(common_routes.mongo_db_router)
 app.include_router(common_routes.summary_router)
 app.include_router(common_routes.object_storage_router)
-
+app.include_router(file_routes.file_loader_router)
 
 @app.get("/")
 async def root():

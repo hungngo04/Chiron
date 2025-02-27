@@ -60,15 +60,6 @@ mongo_checkpointer = MongoDBSaver(mongodb_client)
 memory = MemorySaver()
 app = builder.compile(checkpointer=mongo_checkpointer)
 
-# Test the state history
-# TODO - URGENT: Dynamic config values
-# config = {
-#     "configurable": {
-#         "student_id": "3442 587242",
-#         "thread_id": "02b78c47-a50b-4176-97bc-10722f7786d5",
-#     }
-# }   
-
 # last_state = app.get_state(config)
 # # messages = last_state.get("messages", [])
 # print("State messages: ", last_state.values['messages'])

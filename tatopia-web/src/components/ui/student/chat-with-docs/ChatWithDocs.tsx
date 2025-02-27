@@ -48,6 +48,10 @@ const ChatWithDocs: React.FC = () => {
   const [pageBboxes, setPageBboxes] = useState<PageBbox[][]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const [pdfBlobUrl, setPdfBlobUrl] = useState<string | null>(null);
+  const [pdfLoading, setPdfLoading] = useState<boolean>(true);
+  const [pdfError, setPdfError] = useState<string | null>(null);
+
   // Track highlight areas for the PDF
   const [highlightAreas, setHighlightAreas] = useState<
     Array<{
@@ -71,6 +75,8 @@ const ChatWithDocs: React.FC = () => {
   // UI state flags
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isSending, setIsSending] = useState<boolean>(false);
+
+  const [pdfUrl, setPdfUrl] = useState(null);
 
   /**
    * On mount, parse `chatId` from the URL or create a new one if missing.
@@ -348,7 +354,7 @@ const ChatWithDocs: React.FC = () => {
       ) : (
         <div className={styles.pdfViewer}>
           <PDFViewer
-            fileUrl="/materials/CS204S25- Lecture 4 - OOPs continues --  Recursion to come.pdf"
+            fileUrl="http://localhost:8000/file_loader/CS204S25- Lecture 6 - Recursion Continues.pptx_16a7c61a-7c2b-486d-8af7-cfa4e4851dd8_7884ee8b-9921-4995-b630-0aac2933aca3.pdf"
             toolResultsContent={null}
             pageJumpNumber={pageJumpNumber}
             jumpTrigger={jumpTrigger}

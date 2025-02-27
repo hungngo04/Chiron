@@ -62,6 +62,9 @@ class ExpertAgent(BaseAgent):
         conversations = [SystemMessage(self.system_prompt)]
         conversations.extend(state["messages"])
 
+        print(" ---- Message state ---- \n\n", state)
+        qdrant_collection_name = state.get('qdrant_collection_name')
+
         # Forcing tool calls to search in the documents
         response = self._invoke_llm(conversations, is_tool_calls=True)
 

@@ -2,7 +2,8 @@ import logging
 import os
 import json
 
-from langchain_core.tools import tool
+from langchain_core.tools import tool, InjectedToolArg
+from langchain_core.runnables import RunnableConfig
 from langchain_voyageai import VoyageAIEmbeddings
 from langchain_qdrant import QdrantVectorStore, RetrievalMode
 
@@ -13,7 +14,7 @@ from app.core.config import root_path
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 
 @tool
-def similarity_search_tool(query: str, collect_name: str = "test_docs") -> list:
+def similarity_search_tool(query: str, runnable_config: RunnableConfig) -> list:
     """
     Perform a similarity search for the given query using a PDF-based knowledge base.
 
@@ -35,10 +36,12 @@ def similarity_search_tool(query: str, collect_name: str = "test_docs") -> list:
             model="voyage-3-large"
         )
 
+        qdrant_collection_name = runnable_config["metadata"]["qdrant_collection_name"]
+
         qdclient = QDClient("https://14c45e7d-8915-4ddf-9c53-a5505ed60ba9.europe-west3-0.gcp.cloud.qdrant.io", APIKeySettings().qdrant_api)
         vector_store = QdrantVectorStore(
             client=qdclient.client,
-            collection_name="test_docs", # TODO - Hung: Pull from the database
+            collection_name=qdrant_collection_name,
             embedding=dense_embeddings,
             retrieval_mode=RetrievalMode.DENSE,
         )

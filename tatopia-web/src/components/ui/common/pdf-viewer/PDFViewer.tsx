@@ -164,6 +164,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
       >
         <Viewer
           fileUrl={fileUrl}
+          withCredentials={true}
           pageLayout={pageLayout}
           defaultScale={scale}
           plugins={[

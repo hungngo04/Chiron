@@ -7,3 +7,5 @@ class CustomMessageState(TypedDict):
     messages: Annotated[List[AnyMessage], add_messages]
     previous_agent: str
     regeneration_attempts: int
+    qdrant_collection_name: str
+    
