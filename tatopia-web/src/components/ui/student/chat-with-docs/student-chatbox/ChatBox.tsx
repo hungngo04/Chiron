@@ -79,6 +79,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   const [loadingClasses, setLoadingClasses] = useState<boolean>(true);
   const [inputMessage, setInputMessage] = useState("");
   const [isWaiting, setIsWaiting] = useState(false);
+  const [showClassDropdown, setShowClassDropdown] = useState(true);
   const chatBoxRef = useRef<HTMLDivElement>(null);
   const lastMessageRef = useRef<HTMLDivElement>(null);
 
@@ -147,19 +148,23 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         console.error("Error sending message:", error);
       }
       setIsWaiting(false);
+      setShowClassDropdown(false);
     }
+  };
+
+  const handleNewChat = () => {
+    onNewChat();
+    setShowClassDropdown(true); // 🔹 Show dropdown when starting a new chat
   };
 
   return (
     <div className="chatBoxContainer" ref={chatBoxRef}>
       <div className="chatBoxBtn">
         <div className="btnGroup">
-          <button className="newChatBtn" onClick={onNewChat}>
+          <button className="newChatBtn" onClick={handleNewChat}>
             New Chat
           </button>
-          {loadingClasses ? (
-            <p>Loading classes...</p>
-          ) : (
+          {showClassDropdown && !loadingClasses && (
             <select
               className="classDropdown"
               value={selectedClass}

@@ -6,6 +6,7 @@ import "./styles/Navigation.css";
 const navItems = [
   { label: "Home", path: "/" },
   { label: "Login", path: "/login" },
+  { label: "Student Register ", path: "/student/register" }
 ];
 
 const Navigation = () => {

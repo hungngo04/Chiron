@@ -7,7 +7,7 @@ interface ChatCardProps {
   onClick?: (threadId: string) => void;
 }
 
-const ChatCard: React.FC<ChatCardProps> = ({ threadId, onClick }) => {
+const ChatCard: React.FC<ChatCardProps> = ({ chatName, threadId, onClick }) => {
   return (
     <div
       className={styles.courseCard}
@@ -15,7 +15,7 @@ const ChatCard: React.FC<ChatCardProps> = ({ threadId, onClick }) => {
       style={{ cursor: "pointer" }}
     >
       <div className={styles.courseName}>
-        <h4>{threadId}</h4>
+        <h4>{chatName}</h4>
       </div>
     </div>
   );

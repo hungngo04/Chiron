@@ -25,6 +25,7 @@ async def read_professor_username(username: str):
         return professor
     raise HTTPException(status_code=404, detail="Professor not found")
 
+# TODO: Remove this when not in use (replaced by compound route)
 @mongo_db_router.get("/professors/{prof_id}/classes", response_model=List[Class])
 async def read_professor_classes(prof_id: str):
     classes_cursor = mongodb.db["classes"].find({"prof_id": prof_id})
@@ -50,3 +51,12 @@ async def delete_professor(prof_id: str):
     if delete_result.deleted_count == 1:
         return
     raise HTTPException(status_code=404, detail="Professor not found")
+
+# TODO: Need to change this if expanding to other schools
+@mongo_db_router.get("/professors/admin/all", response_model=List[Professor])
+async def get_all_professors():
+    # Fetch all professors
+    professors_cursor = mongodb.db["professors"].find({}) 
+    professors_list = await professors_cursor.to_list(length=None)
+    
+    return professors_list

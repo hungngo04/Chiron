@@ -1,4 +1,5 @@
 from fastapi import HTTPException
+from typing import List
 
 from app.routers.common.common_routes import mongo_db_router
 from app.models.mongodb_models import Student
@@ -6,12 +7,26 @@ from app.core.database import mongodb
 
 @mongo_db_router.post("/students/", response_model=Student)
 async def create_student(student: Student):
-    existing_student = await mongodb.db["students"].find_one({"student_id": student.student_id})
+    # Check if a student with the same student_id, username, or email exists
+    existing_student = await mongodb.db["students"].find_one({
+        "$or": [
+            {"student_id": student.student_id},
+            {"username": student.username},
+            {"email": student.email}
+        ]
+    })
+
     if existing_student:
-        raise HTTPException(status_code=400, detail="Student already exists")
+        raise HTTPException(status_code=400, detail="A student with this ID, username, or email already exists")
+
+    # Insert the new student into the database
     new_student = await mongodb.db["students"].insert_one(student.dict())
+    
+    # Retrieve the newly created student
     created_student = await mongodb.db["students"].find_one({"_id": new_student.inserted_id})
+
     return created_student
+
 
 @mongo_db_router.get("/students/{student_id}", response_model=Student)
 async def read_student(student_id: str):
@@ -41,3 +56,15 @@ async def delete_student(student_id: str):
     if delete_result.deleted_count == 1:
         return
     raise HTTPException(status_code=404, detail="Student not found")
+
+
+# TODO: Need to change this if expanding to other schools
+@mongo_db_router.get("/students/admin/all", response_model=List[Student])
+async def get_all_students():
+    # Fetch all students
+    students_cursor = mongodb.db["students"].find({}) 
+    students_list = await students_cursor.to_list(length=None)
+    
+    return students_list
+    
+    
