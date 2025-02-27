@@ -21,6 +21,7 @@ import {
   fetchChat,
   createChat,
   appendMessageToChat,
+  getQdrantCollectionName
 } from "./ChatWithDocs.api";
 
 import { extractPageBboxes } from "./ChatWithDocs.helpers";
@@ -47,10 +48,6 @@ const ChatWithDocs: React.FC = () => {
   const [jumpTrigger, setJumpTrigger] = useState<number>(1);
   const [pageBboxes, setPageBboxes] = useState<PageBbox[][]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const [pdfBlobUrl, setPdfBlobUrl] = useState<string | null>(null);
-  const [pdfLoading, setPdfLoading] = useState<boolean>(true);
-  const [pdfError, setPdfError] = useState<string | null>(null);
 
   // Track highlight areas for the PDF
   const [highlightAreas, setHighlightAreas] = useState<
@@ -185,6 +182,12 @@ const ChatWithDocs: React.FC = () => {
       setErrorMessage(null);
       setIsSending(true);
 
+
+      console.log(selectedClass, "Class")
+      // Get QDrant collection name for context retrieval
+      let qdrant_collection_name = await getQdrantCollectionName(selectedClass) || "default_collection_name";
+      console.log("QDrant collection name: ", qdrant_collection_name)
+
       // 1. Optimistically append student's message to chat
       const studentMessage: ChatMessage = {
         id: Date.now(),
@@ -199,7 +202,8 @@ const ChatWithDocs: React.FC = () => {
         // 2. Call the AI service
         const responseData: ChatResponse = await sendChatMessage(
           message,
-          chatThreadId
+          chatThreadId,
+          qdrant_collection_name
         );
 
         // 3. If we have an AI response, update local state

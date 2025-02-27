@@ -87,14 +87,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
   const { jumpToPage } = jumpToPagePluginInstance;
 
   // Initialize the default layout plugin with a custom toolbar and search configuration.
-  const defaultLayoutPluginInstance = defaultLayoutPlugin({
-    toolbarPlugin: {
-      searchPlugin: {
-        enableShortcuts: false,
-        keyword: toolResultsContent || [],
-      },
-    },
-  });
+  const defaultLayoutPluginInstance = defaultLayoutPlugin({});
 
   // Extract toolbar methods and search instance from the default layout plugin.
   const { activateTab } = defaultLayoutPluginInstance;
@@ -138,14 +131,6 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
   };
 
   /* --------------------------- React Hooks --------------------------- */
-
-  // Update search keywords when toolResultsContent changes.
-  React.useEffect(() => {
-    if (toolResultsContent) {
-      activateTab(0);
-    }
-  }, [toolResultsContent, activateTab]);
-
   // Watch for changes in page jump parameters and trigger a jump.
   React.useEffect(() => {
     jumpToPage(pageJumpNumber);
