@@ -4,13 +4,13 @@ import styles from "./AuthLogin.module.css";
 
 const AuthLogin: React.FC = () => {
   const router = useRouter();
-  const [role, setRole] = useState<"student" | "professor">("student");
+  const [role, setRole] = useState<"student" | "professor" | "admin">("student");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleRoleChange = (newRole: "student" | "professor") => {
+  const handleRoleChange = (newRole: "student" | "professor" | "admin") => {
     setRole(newRole);
   };
 
@@ -67,6 +67,14 @@ const AuthLogin: React.FC = () => {
             onClick={() => handleRoleChange("professor")}
           >
             Professor
+          </button>
+          <button
+            className={`${styles.roleButton} ${
+              role === "admin" ? styles.activeRole : ""
+            }`}
+            onClick={() => handleRoleChange("admin")}
+          >
+            Admin
           </button>
         </div>
 

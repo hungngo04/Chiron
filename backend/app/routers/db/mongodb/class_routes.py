@@ -1,5 +1,6 @@
 from fastapi import HTTPException
 from pydantic import BaseModel
+from typing import List
 
 from app.routers.common.common_routes import mongo_db_router
 from app.models.mongodb_models import Class
@@ -84,3 +85,14 @@ async def add_material_to_class(class_id: str, material_update: MaterialUpdateRe
         return updated_class
 
     raise HTTPException(status_code=500, detail="Failed to update class materials")
+
+# TODO: Need to change this if expanding to other schools
+@mongo_db_router.get("/classes/admin/all", response_model=List[Class])
+async def get_all_classes():
+    # Fetch all classes
+    classes_cursor = mongodb.db["classes"].find({}) 
+    classes_list = await classes_cursor.to_list(length=None)
+    
+    return classes_list
+    
+    

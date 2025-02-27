@@ -57,6 +57,7 @@ const UploadMaterial = () => {
   };
 
   // Load in professor's classes
+  // TODO: Replace these with compound routes
   useEffect(() => {
     const loadClasses = async () => {
       try {

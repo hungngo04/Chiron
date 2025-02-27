@@ -15,11 +15,9 @@ async def get_user(username: str, role: str) -> Optional[dict]:
         user = await mongodb.db["students"].find_one({"username": username})
     elif role == "professor":
         user = await mongodb.db["professors"].find_one({"username": username})
+    elif role == "admin":
+        user = await mongodb.db["admins"].find_one({"username": username})
         
     if user:
         return user
     return None
-
-def verify_password(plain_password: str, hashed_password: str) -> bool:
-    """Verify password hash"""
-    return pwd_context.verify(plain_password, hashed_password)
