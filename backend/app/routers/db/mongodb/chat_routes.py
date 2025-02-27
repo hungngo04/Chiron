@@ -13,6 +13,7 @@ async def create_chat(chat: Chat):
     created_chat = await mongodb.db["chats"].find_one({"_id": new_chat.inserted_id})
     return created_chat
 
+# TODO: Change these to make it clearer. Maybe use /chats/id/...
 @mongo_db_router.get("/chats/{chat_id}", response_model=Chat)
 async def read_chat(chat_id: str):
     chat = await mongodb.db["chats"].find_one({"thread_id": chat_id})

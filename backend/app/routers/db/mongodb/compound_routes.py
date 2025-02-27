@@ -1,5 +1,6 @@
 from fastapi import HTTPException, Request, Depends
 from typing import List
+from pydantic import BaseModel
 
 from app.routers.common.common_routes import mongo_db_router
 from app.models.mongodb_models import Student
@@ -134,3 +135,77 @@ async def get_qdrant_collection_name(class_id: str):
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error retrieving professor name: {str(e)}")
     
+
+# ADMIN endpoints
+
+# To assign students to classes (and vice versa)
+class StudentClassRequest(BaseModel):
+    student_usernames: List[str]
+    class_id: str
+
+@mongo_db_router.put("/compound/admin/assign-students")
+async def assign_students_to_class(request: StudentClassRequest):
+    # Fetch class from MongoDB
+    student_class = await mongodb.db["classes"].find_one({"class_id": request.class_id})
+    if not student_class:
+        raise HTTPException(status_code=404, detail="Class not found")
+
+    student_ids = []
+    
+    for username in request.student_usernames:
+        # Fetch each student from MongoDB
+        student = await mongodb.db["students"].find_one({"username": username})
+        if not student:
+            raise HTTPException(status_code=404, detail=f"Student {username} not found")
+
+        student_id = student["student_id"]
+        student_ids.append(student_id)
+
+        # Update student document: Add class_id to student's classes array if not already present
+        if request.class_id not in student["classes"]:
+            await mongodb.db["students"].update_one(
+                {"username": username},
+                {"$push": {"classes": request.class_id}}
+            )
+
+    # Update class document: Add student_ids to class's students array (avoid duplicates)
+    await mongodb.db["classes"].update_one(
+        {"class_id": request.class_id},
+        {"$addToSet": {"students": {"$each": student_ids}}}  # Prevent duplicate student entries
+    )
+
+    return {"message": f"{len(request.student_usernames)} students successfully assigned to class"}
+
+# To assign professors to classes (and vice versa)
+class ProfessorClassRequest(BaseModel):
+    professor_username: str
+    class_id: str
+
+@mongo_db_router.put("/compound/admin/assign-professor")
+async def assign_professor_class(request: ProfessorClassRequest):
+    # Fetch professor from MongoDB
+    professor = await mongodb.db["professors"].find_one({"username": request.professor_username})
+    if not professor:
+        raise HTTPException(status_code=404, detail="Professor not found")
+    
+    # Fetch class from MongoDB
+    student_class = await mongodb.db["classes"].find_one({"class_id": request.class_id})
+    if not student_class:
+        raise HTTPException(status_code=404, detail="Class not found")
+    
+    prof_id = professor["prof_id"]
+    
+    # Update professor document: Add class_id to professor's classes array if not already present
+    if request.class_id not in professor["classes"]:
+        await mongodb.db["professors"].update_one(
+            {"username": request.professor_username},
+            {"$push": {"classes": request.class_id}}
+        )
+    
+    # Update class document: Set professor_id in class (assuming one professor per class)
+    await mongodb.db["classes"].update_one(
+        {"class_id": request.class_id},
+        {"$set": {"prof_id": prof_id}}
+    )
+        
+    return {"message": "Professor successfully assigned to class"}

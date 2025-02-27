@@ -3,11 +3,12 @@ from fastapi import APIRouter, HTTPException, Depends, Response
 from uuid import uuid4
 
 from app.models.auth_models import LoginRequest, RegisterRequest
-from app.models.mongodb_models import Student, Professor
+from app.models.mongodb_models import Student, Professor, Admin
 from app.services.db.auth_db_service import get_user
 from app.middlewares.auth import hash_password, verify_password, create_access_token, require_role, get_current_user, validate_registration
 from app.routers.db.mongodb.student_routes import create_student
 from app.routers.db.mongodb.prof_routes import create_professor
+from app.routers.db.mongodb.admin_routes import create_admin
 from app.routers.common.common_routes import auth_router
 
 ACCESS_TOKEN_EXPIRE_MINUTES = 120
@@ -40,9 +41,9 @@ async def logout(response: Response):
     response.delete_cookie("access_token")
     return {"message": "Logged out"}
 
-# User Registration (ADMIN ONLY) ===================================
-@auth_router.post("/register")
-async def register(register_request: RegisterRequest):
+# Student registration
+@auth_router.post("/register_student")
+async def register_student(register_request: RegisterRequest):
     # Validate registration data
     await validate_registration(register_request.username, register_request.password, register_request.role)
     
@@ -60,8 +61,22 @@ async def register(register_request: RegisterRequest):
         
         # Call create_student with the Student model
         user = await create_student(student=new_student)
-        
-    elif register_request.role.lower() == "professor":
+    
+    if not user:
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to create user"
+        )
+
+    return {"message": "student user registered successfully"}
+
+# Professor registration
+@auth_router.post("/register_professor")
+async def register(register_request: RegisterRequest, user: dict = Depends(require_role(["admin"]))):
+    # Validate registration data
+    await validate_registration(register_request.username, register_request.password, register_request.role)
+    
+    if register_request.role.lower() == "professor":
         new_professor = Professor(
             prof_id=str(uuid4()),
             username=register_request.username,
@@ -80,10 +95,35 @@ async def register(register_request: RegisterRequest):
             detail="Failed to create user"
         )
 
+    return {"message": "professor user registered successfully"}
+
+# Endpoint to register admin
+@auth_router.post("/register_admin")
+async def register_admin(register_request: RegisterRequest, user: dict = Depends(require_role(["admin"]))):
+    # Validate registration data
+    await validate_registration(register_request.username, register_request.password, register_request.role)
+    
+    if register_request.role.lower() == "admin":
+        new_admin = Admin(
+            admin_id=str(uuid4()),
+            username=register_request.username,
+            password=hash_password(register_request.password),
+            role=register_request.role,
+        )
+        
+        user = await create_admin(admin=new_admin)
+    
+    if not user:
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to create user"
+        )
+
     return {"message": "user registered successfully"}
 
+
 # Admin Dashboard Route
-@auth_router.get("/admin")
+@auth_router.get("/admin-test")
 async def admin_dashboard(user: dict = Depends(require_role(["admin"]))):
     return {"message": "Welcome, Admin!", "user": user}
 

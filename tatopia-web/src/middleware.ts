@@ -11,7 +11,7 @@ interface UserPayload extends JWTPayload {
 
 // Define role-protected routes
 const roleProtectedRoutes: Record<string, string[]> = {
-  "/admin": ["admin"],
+  // "/admin": ["admin"],
   "/professor": ["admin", "professor"],
   "/professor/dashboard": ["admin", "professor"],
   "/professor/ai-chatbot": ["admin", "professor"],
@@ -64,7 +64,7 @@ export async function middleware(req: NextRequest) {
 // Apply middleware to protected routes
 export const config = {
   matcher: [
-    "/admin",
+    // "/admin",
     "/professor",
     "/professor/dashboard",
     "/professor/ai-chatbot",
