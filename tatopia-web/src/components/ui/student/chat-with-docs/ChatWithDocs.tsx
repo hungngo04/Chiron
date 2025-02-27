@@ -3,17 +3,29 @@
 import React, { useState, useCallback, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import styles from "./ChatWithDocs.module.css";
+
 import PDFViewer from "../../common/pdf-viewer/PDFViewer";
 import ChatBox from "./student-chatbox/ChatBox";
-import { ChatMessage, ChatResponse, PageBbox, Bbox } from "./ChatTypes";
+
+import {
+  BackendChatMessage,
+  ChatMessage,
+  ChatResponse,
+  PageBbox,
+  Bbox,
+  ToolResult,
+} from "./ChatTypes";
+
 import {
   sendChatMessage,
   fetchChat,
   createChat,
   appendMessageToChat,
 } from "./ChatWithDocs.api";
+
 import { extractPageBboxes } from "./ChatWithDocs.helpers";
 
+/** Initial AI greeting message */
 const INITIAL_MESSAGES: ChatMessage[] = [
   {
     id: 2,
@@ -27,12 +39,16 @@ const INITIAL_MESSAGES: ChatMessage[] = [
 const ChatWithDocs: React.FC = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
+
   const [chatThreadId, setChatThreadId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>(INITIAL_MESSAGES);
+
   const [pageJumpNumber, setPageJumpNumber] = useState<number>(0);
   const [jumpTrigger, setJumpTrigger] = useState<number>(1);
   const [pageBboxes, setPageBboxes] = useState<PageBbox[][]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Track highlight areas for the PDF
   const [highlightAreas, setHighlightAreas] = useState<
     Array<{
       pageIndex: number;
@@ -42,64 +58,84 @@ const ChatWithDocs: React.FC = () => {
       height: number;
     }>
   >([]);
+
+  // Store the current PDF size for bounding box calculations
   const [pdfSize, setPdfSize] = useState<{ width: number; height: number }>({
     width: 720,
     height: 540,
   });
-  // Flag indicating whether this chat has not been persisted to the backend.
+
+  // Flag indicating whether this chat has not yet been persisted to the backend
   const [isNewChat, setIsNewChat] = useState<boolean>(false);
 
-  /**
-   * On mount, extract chatThreadId from the URL (if available) and initialize isNewChat.
-   * The isNewChat flag is read from sessionStorage so that refreshes of a new chat page won't try to fetch data.
-   */
-  useEffect(() => {
-    const chatIdFromUrl = searchParams.get("chatId");
-    if (chatIdFromUrl && !chatThreadId) {
-      setChatThreadId(chatIdFromUrl);
-      const newFlag = sessionStorage.getItem("isNewChat") === "true";
-      setIsNewChat(newFlag);
-    }
-  }, [searchParams, chatThreadId]);
+  // UI state flags
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isSending, setIsSending] = useState<boolean>(false);
 
   /**
-   * Fetch chat data if we have a valid chatThreadId and this chat is not marked as new.
-   * If the chat doesn't exist (404), we log that it's a new chat and simply return.
+   * On mount, parse `chatId` from the URL or create a new one if missing.
+   */
+  useEffect(() => {
+    if (chatThreadId) return;
+
+    const chatIdFromUrl = searchParams.get("chatId");
+    if (!chatIdFromUrl) {
+      const newChatId = crypto.randomUUID();
+      setChatThreadId(newChatId);
+      router.replace(`?chatId=${newChatId}`);
+      setIsNewChat(true);
+      sessionStorage.setItem("isNewChat", "true");
+    } else {
+      setChatThreadId(chatIdFromUrl);
+      // Check session storage to see if it’s a newly created (unsaved) chat
+      const isNew = sessionStorage.getItem("isNewChat") === "true";
+      setIsNewChat(isNew);
+    }
+  }, [searchParams, chatThreadId, router]);
+
+  /**
+   * Fetch existing chat data if `chatThreadId` is present and the chat is not new.
    */
   useEffect(() => {
     if (!chatThreadId || isNewChat) return;
 
     const fetchChatData = async () => {
       try {
+        setIsLoading(true);
         const response = await fetchChat(chatThreadId);
+
         if (response.status === 404) {
-          console.log(
-            "No existing chat found. Likely a new chat. Waiting for the first message to create the chat."
-          );
+          // Chat not found. Possibly a new chat or invalid ID.
+          // We can silently ignore or display a message if needed.
           return;
         }
+
         if (!response.ok) {
-          console.error("Failed to fetch chat data:", response.statusText);
+          setErrorMessage("Unable to fetch chat data. Please try again later.");
           return;
         }
+
         const chatData = await response.json();
-        console.log(chatData);
         const mappedMessages: ChatMessage[] = chatData.messages.map(
-          (item: any, index: number) => ({
-            id: item.index || index,
+          (item: BackendChatMessage, index: number) => ({
+            id: index,
             role: item.role,
             name: item.agent_name || "Student",
-            time: new Date(item.updated_at).toLocaleTimeString(undefined, {
-              hour: "2-digit",
-              minute: "2-digit",
-              hour12: true,
-            }),
+            time: item.updated_at
+              ? new Date(item.updated_at).toLocaleTimeString(undefined, {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: true,
+                })
+              : "N/A",
             text: item.text,
           })
         );
         setMessages(mappedMessages);
       } catch (error) {
-        console.error("Error fetching chat data:", error);
+        setErrorMessage("Error fetching chat data. Please try again later.");
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -107,7 +143,8 @@ const ChatWithDocs: React.FC = () => {
   }, [chatThreadId, isNewChat]);
 
   /**
-   * Converts a bounding box from PDF coordinates to percentage values relative to the PDF size.
+   * Convert absolute PDF bounding box coordinates to
+   * percentage-based coordinates relative to the PDF viewer.
    */
   const convertHighlightAreaToPercentage = (
     bbox: Bbox,
@@ -126,18 +163,23 @@ const ChatWithDocs: React.FC = () => {
   };
 
   /**
-   * Handles sending a chat message.
-   * It updates local state immediately and sends the message to the backend.
-   * On a successful response, it appends the AI reply and persists the conversation.
-   * Once the chat is persisted, we clear the "new chat" flag.
+   * Sends a message to the AI/chat backend.
+   * - Optimistically updates local state with the student's message.
+   * - Fetches the AI response and updates local state.
+   * - Ensures the chat is persisted to MongoDB (create if new, otherwise append).
    */
   const handleSendMessage = useCallback(
-    async (message: string) => {
+    async (message: string, selectedClass: string) => {
       if (!chatThreadId) return;
+      if (!message.trim()) {
+        // ignore empty messages
+        return;
+      }
 
       setErrorMessage(null);
+      setIsSending(true);
 
-      // Append student message locally
+      // 1. Optimistically append student's message to chat
       const studentMessage: ChatMessage = {
         id: Date.now(),
         role: "student",
@@ -148,10 +190,13 @@ const ChatWithDocs: React.FC = () => {
       setMessages((prev) => [...prev, studentMessage]);
 
       try {
+        // 2. Call the AI service
         const responseData: ChatResponse = await sendChatMessage(
           message,
           chatThreadId
         );
+
+        // 3. If we have an AI response, update local state
         if (responseData.response) {
           const aiMessage: ChatMessage = {
             id: Date.now() + 1,
@@ -162,7 +207,7 @@ const ChatWithDocs: React.FC = () => {
           };
           setMessages((prev) => [...prev, aiMessage]);
 
-          // Prepare backend messages with a shared timestamp
+          // Prepare messages for backend
           const timestamp = new Date().toISOString();
           const studentBackendMessage = {
             role: "student",
@@ -172,7 +217,6 @@ const ChatWithDocs: React.FC = () => {
             created_at: timestamp,
             updated_at: timestamp,
           };
-
           const aiBackendMessage = {
             role: "ai",
             text: responseData.response,
@@ -182,57 +226,56 @@ const ChatWithDocs: React.FC = () => {
             updated_at: timestamp,
           };
 
+          // 4. Persist the conversation to MongoDB
           try {
             const chatResponse = await fetchChat(chatThreadId);
+
+            // If chat doesn't exist yet, create it
             if (chatResponse.status === 404) {
-              // Create a new chat if none exists
               const createResponse = await createChat(
                 chatThreadId,
                 studentBackendMessage,
-                aiBackendMessage
-              ); // TODO: Make UI for class ID
-              if (!createResponse.ok) {
-                console.error(
-                  "Failed to create chat:",
-                  createResponse.statusText
+                aiBackendMessage,
+                selectedClass
+              );
+              if (!createResponse || !createResponse.ok) {
+                setErrorMessage(
+                  "Failed to create the new chat. Please try again."
                 );
-              } else {
-                console.log("Chat created successfully");
               }
             } else if (chatResponse.ok) {
-              // Append messages to the existing chat
+              // Otherwise, append messages
               const studentAppend = await appendMessageToChat(
                 chatThreadId,
                 studentBackendMessage
               );
               if (!studentAppend.ok) {
-                console.error(
-                  "Failed to append student message:",
-                  studentAppend.statusText
-                );
+                setErrorMessage("Failed to save your message. Please try again.");
               }
               const aiAppend = await appendMessageToChat(
                 chatThreadId,
                 aiBackendMessage
               );
               if (!aiAppend.ok) {
-                console.error(
-                  "Failed to append AI message:",
-                  aiAppend.statusText
+                setErrorMessage(
+                  "Failed to save the AI's response. Please try again."
                 );
               }
             }
-            // Clear the new chat flag once the chat is persisted.
+
+            // Clear the "new chat" flag once persisted
             if (isNewChat) {
               setIsNewChat(false);
               sessionStorage.removeItem("isNewChat");
             }
           } catch (persistError) {
-            console.error("Error persisting chat data:", persistError);
+            setErrorMessage(
+              "There was an error saving your conversation. Please try again."
+            );
           }
         }
 
-        // Process any tool results from the response
+        // 5. Process any tool results to highlight in the PDF
         if (
           responseData.tool_results &&
           Array.isArray(responseData.tool_results) &&
@@ -240,53 +283,52 @@ const ChatWithDocs: React.FC = () => {
         ) {
           const firstToolResult = responseData.tool_results[0];
           const pageBboxesPerToolResult: PageBbox[][] = firstToolResult.map(
-            (result: any) => extractPageBboxes([result])
+            (result: ToolResult) => extractPageBboxes([result])
           );
           setPageBboxes(pageBboxesPerToolResult);
         }
       } catch (sendError) {
-        console.error("Error sending message:", sendError);
         setErrorMessage(
           "There was an error sending your message. Please try again later."
         );
+      } finally {
+        setIsSending(false);
       }
     },
     [chatThreadId, isNewChat]
   );
 
   /**
-   * Starts a new chat session by generating a new UUID, resetting messages, updating the URL,
-   * and marking this chat as new in both state and sessionStorage.
+   * Start a new chat session (reset state + generate new chat ID).
    */
   const handleNewChat = useCallback(() => {
     const newChatId = crypto.randomUUID();
-    setMessages(INITIAL_MESSAGES);
     setChatThreadId(newChatId);
+    setMessages(INITIAL_MESSAGES);
     setPageJumpNumber(0);
     setIsNewChat(true);
+
     sessionStorage.setItem("isNewChat", "true");
     router.push(`?chatId=${newChatId}`);
   }, [router]);
 
   /**
-   * Handles clicking a source item, setting the corresponding highlighted areas and page jump.
+   * Handle source (tool) click, highlight relevant bounding boxes in the PDF.
    */
   const handleSourceClick = useCallback(
     (sourceIndex: number) => {
       const sourceBboxes = pageBboxes[sourceIndex - 1];
       if (!sourceBboxes || sourceBboxes.length === 0) {
-        console.warn(`No page bbox found for source ${sourceIndex}`);
+        // You may set an error or do nothing
         return;
       }
 
       const { width: pdfWidth, height: pdfHeight } = pdfSize;
       const highlightAreasForSource = sourceBboxes.map((item) => {
-        const converted = convertHighlightAreaToPercentage(
-          item.bbox,
-          pdfWidth,
-          pdfHeight
-        );
-        return { ...converted, pageIndex: item.page_number - 1 };
+        return {
+          ...convertHighlightAreaToPercentage(item.bbox, pdfWidth, pdfHeight),
+          pageIndex: item.page_number - 1,
+        };
       });
       setHighlightAreas(highlightAreasForSource);
 
@@ -300,22 +342,29 @@ const ChatWithDocs: React.FC = () => {
   return (
     <div className={styles.container}>
       {errorMessage && <div className={styles.error}>{errorMessage}</div>}
-      <div className={styles.pdfViewer}>
-        <PDFViewer
-          fileUrl="/materials/CS204S25- Lecture 4 - OOPs continues --  Recursion to come.pdf"
-          toolResultsContent={null}
-          pageJumpNumber={pageJumpNumber}
-          jumpTrigger={jumpTrigger}
-          highlightAreas={highlightAreas}
-          onPageSizeChange={(size) => setPdfSize(size)}
-        />
-      </div>
+
+      {isLoading ? (
+        <div className={styles.loading}>Loading chat...</div>
+      ) : (
+        <div className={styles.pdfViewer}>
+          <PDFViewer
+            fileUrl="/materials/CS204S25- Lecture 4 - OOPs continues --  Recursion to come.pdf"
+            toolResultsContent={null}
+            pageJumpNumber={pageJumpNumber}
+            jumpTrigger={jumpTrigger}
+            highlightAreas={highlightAreas}
+            onPageSizeChange={(size) => setPdfSize(size)}
+          />
+        </div>
+      )}
+
       <div className={styles.chatBox}>
         <ChatBox
           messages={messages}
           onSendMessage={handleSendMessage}
           onSourceClick={handleSourceClick}
           onNewChat={handleNewChat}
+          isSending={isSending}
         />
       </div>
     </div>

@@ -21,7 +21,7 @@ class Student(BaseModel):
     email: str
     role: str
     classes: List[str]  # List of class_ids
-    characteristic_id: List[str] # Characteristic ID
+    characteristic_id: Optional[List[str]] = None # Characteristic ID
 
 class Class(BaseModel):
     class_id: str = Field(default_factory=lambda: str(uuid4()))

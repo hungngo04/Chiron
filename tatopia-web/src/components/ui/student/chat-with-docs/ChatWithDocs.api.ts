@@ -1,4 +1,4 @@
-import { ChatResponse } from "./ChatTypes";
+import { BackendChatMessage, ChatResponse } from "./ChatTypes";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
@@ -24,44 +24,89 @@ export async function sendChatMessage(
 
 // Checks if a chat with the given thread ID exists.
 export async function fetchChat(chatThreadId: string): Promise<Response> {
-  return fetch(`http://127.0.0.1:8000mongo_db/chats/${chatThreadId}`, {
+  return fetch(`http://127.0.0.1:8000/mongo_db/chats/${chatThreadId}`, {
     method: "GET",
     credentials: "include",
   });
 }
 
-// Creates a new chat with initial messages.
 export async function createChat(
   chatThreadId: string,
   studentBackendMessage: unknown,
-  aiBackendMessage: unknown
-  // student_id: string,
-  // class_id: string
-): Promise<Response> {
-  const newChat = {
-    thread_id: chatThreadId,
-    student_id: "hungngo", // TODO: Replace this with call to backend to get student id
-    date_created: new Date().toISOString(),
-    class_id: "your_class_id", // TODO: Replace with dropdown in frontend
-    has_messages: true,
-    messages: [studentBackendMessage, aiBackendMessage],
-  };
-  return fetch("http://127.0.0.1:8000mongo_db/chats/", {
-    method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(newChat),
-  });
+  aiBackendMessage: unknown,
+  classId: string // ✅ Make class_id dynamic
+): Promise<Response | null> {
+  // TODO: Replace with localstorage context (student_ID)
+  try {
+    // Get student ID
+    const studentMetaResponse = await fetch("http://localhost:8000/auth/me", {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+    });
+
+    if (!studentMetaResponse.ok) {
+      throw new Error("Error retrieving student metadata");
+    }
+
+    const studentMetadata = await studentMetaResponse.json();
+    const studentUsername = studentMetadata.username;
+
+    const studentResponse = await fetch(
+      `http://localhost:8000/mongo_db/students/username/${studentUsername}`,
+      {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+      }
+    );
+
+    if (!studentResponse.ok) {
+      throw new Error("Error retrieving student object");
+    }
+
+    const studentData = await studentResponse.json();
+    const studentId = studentData.student_id;
+
+    // Construct new chat object
+    const newChat = {
+      thread_id: chatThreadId,
+      student_id: studentId, // ✅ Use real student ID
+      date_created: new Date().toISOString(),
+      class_id: classId, // ✅ Use real class ID from frontend dropdown
+      has_messages: true,
+      messages: [studentBackendMessage, aiBackendMessage],
+      title: "New Chat",
+    };
+
+    const response = await fetch("http://localhost:8000/mongo_db/chats/", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(newChat),
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        `Failed to create chat: ${response.status} ${response.statusText}`
+      );
+    }
+
+    return response; // ✅ Return the actual Response object
+  } catch (error) {
+    console.error("Error creating chat:", error);
+    return null; // ✅ Return `null` instead of a broken promise
+  }
 }
 
 // Appends a single message to an existing chat.
 export async function appendMessageToChat(
   chatThreadId: string,
-  message: any
+  message: BackendChatMessage
 ): Promise<Response> {
-  return fetch(`http://127.0.0.1:8000mongo_db/chats/${chatThreadId}/message`, {
+  return fetch(`http://127.0.0.1:8000/mongo_db/chats/${chatThreadId}/message`, {
     method: "POST",
     credentials: "include",
     headers: {

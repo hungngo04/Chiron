@@ -20,6 +20,13 @@ async def read_student(student_id: str):
         return student
     raise HTTPException(status_code=404, detail="Student not found")
 
+@mongo_db_router.get("/students/username/{username}", response_model=Student)
+async def read_student_username(username: str):
+    student = await mongodb.db["students"].find_one({"username": username})
+    if student is not None:
+        return student
+    raise HTTPException(status_code=404, detail="Student not found")
+
 @mongo_db_router.put("/students/{student_id}", response_model=Student)
 async def update_student(student_id: str, student: Student):
     updated_result = await mongodb.db["students"].update_one({"student_id": student_id}, {"$set": student.dict()})
