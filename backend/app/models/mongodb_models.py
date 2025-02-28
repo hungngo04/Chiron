@@ -1,8 +1,9 @@
+import json
+
 from pydantic import BaseModel, Field
+from typing import Any, Dict
 from typing import List, Optional
 from uuid import uuid4
-
-from langchain.schema import Document
 
 class Admin(BaseModel):
     admin_id: str = Field(default_factory=lambda: str(uuid4()))
@@ -40,13 +41,22 @@ class Class(BaseModel):
 class ChatMessage(BaseModel):
     role: str
     text: str
-    tool_call_res: Optional[str] = None
+    tool_call_res: Optional[str] = None  # JSON string of tool results
     agent_name: Optional[str] = None
     created_at: Optional[str] = None
     updated_at: Optional[str] = None
+    
+    def get_tool_results(self) -> Optional[List[List[Dict[str, Any]]]]:
+        """Parse the tool_call_res string into Python objects if it exists"""
+        if not self.tool_call_res:
+            return None
+        try:
+            return json.loads(self.tool_call_res)
+        except:
+            return None
 
 class Chat(BaseModel):
-    thread_id: str = Field(default_factory=lambda: str(uuid4())) # Similar to chat_id, but use for Langgraph persistence
+    thread_id: str = Field(default_factory=lambda: str(uuid4()))
     student_id: str
     date_created: str
     class_id: str

@@ -96,10 +96,10 @@ export async function createChat(
       );
     }
 
-    return response; // ✅ Return the actual Response object
+    return response;
   } catch (error) {
     console.error("Error creating chat:", error);
-    return null; // ✅ Return `null` instead of a broken promise
+    return null;
   }
 }
 

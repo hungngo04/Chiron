@@ -11,20 +11,22 @@ import "highlight.js/styles/xcode.css";
 
 interface ChatBoxProps {
   messages: ChatMessage[];
-  onSendMessage: (message: string, selectedClass: string) => Promise<void>;
-  onSourceClick: (source: number) => void;
+  onSendMessage: (message: string, selectedClass: string) => void;
+  onSourceClick: (sourceIndex: number, messageId: number) => void;
   onNewChat: () => void;
-  chatThreadId: string;
+  threadId: string | null;
 }
 
 interface ParagraphRendererProps {
   children: React.ReactNode;
-  onSourceClick: (source: number) => void;
+  onSourceClick: (source: number, messageId: number) => void;
+  messageId: number;
 }
 
 const ParagraphRenderer: React.FC<ParagraphRendererProps> = ({
   children,
   onSourceClick,
+  messageId,
 }) => {
   const processedNodes: React.ReactNode[] = [];
 
@@ -48,7 +50,7 @@ const ParagraphRenderer: React.FC<ParagraphRendererProps> = ({
             processedNodes.push(
               <button
                 key={`source-${match.index}-${idx}`}
-                onClick={() => onSourceClick(source)}
+                onClick={() => onSourceClick(source, messageId)} // Pass messageId here
                 className="source-button"
               >
                 {source}
@@ -74,6 +76,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   onSendMessage,
   onSourceClick,
   onNewChat,
+  threadId
 }) => {
   const [selectedClass, setSelectedClass] = useState<string>(""); // Default class
   const [classes, setClasses] = useState<ClassType[]>([]);
@@ -192,9 +195,8 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         {messages.map((message, index) => (
           <div
             key={message.id}
-            className={`messageBubble ${
-              message.role === "student" ? "studentBubble" : "aiBubble"
-            }`}
+            className={`messageBubble ${message.role === "student" ? "studentBubble" : "aiBubble"
+              }`}
             ref={index === messages.length - 1 ? lastMessageRef : null}
           >
             <div className="chatProfile">
@@ -221,40 +223,47 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               </div>
             </div>
             <div className="messageText">
-            <ReactMarkdown
-              className="markdown"
-              rehypePlugins={[rehypeHighlight]}
-              components={{
-                p: ({ children, ...props }) => (
-                  <ParagraphRenderer {...props} onSourceClick={onSourceClick}>
-                    {children}
-                  </ParagraphRenderer>
-                ),
-                li: (props) => (
-                  <li {...props}>
-                    <ParagraphRenderer onSourceClick={onSourceClick}>
-                      {props.children}
+              <ReactMarkdown
+                className="markdown"
+                rehypePlugins={[rehypeHighlight]}
+                components={{
+                  p: ({ children, ...props }) => (
+                    <ParagraphRenderer
+                      {...props}
+                      onSourceClick={onSourceClick}
+                      messageId={message.id}
+                    >
+                      {children}
                     </ParagraphRenderer>
-                  </li>
-                ),
-                code({ node, inline, className, children, ...props }) {
-                  const match = /language-(\w+)/.exec(className || "");
-                  return !inline && match ? (
-                    <pre className="hljs">
-                      <code className={className} {...props}>
+                  ),
+                  li: (props) => (
+                    <li {...props}>
+                      <ParagraphRenderer
+                        onSourceClick={onSourceClick}
+                        messageId={message.id}
+                      >
+                        {props.children}
+                      </ParagraphRenderer>
+                    </li>
+                  ),
+                  code({ node, inline, className, children, ...props }) {
+                    const match = /language-(\w+)/.exec(className || "");
+                    return !inline && match ? (
+                      <pre className="hljs">
+                        <code className={className} {...props}>
+                          {children}
+                        </code>
+                      </pre>
+                    ) : (
+                      <code className="hljs" {...props}>
                         {children}
                       </code>
-                    </pre>
-                  ) : (
-                    <code className="hljs" {...props}>
-                      {children}
-                    </code>
-                  );
-                },
-              }}
-            >
-              {message.text}
-            </ReactMarkdown>
+                    );
+                  },
+                }}
+              >
+                {message.text}
+              </ReactMarkdown>
             </div>
           </div>
         ))}

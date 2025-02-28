@@ -75,7 +75,7 @@ const ChatWithDocs: React.FC = () => {
   const [isSending, setIsSending] = useState<boolean>(false);
 
   const [pdfUrl, setPdfUrl] = useState<string>("");
-  
+
   // Use a key to force remounting of PDFViewer only when URL changes
   const pdfViewerKey = useMemo(() => pdfUrl, [pdfUrl]);
 
@@ -123,22 +123,51 @@ const ChatWithDocs: React.FC = () => {
         }
 
         const chatData = await response.json();
+
+        // Map the API response to our ChatMessage format
         const mappedMessages: ChatMessage[] = chatData.messages.map(
-          (item: BackendChatMessage, index: number) => ({
-            id: index,
-            role: item.role,
-            name: item.agent_name || "Student",
-            time: item.updated_at
-              ? new Date(item.updated_at).toLocaleTimeString(undefined, {
+          (item: BackendChatMessage, index: number) => {
+            // Parse tool_call_res if it exists
+            let parsedToolResults = null;
+            if (item.tool_call_res) {
+              try {
+                parsedToolResults = JSON.parse(item.tool_call_res);
+              } catch (e) {
+                console.error("Error parsing tool_call_res:", e);
+              }
+            }
+
+            return {
+              id: index,
+              role: item.role as "student" | "ai",
+              name: item.agent_name || "Student",
+              time: item.updated_at
+                ? new Date(item.updated_at).toLocaleTimeString(undefined, {
                   hour: "2-digit",
                   minute: "2-digit",
                   hour12: true,
                 })
-              : "N/A",
-            text: item.text,
-          })
+                : "N/A",
+              text: item.text,
+              toolResults: parsedToolResults
+            };
+          }
         );
+
         setMessages(mappedMessages);
+
+        // Process pageBboxes for the loaded messages to ensure source jumps work
+        const aiMessages = mappedMessages.filter(msg => msg.role === "ai" && msg.toolResults);
+        if (aiMessages.length > 0) {
+          // Get the latest AI message with tool results for initial display
+          const latestAiMessage = aiMessages[aiMessages.length - 1];
+          if (latestAiMessage.toolResults && latestAiMessage.toolResults.length > 0) {
+            const pageBboxesPerToolResult: PageBbox[][] = latestAiMessage.toolResults[0].map(
+              (result: ToolResult) => extractPageBboxes([result])
+            );
+            setPageBboxes(pageBboxesPerToolResult);
+          }
+        }
       } catch (error) {
         setErrorMessage("Error fetching chat data. Please try again later.");
       } finally {
@@ -186,10 +215,8 @@ const ChatWithDocs: React.FC = () => {
       setErrorMessage(null);
       setIsSending(true);
 
-      console.log(selectedClass, "Class")
       // Get QDrant collection name for context retrieval
       let qdrant_collection_name = await getQdrantCollectionName(selectedClass) || "default_collection_name";
-      console.log("QDrant collection name: ", qdrant_collection_name)
 
       // 1. Optimistically append student's message to chat
       const studentMessage: ChatMessage = {
@@ -211,13 +238,24 @@ const ChatWithDocs: React.FC = () => {
 
         // 3. If we have an AI response, update local state
         if (responseData.response) {
+          const toolResults = responseData.tool_results || [];
+
+          if (toolResults.length > 0) {
+            const pageBboxesPerToolResult: PageBbox[][] = toolResults[0].map(
+              (result: ToolResult) => extractPageBboxes([result])
+            );
+            setPageBboxes(pageBboxesPerToolResult);
+          }
+
           const aiMessage: ChatMessage = {
             id: Date.now() + 1,
             role: "ai",
             name: "Chiron TA",
             time: new Date().toLocaleTimeString(),
             text: responseData.response,
+            toolResults: toolResults,
           };
+
           setMessages((prev) => [...prev, aiMessage]);
 
           // Prepare messages for backend
@@ -230,10 +268,12 @@ const ChatWithDocs: React.FC = () => {
             created_at: timestamp,
             updated_at: timestamp,
           };
+
           const aiBackendMessage = {
             role: "ai",
             text: responseData.response,
-            tool_call_res: null,
+            // Store tool results as JSON string in the database
+            tool_call_res: responseData.tool_results ? JSON.stringify(responseData.tool_results) : null,
             agent_name: "Chiron TA",
             created_at: timestamp,
             updated_at: timestamp,
@@ -281,27 +321,15 @@ const ChatWithDocs: React.FC = () => {
               setIsNewChat(false);
               sessionStorage.removeItem("isNewChat");
             }
+
+            console.log("Sending message:", message);
+            console.log("Response data:", responseData);
+            console.log("Tool results:", responseData.tool_results);
           } catch (persistError) {
             setErrorMessage(
               "There was an error saving your conversation. Please try again."
             );
           }
-        }
-
-        // 5. Process any tool results to highlight in the PDF
-        if (
-          responseData.tool_results &&
-          Array.isArray(responseData.tool_results) &&
-          responseData.tool_results.length > 0
-        ) {
-          console.log("responseData.tool_results: \n", responseData.tool_results)
-          const firstToolResult = responseData.tool_results[0];
-          console.log("firstToolResult: \n", firstToolResult)
-          const pageBboxesPerToolResult: PageBbox[][] = firstToolResult.map(
-            (result: ToolResult) => extractPageBboxes([result])
-          );
-          console.log("pageBboxesPerToolResult: \n", pageBboxesPerToolResult)
-          setPageBboxes(pageBboxesPerToolResult);
         }
       } catch (sendError) {
         setErrorMessage(
@@ -332,40 +360,94 @@ const ChatWithDocs: React.FC = () => {
    * Handle source (tool) click, highlight relevant bounding boxes in the PDF.
    */
   const handleSourceClick = useCallback(
-    (sourceIndex: number) => {
-      const sourceBboxes = pageBboxes[sourceIndex - 1];
-      if (!sourceBboxes || sourceBboxes.length === 0) {
-        // You may set an error or do nothing
+    (sourceIndex: number, messageId: number) => {
+      console.log("Source clicked:", sourceIndex, "Message ID:", messageId);
+
+      // Find the message that contains this source
+      const message = messages.find(msg => msg.id === messageId);
+      console.log("Found message:", message);
+
+      if (!message) {
+        console.error("Message not found for ID:", messageId);
         return;
       }
-  
-      console.log("Handle source click sourceBboxes: ", sourceBboxes);
-  
-      // Get the sourceDoc from the first bbox
-      const sourceDocPath = sourceBboxes[0].sourceDoc;
-      
-      if (sourceDocPath) {
-        // Reset page jump and highlight areas when loading a new PDF
-        // This makes the behavior consistent and prevents unwanted jumps
-        // setPageJumpNumber(0);  // Reset to first page
-        // setHighlightAreas([]); // Clear highlights
-        
-        // Process the path to remove "temp/local_storage/" prefix
-        const pathParts = sourceDocPath.split('/');
-        const fileName = pathParts.length > 2 ? pathParts.slice(2).join('/') : sourceDocPath;
 
-        setOriginalFileName(fileName);
-        
-        // Format the URL for the PDF viewer
-        const newPdfUrl = `http://localhost:8000/file_loader/${fileName}`;
-        console.log("Loading PDF: ", newPdfUrl);
-        
-        // Update the PDF URL
-        setPdfUrl(newPdfUrl);
-        
-        // Add a small delay to allow the PDF to load before highlighting
-        setTimeout(() => {
-          // Create highlight areas after PDF is loaded
+      // Check if the message has toolResults
+      if (!message.toolResults) {
+        console.error("No tool results found for message:", messageId);
+        return;
+      }
+
+      console.log("Tool results structure:", message.toolResults);
+
+      // Make sure there's at least one array of tool results
+      if (!Array.isArray(message.toolResults) || message.toolResults.length === 0) {
+        console.error("Tool results is empty or not an array");
+        return;
+      }
+
+      // Get the first array of tool results
+      const toolResultsArray = message.toolResults[0];
+      console.log("Tool results array:", toolResultsArray);
+
+      // Make sure the source index is valid
+      if (!Array.isArray(toolResultsArray) || sourceIndex > toolResultsArray.length) {
+        console.error("Source index out of bounds:", sourceIndex);
+        return;
+      }
+
+      // Get the specific tool result for this source
+      const toolResult = toolResultsArray[sourceIndex - 1]; // Subtract 1 because source indices start at 1
+      console.log("Selected tool result:", toolResult);
+
+      // Extract bounding boxes
+      try {
+        const sourceBboxes = extractPageBboxes([toolResult]);
+        console.log("Extracted bboxes:", sourceBboxes);
+
+        if (!sourceBboxes || sourceBboxes.length === 0) {
+          console.error("No bounding boxes extracted");
+          return;
+        }
+
+        // Get the sourceDoc from the first bbox
+        const sourceDocPath = sourceBboxes[0].sourceDoc;
+        console.log("Source doc path:", sourceDocPath);
+
+        if (sourceDocPath) {
+          // Process the path to remove "temp/local_storage/" prefix
+          const pathParts = sourceDocPath.split('/');
+          const fileName = pathParts.length > 2 ? pathParts.slice(2).join('/') : sourceDocPath;
+
+          setOriginalFileName(fileName);
+
+          // Format the URL for the PDF viewer
+          const newPdfUrl = `http://localhost:8000/file_loader/${fileName}`;
+          console.log("Loading PDF:", newPdfUrl);
+
+          // Update the PDF URL
+          setPdfUrl(newPdfUrl);
+
+          // Add a small delay to allow the PDF to load before highlighting
+          setTimeout(() => {
+            // Create highlight areas after PDF is loaded
+            const { width: pdfWidth, height: pdfHeight } = pdfSize;
+            const highlightAreasForSource = sourceBboxes.map((item) => {
+              return {
+                ...convertHighlightAreaToPercentage(item.bbox, pdfWidth, pdfHeight),
+                pageIndex: item.page_number - 1
+              };
+            });
+
+            console.log("Setting highlight areas:", highlightAreasForSource);
+            setHighlightAreas(highlightAreasForSource);
+
+            // Jump to the first page of the selected source
+            setPageJumpNumber(sourceBboxes[0].page_number - 1);
+            setJumpTrigger((prev) => prev + 1);
+          }, 0); // Increased timeout for PDF loading
+        } else {
+          // If no sourceDoc, just highlight in the current PDF
           const { width: pdfWidth, height: pdfHeight } = pdfSize;
           const highlightAreasForSource = sourceBboxes.map((item) => {
             return {
@@ -373,31 +455,18 @@ const ChatWithDocs: React.FC = () => {
               pageIndex: item.page_number - 1
             };
           });
-          
+
           setHighlightAreas(highlightAreasForSource);
-          
+
           // Jump to the first page of the selected source
           setPageJumpNumber(sourceBboxes[0].page_number - 1);
           setJumpTrigger((prev) => prev + 1);
-        }, 0); // Adjust timeout as needed for PDF loading
-      } else {
-        // If no sourceDoc, just highlight in the current PDF
-        const { width: pdfWidth, height: pdfHeight } = pdfSize;
-        const highlightAreasForSource = sourceBboxes.map((item) => {
-          return {
-            ...convertHighlightAreaToPercentage(item.bbox, pdfWidth, pdfHeight),
-            pageIndex: item.page_number - 1
-          };
-        });
-        
-        setHighlightAreas(highlightAreasForSource);
-        
-        // Jump to the first page of the selected source
-        setPageJumpNumber(sourceBboxes[0].page_number - 1);
-        setJumpTrigger((prev) => prev + 1);
+        }
+      } catch (error) {
+        console.error("Error processing tool results:", error);
       }
     },
-    [pageBboxes, pdfSize]
+    [messages, pdfSize]
   );
 
   return (
@@ -405,20 +474,20 @@ const ChatWithDocs: React.FC = () => {
       {errorMessage && <div className={styles.error}>{errorMessage}</div>}
 
       {pdfUrl && (
-          <div className={styles.pdfViewer}>
-            <PDFViewer
-              key={pdfViewerKey}
-              documentName={originalFileName}
-              fileUrl={pdfUrl}
-              toolResultsContent={null}
-              pageJumpNumber={pageJumpNumber}
-              jumpTrigger={jumpTrigger}
-              highlightAreas={highlightAreas}
-              onPageSizeChange={(size) => setPdfSize(size)}
-            />
-          </div>
-     )}
-  
+        <div className={styles.pdfViewer}>
+          <PDFViewer
+            key={pdfViewerKey}
+            documentName={originalFileName}
+            fileUrl={pdfUrl}
+            toolResultsContent={null}
+            pageJumpNumber={pageJumpNumber}
+            jumpTrigger={jumpTrigger}
+            highlightAreas={highlightAreas}
+            onPageSizeChange={(size) => setPdfSize(size)}
+          />
+        </div>
+      )}
+
       <div className={`${styles.chatBox} ${!pdfUrl ? styles.fullWidthChat : ''}`}>
         <ChatBox
           messages={messages}
