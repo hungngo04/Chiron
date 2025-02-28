@@ -17,8 +17,8 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 120
 @auth_router.post("/login")
 async def login(response: Response, form_data: LoginRequest):
     user = await get_user(form_data.username, form_data.role)
-    print(f"Login attempt for username: {form_data.username}")
-    print(f"Found user: {user}")
+    # print(f"Login attempt for username: {form_data.username}")
+    # print(f"Found user: {user}")
     if not user or not verify_password(form_data.password, user["password"]):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     

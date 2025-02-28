@@ -8,32 +8,22 @@ import {
   Viewer,
   Worker,
   PageLayout,
+  ScrollMode
 } from "@react-pdf-viewer/core";
-import { defaultLayoutPlugin } from "@react-pdf-viewer/default-layout";
-import type {
-  HighlightArea,
-  RenderHighlightsProps,
-} from "@react-pdf-viewer/highlight";
-import { highlightPlugin, Trigger } from "@react-pdf-viewer/highlight";
 
-// Import CSS styles for all the plugins
+import { pageNavigationPlugin } from "@react-pdf-viewer/page-navigation";
+import { zoomPlugin } from "@react-pdf-viewer/zoom";
+import { highlightPlugin, Trigger } from "@react-pdf-viewer/highlight";
+import type { HighlightArea, RenderHighlightsProps } from "@react-pdf-viewer/highlight";
+
 import "@react-pdf-viewer/core/lib/styles/index.css";
-import "@react-pdf-viewer/default-layout/lib/styles/index.css";
 import "@react-pdf-viewer/highlight/lib/styles/index.css";
 
-// Custom jump-to-page plugin
 import jumpToPagePlugin from "./JumpToPagePlugin";
+import MinimalPDFToolbar from "./Toolbar";
 
-/**
- * PDFViewerProps
- * @property {string} fileUrl - URL of the PDF file.
- * @property {string[] | null} toolResultsContent - Array of search keywords.
- * @property {number} pageJumpNumber - Page number to jump to.
- * @property {number} jumpTrigger - Trigger counter for page jump.
- * @property {HighlightArea[] | null} highlightAreas - Areas to highlight.
- * @property {(size: { width: number; height: number }) => void} [onPageSizeChange] - Callback for when the page size changes.
- */
 interface PDFViewerProps {
+  documentName: string;
   fileUrl: string;
   toolResultsContent: string[] | null;
   pageJumpNumber: number;
@@ -42,13 +32,8 @@ interface PDFViewerProps {
   onPageSizeChange?: (size: { width: number; height: number }) => void;
 }
 
-/**
- * PDFViewer Component
- *
- * A fully featured PDF viewer using react-pdf-viewer with support for search, highlighting,
- * page jump functionality, and customizable toolbar.
- */
 const PDFViewer: React.FC<PDFViewerProps> = ({
+  documentName,
   fileUrl,
   toolResultsContent = null,
   pageJumpNumber,
@@ -56,53 +41,39 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
   highlightAreas,
   onPageSizeChange,
 }) => {
-  /* --------------------------- State Initialization --------------------------- */
-
-  // PDF document state; used for internal tracking if needed.
   const [, setCurrentDocument] = React.useState<PdfJs.PdfDocument | null>(null);
-  // Default scale state
   const [scale, setScale] = React.useState<number | SpecialZoomLevel>(1);
 
-  /* --------------------------- Event Handlers --------------------------- */
-
-  /**
-   * Handles the document load event.
-   * Sets the current document and applies a PageFit zoom level shortly after load.
-   *
-   * @param {DocumentLoadEvent} event - The event containing the loaded PDF document.
-   */
-  const handleDocumentLoad = (event: DocumentLoadEvent): void => {
+  // Handle PDF load
+  const handleDocumentLoad = (event: DocumentLoadEvent) => {
     setCurrentDocument(event.doc);
-
-    // Allow a short delay before switching to PageFit zoom
-    // setTimeout(() => {
-    //   setScale(SpecialZoomLevel.PageFit);
-    // }, 5);
+    setTotalPages(event.doc.numPages);
   };
 
-  /* --------------------------- Plugin Initialization --------------------------- */
-
-  // Jump-to-page plugin instance
+  // Jump-to-page plugin
   const jumpToPagePluginInstance = jumpToPagePlugin();
   const { jumpToPage } = jumpToPagePluginInstance;
 
-  // Initialize the default layout plugin with a custom toolbar and search configuration.
-  const defaultLayoutPluginInstance = defaultLayoutPlugin({});
+  // Page navigation plugin
+  const pageNavigationPluginInstance = pageNavigationPlugin();
+  // We get the "slot" components from the instance:
+  const { GoToPreviousPage, GoToNextPage, CurrentPageInput, CurrentPageLabel, } = pageNavigationPluginInstance;
 
-  // Extract toolbar methods and search instance from the default layout plugin.
-  const { activateTab } = defaultLayoutPluginInstance;
+  // Zoom plugin
+  const zoomPluginInstance = zoomPlugin();
+  // We get the "slot" components from the instance:
+  const { ZoomIn, ZoomOut, CurrentScale } = zoomPluginInstance;
 
-  // Initialize highlight plugin with custom rendering for highlighted areas.
-  const renderHighlights = (
-    props: RenderHighlightsProps
-  ): React.JSX.Element => (
+  const [totalPages, setTotalPages] = React.useState<number>(0);
+
+  // Highlight plugin (optional)
+  const renderHighlights = (props: RenderHighlightsProps) => (
     <div>
       {highlightAreas
         ?.filter((area) => area.pageIndex === props.pageIndex)
         .map((area, idx) => (
           <div
             key={idx}
-            className="highlight-area"
             style={{
               background: "yellow",
               opacity: 0.4,
@@ -112,13 +83,12 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
         ))}
     </div>
   );
-
   const highlightPluginInstance = highlightPlugin({
     renderHighlights,
     trigger: Trigger.None,
   });
 
-  // Customize the page layout to capture page size changes.
+  // Capture page size changes
   const pageLayout: PageLayout = {
     transformSize: ({ size }) => {
       setTimeout(() => {
@@ -130,13 +100,18 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
     },
   };
 
-  /* --------------------------- React Hooks --------------------------- */
-  // Watch for changes in page jump parameters and trigger a jump.
+  // Watch for external triggers to jump pages
   React.useEffect(() => {
     jumpToPage(pageJumpNumber);
   }, [pageJumpNumber, jumpTrigger, jumpToPage]);
 
-  /* --------------------------- Render Component --------------------------- */
+  const CustomCurrentPageLabel = React.useCallback(
+    ({ children }) => {
+      // Simply use our totalPages state directly
+      return children({ numberOfPages: totalPages });
+    },
+    [totalPages]
+  );
 
   return (
     <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js">
@@ -145,20 +120,42 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
           border: "1px solid rgba(0, 0, 0, 0.3)",
           height: "95vh",
           width: "100%",
-        }}
+          display: "flex",
+          flexDirection: "column",
+          borderRadius: "10px",
+          overflow: "hidden"
+          }}
       >
-        <Viewer
-          fileUrl={fileUrl}
-          withCredentials={true}
-          pageLayout={pageLayout}
-          defaultScale={scale}
-          plugins={[
-            defaultLayoutPluginInstance,
-            jumpToPagePluginInstance,
-            highlightPluginInstance,
-          ]}
-          onDocumentLoad={handleDocumentLoad}
-        />
+        {/* Pass the "slot" components down to our minimal toolbar */}
+        <div style={{ height: "3.5rem", minHeight: "3.5rem" }}>
+          <MinimalPDFToolbar
+            GoToPreviousPageSlot={GoToPreviousPage}
+            GoToNextPageSlot={GoToNextPage}
+            CurrentPageInputSlot={CurrentPageInput}
+            CurrentPageLabelSlot={CustomCurrentPageLabel}
+            ZoomOutSlot={ZoomOut}
+            CurrentScaleSlot={CurrentScale}
+            ZoomInSlot={ZoomIn}
+            documentName={documentName}
+          />
+        </div>
+        <div style={{ flex: 1, overflow: "hidden" }}>
+          <Viewer
+            fileUrl={fileUrl}
+            withCredentials={true}
+            pageLayout={pageLayout}
+            defaultScale={scale}
+            enableSmoothScroll={true}
+            // scrollMode={ScrollMode.Page}
+            plugins={[
+              jumpToPagePluginInstance,
+              pageNavigationPluginInstance,
+              zoomPluginInstance,
+              highlightPluginInstance,
+            ]}
+            onDocumentLoad={handleDocumentLoad}
+          />
+        </div>
       </div>
     </Worker>
   );

@@ -71,10 +71,6 @@ async def get_students_by_class(prof_username: str, class_id: str):
         
         if not professor:
             raise HTTPException(status_code=404, detail=f"Professor with username {prof_username} not found")
-        
-        # Verify the class exists and belongs to this professor
-        print("Class ID: \n", class_id)
-        print("Prof ID: \n", professor.get("prof_id"))
 
         class_data = await mongodb.db["classes"].find_one({
             "class_id": class_id,

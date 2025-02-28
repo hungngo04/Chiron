@@ -90,10 +90,8 @@ class ExpertAgentCreator:
             "creation_synthesis_agent": (
                 "You are the Creation/Synthesis Agent. "
                 "You specialize in brainstorming, designing projects, generating new ideas, and synthesizing multiple concepts into something novel. "
-                "You MUST use the tool results to answer queries. "
+                "If students ask you to generate code, just generate pseudo code with comments. "
                 "Your tone friendly and engaging while being professional. "
-                "For every sentence in your response, include a citation that lists only the index number(s) from the tool results, starting at 1. "
-                "Example: [Source 1], [Source 1, 2]."
             ),
             "study_skills_agent": (
                 "You are the Study Skills Agent. "

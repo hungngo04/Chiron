@@ -48,6 +48,7 @@ const ChatWithDocs: React.FC = () => {
   const [jumpTrigger, setJumpTrigger] = useState<number>(1);
   const [pageBboxes, setPageBboxes] = useState<PageBbox[][]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [originalFileName, setOriginalFileName] = useState<string>("Untitled Document");
 
   // Track highlight areas for the PDF
   const [highlightAreas, setHighlightAreas] = useState<
@@ -352,6 +353,8 @@ const ChatWithDocs: React.FC = () => {
         // Process the path to remove "temp/local_storage/" prefix
         const pathParts = sourceDocPath.split('/');
         const fileName = pathParts.length > 2 ? pathParts.slice(2).join('/') : sourceDocPath;
+
+        setOriginalFileName(fileName);
         
         // Format the URL for the PDF viewer
         const newPdfUrl = `http://localhost:8000/file_loader/${fileName}`;
@@ -376,7 +379,7 @@ const ChatWithDocs: React.FC = () => {
           // Jump to the first page of the selected source
           setPageJumpNumber(sourceBboxes[0].page_number - 1);
           setJumpTrigger((prev) => prev + 1);
-        }, 1000); // Adjust timeout as needed for PDF loading
+        }, 0); // Adjust timeout as needed for PDF loading
       } else {
         // If no sourceDoc, just highlight in the current PDF
         const { width: pdfWidth, height: pdfHeight } = pdfSize;
@@ -405,6 +408,7 @@ const ChatWithDocs: React.FC = () => {
           <div className={styles.pdfViewer}>
             <PDFViewer
               key={pdfViewerKey}
+              documentName={originalFileName}
               fileUrl={pdfUrl}
               toolResultsContent={null}
               pageJumpNumber={pageJumpNumber}

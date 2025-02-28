@@ -62,9 +62,6 @@ class ExpertAgent(BaseAgent):
         conversations = [SystemMessage(self.system_prompt)]
         conversations.extend(state["messages"])
 
-        print(" ---- Message state ---- \n\n", state)
-        qdrant_collection_name = state.get('qdrant_collection_name')
-
         # Forcing tool calls to search in the documents
         response = self._invoke_llm(conversations, is_tool_calls=True)
 
@@ -103,6 +100,10 @@ class ExpertAgent(BaseAgent):
 
         final_response = self._invoke_llm(conversations, is_tool_calls=False)
 
+        print("\n\n----- CONVERSATION -----\n\n")
+        for conv in conversations:
+            print(conv, '\n\n')
+
         # Use tool_results only if tool_messages exists and has elements
         tool_results = tool_messages[0].content if tool_messages else []
         
@@ -130,3 +131,4 @@ class ExpertAgent(BaseAgent):
             },
             goto=goto
         )
+    
