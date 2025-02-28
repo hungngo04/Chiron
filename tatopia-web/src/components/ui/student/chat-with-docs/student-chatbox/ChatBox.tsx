@@ -14,6 +14,7 @@ interface ChatBoxProps {
   onSendMessage: (message: string, selectedClass: string) => Promise<void>;
   onSourceClick: (source: number) => void;
   onNewChat: () => void;
+  chatThreadId: string;
 }
 
 interface ParagraphRendererProps {

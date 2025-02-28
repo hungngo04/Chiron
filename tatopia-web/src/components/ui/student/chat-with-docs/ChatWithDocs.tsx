@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import styles from "./ChatWithDocs.module.css";
 
@@ -74,6 +74,10 @@ const ChatWithDocs: React.FC = () => {
   const [isSending, setIsSending] = useState<boolean>(false);
 
   const [pdfUrl, setPdfUrl] = useState<string>("");
+  
+  // Use a key to force remounting of PDFViewer only when URL changes
+  const pdfViewerKey = useMemo(() => pdfUrl, [pdfUrl]);
+
   /**
    * On mount, parse `chatId` from the URL or create a new one if missing.
    */
@@ -89,7 +93,7 @@ const ChatWithDocs: React.FC = () => {
       sessionStorage.setItem("isNewChat", "true");
     } else {
       setChatThreadId(chatIdFromUrl);
-      // Check session storage to see if it’s a newly created (unsaved) chat
+      // Check session storage to see if it's a newly created (unsaved) chat
       const isNew = sessionStorage.getItem("isNewChat") === "true";
       setIsNewChat(isNew);
     }
@@ -342,8 +346,8 @@ const ChatWithDocs: React.FC = () => {
       if (sourceDocPath) {
         // Reset page jump and highlight areas when loading a new PDF
         // This makes the behavior consistent and prevents unwanted jumps
-        setPageJumpNumber(0);  // Reset to first page
-        setHighlightAreas([]); // Clear highlights
+        // setPageJumpNumber(0);  // Reset to first page
+        // setHighlightAreas([]); // Clear highlights
         
         // Process the path to remove "temp/local_storage/" prefix
         const pathParts = sourceDocPath.split('/');
@@ -390,9 +394,9 @@ const ChatWithDocs: React.FC = () => {
         setJumpTrigger((prev) => prev + 1);
       }
     },
-    [pageBboxes, pdfSize, setPdfUrl]
+    [pageBboxes, pdfSize]
   );
-  
+
   return (
     <div className={`${styles.container} ${!pdfUrl ? styles.noPdf : ''}`}>
       {errorMessage && <div className={styles.error}>{errorMessage}</div>}
@@ -400,6 +404,7 @@ const ChatWithDocs: React.FC = () => {
       {pdfUrl && (
           <div className={styles.pdfViewer}>
             <PDFViewer
+              key={pdfViewerKey}
               fileUrl={pdfUrl}
               toolResultsContent={null}
               pageJumpNumber={pageJumpNumber}
@@ -416,7 +421,7 @@ const ChatWithDocs: React.FC = () => {
           onSendMessage={handleSendMessage}
           onSourceClick={handleSourceClick}
           onNewChat={handleNewChat}
-          isSending={isSending}
+          threadId={chatThreadId}
         />
       </div>
     </div>
