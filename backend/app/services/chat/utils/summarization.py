@@ -72,12 +72,25 @@ async def summarize_text(text: str, retries=5):
                         client.chat.completions.create,
                         model="gpt-4o",  # Use GPT-4 if available
                         messages=[
-                            {"role": "system", "content": "You are an AI Teaching Assistant that summarizes student queries for the professor. Summarize this text concisely. If there are any mathematical expressions, format them using LaTeX notation. For inline math, use \( and \) delimiters. For block math, use \[ and \] delimiters. Additionally, if a student asks a coding-related question, you must generate and include relevant code snippets in properly formatted Markdown blocks."},
-                            {"role": "user", "content": truncate_text(chunk)}
+                            {
+                                "role": "system",
+                                "content": (
+                                    "You are an agent that summarizes the conversation between a student and a chatbot for a professor on a high level.\n"
+                                    "Follow these rules:\n"
+                                    "- Only provide the most essential points—focus on the key ideas (high level overview). Strictly limit your summary to no more than 8 sentences.\n" 
+                                    "- If there are any mathematical expressions, format them using LaTeX notation.\n" 
+                                    "- For inline math, use \( and \) delimiters. For block math, use \[ and \] delimiters.\n"
+                                    "- If code snippets appear, convert them into short textual descriptions without reproducing the full code. Do not exceed the 8-sentence limit, and do not include additional commentary beyond these instructions.\n"
+                                ),
+                            }, 
+                            {
+                                "role": "user",
+                                "content": truncate_text(chunk),
+                            },
                         ],
                         temperature=0.7,
                         max_tokens=300,
-                        timeout=30
+                        timeout=30,
                     )
                     summaries.append(response.choices[0].message.content)
                     break
@@ -117,31 +130,50 @@ async def recursive_summary(messages: List[dict], chunk_size=15):
     return summaries[0] if len(summaries) == 1 else await summarize_text(" ".join(summaries))
 
 
-async def filter_top_questions(questions: List[str], top_n: int = 3) -> List[str]:
+async def filter_top_questions(questions: List[str], top_n: int) -> List[str]:
     """
     Use OpenAI's API to filter and return the top N most essential questions from a list.
     """
     try:
-        prompt = "Rank the following questions based on their importance or relevance to the conversation. Return the top {} questions: \n".format(top_n)
-        prompt += "\n".join(questions)
-
+        # Build an explicit user prompt that clearly states the instructions
+        questions_str = "\n".join(questions)
+        user_prompt = (
+            f"Please review the following questions and rank them in order of importance or relevance "
+            f"to the conversation. Then return only the top {top_n} questions in an enumerated list, "
+            f"without providing any additional commentary.\n\n"
+            f"{questions_str}"
+        )
+        
+        # Create the chat completion request
         response = await asyncio.to_thread(
             client.chat.completions.create,
             model="gpt-3.5-turbo",  # or "gpt-4" if available
             messages=[
-                {"role": "system", "content": "You are an AI that ranks questions based on their importance."},
-                {"role": "user", "content": prompt}
+                {
+                    "role": "system", 
+                    "content": (
+                        "You are an AI assistant that ranks questions by their importance or relevance. "
+                        "You should provide only the top questions in a simple enumerated list, "
+                        "with no additional commentary."
+                    )
+                },
+                {"role": "user", "content": user_prompt}
             ],
-            temperature=0.5,
+            temperature=0.8,
             max_tokens=150,
             timeout=30
         )
+        
+        # Print or log the raw response for debugging
+        print(response)
 
+        # Split the model's output by lines and take the top_n items
         ranked_questions = response.choices[0].message.content.split("\n")
         return [q.strip() for q in ranked_questions if q.strip()][:top_n]
 
     except Exception as e:
         logging.warning(f"Failed to rank questions using OpenAI API: {e}")
-        # Fallback to simple heuristic if API call fails
+        # Fallback to a simple heuristic if API call fails (e.g., pick the longest questions)
         sorted_questions = sorted(questions, key=len, reverse=True)
         return sorted_questions[:top_n]
+    

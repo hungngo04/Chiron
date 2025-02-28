@@ -5,9 +5,7 @@ import styles from "./AiSummary.module.css";
 import { PulseLoader } from "react-spinners";
 import 'katex/dist/katex.min.css';
 import Latex from 'react-latex-next';
-import Tooltip from '@mui/material/Tooltip';
 import Dialog from '@mui/material/Dialog';
-import DialogContent from '@mui/material/DialogContent';
 
 /*
 from this will wil parse the id of the student and then we will fetch the data of the student from the backend
@@ -41,12 +39,29 @@ interface ConversationDetails {
   questions: string[];
 }
 
+interface Student {
+  student_id?: string; // Optional because it has a default factory in Python
+  student_name: string;
+  username: string;
+  password: string;
+  email: string;
+  role: string;
+  classes: string[]; // List of class_ids
+  characteristic_id?: string[]; // Optional list of characteristic IDs
+}
+
+interface ChatDetails {
+  thread_id: string;
+  title: string;
+}
+
+
 const AiSummary = () => {
   const [classes, setClasses] = useState<ClassInfo[]>([]);
-  const [selectedClass, setSelectedClass] = useState<string | null>(null);
+  const [selectedClass, setSelectedClass] = useState<ClassInfo | null>(null);
   const [students, setStudents] = useState<Array<{student_id: string, student_name: string}>>([]);
   const [selectedStudent, setSelectedStudent] = useState<string | null>(null);
-  const [conversationTitles, setConversationTitles] = useState<string[]>([]);
+  const [chats, setChats] = useState<ChatDetails[]>([]);
   const [selectedConversation, setSelectedConversation] =
     useState<ConversationDetails | null>(null);
   const [loading, setLoading] = useState(true);
@@ -119,10 +134,10 @@ const AiSummary = () => {
   }, []);
 
   // Fetch students when a class is selected
-  const handleClassClick = async (classId: string) => {
-    setSelectedClass(classId);
+  const handleClassClick = async (classInfo: ClassInfo) => {
+    setSelectedClass(classInfo);
     setSelectedStudent(null);
-    setConversationTitles([]);
+    setChats([]);
     setSelectedConversation(null);
   
     try {
@@ -133,14 +148,14 @@ const AiSummary = () => {
       }
       
       const response = await fetch(
-        `http://localhost:8000/mongo_db/compound/student_list/${professorUsername}/${classId}`
+        `http://localhost:8000/mongo_db/compound/student_list/${professorUsername}/${classInfo.class_id}`
       );
       
       if (!response.ok) throw new Error("Failed to fetch students");
       const studentsData = await response.json();
       
       // Store the complete student objects with both ID and name
-      setStudents(studentsData.map((student: any) => ({
+      setStudents(studentsData.map((student: Student) => ({
         student_id: student.student_id,
         student_name: student.student_name || student.username || student.student_id
       })));
@@ -153,30 +168,41 @@ const AiSummary = () => {
 
   // Fetch conversation titles when a student is selected
   const handleStudentClick = async (student_id: string) => {
+    if (!selectedClass) {
+      console.error("No class selected.");
+      return;
+    }
+  
     setSelectedStudent(student_id);
+    setChats([]); // Clear previous chats
+    setSelectedConversation(null); // Reset selected conversation
+  
     try {
       const response = await fetch(
-        `http://localhost:8000/mongo_db/students/${student_id}/conversation_titles`
+        `http://localhost:8000/mongo_db/students/${student_id}/conversation_details?class_id=${selectedClass.class_id}`
       );
-      if (!response.ok) throw new Error("Failed to fetch conversation titles");
+  
+      if (!response.ok) return;
+  
       const data = await response.json();
-      console.log("Conversation titles:", data); // Debug log
-      setConversationTitles(data.conversation_titles);
-      setSelectedConversation(null); // Reset selected conversation
+      
+      // No need for filtering, as the backend now does it
+      setChats(data);
     } catch (error) {
       console.error("Error fetching conversation titles:", error);
-      setConversationTitles([]); // Reset on error
+      setChats([]);
     }
   };
+  
 
   // Fetch conversation details when a title is clicked
-  const handleConversationClick = async (titleId: string) => {
+  const handleConversationClick = async (thread_id: string) => {
     if (!selectedStudent) return;
 
     setConversationLoading(true);
     try {
       const response = await fetch(
-        `http://localhost:8000/mongo_db/students/${selectedStudent}/conversations/${titleId}/details`
+        `http://localhost:8000/mongo_db/students/conversations/${thread_id}/details`
       );
       if (!response.ok) throw new Error("Failed to fetch conversation details");
       const data = await response.json();
@@ -262,9 +288,9 @@ const AiSummary = () => {
               <li
                 key={classInfo.class_id}
                 className={`${styles.classItem} ${
-                  selectedClass === classInfo.class_id ? styles.active : ""
+                  selectedClass?.class_id === classInfo.class_id ? styles.active : ""
                 }`}
-                onClick={() => handleClassClick(classInfo.class_id)}
+                onClick={() => handleClassClick(classInfo)}
               >
                 {classInfo.class_name}
               </li>
@@ -296,7 +322,7 @@ const AiSummary = () => {
       {/* Main Content */}
       <div className={styles.mainContent}>
         <h1 className={styles.heading}>
-          {selectedClass ? classes.find(c => c.class_id === selectedClass)?.class_name : "Class Analysis"}
+          {selectedClass ? classes.find(c => c.class_id === selectedClass.class_id)?.class_name : "Class Analysis"}
         </h1>
         <span className={styles.studentCount}>
           {selectedClass
@@ -315,18 +341,18 @@ const AiSummary = () => {
               Conversations
             </h4>
             <div className={styles.conversationList}>
-              {conversationTitles.length > 0 ? (
-          conversationTitles.map((title, index) => (
+              {chats.length > 0 ? (
+          chats.map((chat, index) => (
             <button
-              key={`${title}-${index}`}
+              key={`${chat.title}-${index}`}
               className={`${styles.conversationButton} ${
-                selectedConversation?.title_id === title
+                selectedConversation?.title_id === chat.title
             ? styles.active
             : ""
               }`}
-              onClick={() => handleConversationClick(title)}
+              onClick={() => handleConversationClick(chat.thread_id)}
             >
-              {title}
+              {chat.title}
             </button>
           ))
               ) : (

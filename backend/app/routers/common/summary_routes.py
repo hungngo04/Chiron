@@ -149,36 +149,54 @@ async def get_student_learning_progress(student_id: str) -> Dict[str, str]:
         raise HTTPException(status_code=500, detail=f"An error occurred: {str(e)}")
 
 # Retrieve student conversation details
-@summary_router.get("/students/{student_id}/conversations/{title}/details")
-async def get_student_conversation_details(student_id: str, title: str):
+@summary_router.get("/students/conversations/{thread_id}/details")
+async def get_student_conversation_details(thread_id: str):
     """Retrieve full conversation history & student questions from a specific conversation."""
-    student_conversation = await mongodb.db["chats"].find_one(
-        {"student_id": student_id, "title": title}
-    )
+    student_conversation = await mongodb.db["chats"].find_one({ "thread_id": thread_id })
     if not student_conversation or "messages" not in student_conversation:
         raise HTTPException(status_code=404, detail="Conversation not found.")
     messages = student_conversation["messages"]
     student_questions = [msg["text"] for msg in messages if msg["role"] == "student"]
-    top_questions = await filter_top_questions(student_questions)
+    
+    print("STUDENT QUESTIONS =======", student_questions)
+    if len(student_questions) > 15:
+        n_top = 3
+    elif len(student_questions) > 10:
+        n_top = 2
+    else:
+        n_top = 1
+    top_questions = await filter_top_questions(student_questions, n_top)
     conversation_summary = await recursive_summary(messages)
+    
     return {
-        "student_id": student_id,
-        "title": title,
+        "thread_id": thread_id,
         "summary": conversation_summary,
         "questions": top_questions
     }
 
-# Retrieve all conversation titles for a specific student
-@summary_router.get("/students/{student_id}/conversation_titles")
-async def get_student_conversation_titles(student_id: str):
-    """Retrieve all conversation titles for a specific student."""
-    student_conversations = await mongodb.db["chats"].find(
-        {"student_id": student_id}, {"title": 1, "_id": 0}
-    ).to_list(length=1000)
+# Retrieve all conversation details for a specific student
+@summary_router.get("/students/{student_id}/conversation_details")
+async def get_student_conversation_details(student_id: str, class_id: Optional[str] = Query(None)):
+    """Retrieve all conversation details for a specific student, optionally filtering by class_id."""
+    projection = {
+        "_id": 0,  # Exclude MongoDB's default _id field
+        "title": 1,
+        "thread_id": 1,
+        "class_id": 1,  # Include class_id for filtering
+    }
+
+    query = {"student_id": student_id}
+    
+    # If class_id is provided, filter by it
+    if class_id:
+        query["class_id"] = class_id
+
+    student_conversations = await mongodb.db["chats"].find(query, projection).to_list(length=1000)
+    
     if not student_conversations:
         raise HTTPException(status_code=404, detail="No conversations found.")
-    titles = [convo["title"] for convo in student_conversations]
-    return {"student_id": student_id, "conversation_titles": titles}
+
+    return student_conversations
 
 # Retrieve all unique class IDs
 @summary_router.get("/classes")

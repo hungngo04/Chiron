@@ -19,7 +19,7 @@ interface Student {
 
 const ClassManagement: React.FC = () => {
   const [username, setUsername] = useState('');
-  const [roles, setRoles] = useState('');
+  const [, setRoles] = useState('');
   const [activeTab, setActiveTab] = useState('classes');
   const [className, setClassName] = useState('');
   const [classDescription, setClassDescription] = useState('');
@@ -118,7 +118,6 @@ const ClassManagement: React.FC = () => {
         throw new Error(errorData.detail || 'Failed to create class');
       }
       
-      const createdClass = await response.json();
       
       showMessage(`Class '${className}' created successfully.`, 'success');
       setClassName('');
@@ -342,13 +341,15 @@ const ClassManagement: React.FC = () => {
         <button 
           className={`tab ${activeTab === 'create' ? 'active' : ''}`}
           onClick={() => setActiveTab('create')}
+          disabled
         >
           Create Class
         </button>
         <button 
           className={`tab ${activeTab === 'add' ? 'active' : ''}`}
           onClick={() => setActiveTab('add')}
-          disabled={!selectedClassId}
+          // disabled={!selectedClassId}
+          disabled
         >
           Add Student
         </button>
@@ -395,6 +396,7 @@ const ClassManagement: React.FC = () => {
                     <button 
                       className="danger-button"
                       onClick={() => handleRemoveClass(cls.class_id)}
+                      disabled
                     >
                       Remove Class
                     </button>
@@ -410,8 +412,8 @@ const ClassManagement: React.FC = () => {
         <div className="tab-content">
           <div className="class-header">
             <h3>Students in {selectedClass.class_name}</h3>
-            <button onClick={() => setActiveTab('add')} className="add-button">
-              Add Student
+            <button onClick={() => setActiveTab('add')} className="add-button" disabled>
+              Add student
             </button>
           </div>
           
@@ -435,6 +437,7 @@ const ClassManagement: React.FC = () => {
                       <button 
                         className="danger-button"
                         onClick={() => handleRemoveStudent(student.student_id)}
+                        disabled
                       >
                         Remove
                       </button>
@@ -471,7 +474,7 @@ const ClassManagement: React.FC = () => {
           <button 
             onClick={handleCreateClass}
             className="primary-button"
-            disabled={isLoading}
+            disabled
           >
             Create Class
           </button>
