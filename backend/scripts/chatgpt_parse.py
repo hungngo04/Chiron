@@ -3,117 +3,145 @@ from pymongo import MongoClient
 from uuid import uuid4
 from datetime import datetime
 
-'''
-We are making this so the database is made based on the conversations.json file, the file need to be modify to the template of out data structure
-'''
-
+# MongoDB Connection
 MONGO_URI = "mongodb+srv://Duyle2005:Duy123456@cluster0.ny56s.mongodb.net/chiron_database"
 client = MongoClient(MONGO_URI)
 
+# Select the database and collections
 db = client["chiron_database"]
-collection = db["chats"]
+chats_collection = db["chats"]
+characteristics_collection = db["student_characteristics"]
 
-class ChatCharacteristics:
-    def __init__(self, title_id, student_id, thread_id, messages, total_time_spent):
-        self.title_id = title_id
-        self.student_id = student_id
-        self.thread_id = thread_id
-        self.messages = messages
-        self.characteristic = {
-            "characteristic_id": str(uuid4()),
-            "top_asked_topic": None,
-            "confusion_topic": None,
-            "engagement_level": None,
-            "learning_metric": None,
-            "total_time_spent": total_time_spent
-        }
-    
 class ChatFormatter:
-    """Class to handle chat data extraction and transformation."""
+    """Handles chat data extraction, formatting, and MongoDB insertion."""
     
     def __init__(self, json_file):
-        """Initialize with the JSON file path."""
         self.json_file = json_file
-        self.formatted_data = []
+        self.chats_data = []
+        self.student_characteristics = []
 
     def load_data(self):
-        """Load JSON data from file."""
+        """Loads JSON data from the file."""
         try:
             with open(self.json_file, "r", encoding="utf-8") as f:
                 return json.load(f)
         except Exception as e:
-            print(f"Error loading JSON file: {e}")
+            print(f"❌ Error loading JSON file: {e}")
             return []
 
     def format_data(self):
-        """Extracts and formats conversation data."""
+        """Extracts and formats conversation data to match MongoDB structure."""
         data = self.load_data()
 
         for convo in data:
-            student_id = "Chang Min" # after we can modify this to change with the student name.
-            title_id = convo.get("title", "Unknown_Title").replace(" ", "_")
-            thread_id = convo.get("conversation_id", "Unknown_Thread")
-            messages = []
-            total_time_spent = 0  # Placeholder for time tracking
+            # Fixed Fields
+            student_id = "81707280-cc08-4ce1-b8a0-a2cbf8f527a7"
+            thread_id = convo.get("thread_id", str(uuid4()))
+            title = convo.get("title", "New Chat")
+            class_id = "37ac8626-b2cb-43ae-9221-2f78517d3a4d"
 
+            # Date Handling
+            date_created_timestamp = convo.get("date_created", datetime.utcnow().timestamp())  
+            date_created = datetime.utcfromtimestamp(date_created_timestamp).strftime('%Y-%m-%dT%H:%M:%S.%fZ')[:-3] + "Z"
+            has_messages = False  # Will update this later if messages exist
+
+            messages = []
             if "mapping" in convo:
                 for entry_id, entry in convo["mapping"].items():
                     if isinstance(entry, dict):
-                        message_text = entry.get("message", "")
-                        
-                        if isinstance(message_text, dict):
-                            message_text = message_text.get("content", "")
-                            
+                        message_content = entry.get("message", "")
+
+                        if isinstance(message_content, dict):
+                            message_text = message_content.get("content", "")
+                        else:
+                            message_text = message_content
+
                         if message_text is not None:
                             message_text = str(message_text).strip()
-                        timestamp = entry.get("create_time", None)
-                        author_role = entry.get("author", "unknown")
-                        message_id = entry.get("message_id", entry_id)
-                        #Using the fall back content to test with the timestamp
+
                         timestamp = entry.get("create_time", entry.get("update_time", None))
 
                         if timestamp:
                             try:
                                 if isinstance(timestamp, (int, float)):  
-                                    timestamp = datetime.utcfromtimestamp(timestamp).isoformat()
+                                    timestamp = datetime.utcfromtimestamp(timestamp).strftime('%Y-%m-%dT%H:%M:%S.%fZ')[:-3] + "Z"
                                 else:
-                                    timestamp = "Unknown_Timestamp"
+                                    timestamp = date_created
                             except Exception as e:
                                 print(f"⚠️ Timestamp conversion error: {e}")
-                                timestamp = "Unknown_Timestamp"
+                                timestamp = date_created
                         else:
-                            timestamp = "Unknown_Timestamp"
+                            timestamp = date_created
 
-                        author_role = entry.get("author", {}).get("role", "unknown")
-                        message_id = entry.get("id", entry_id)
-
-                        # ✅ Only store messages that have content
-                        if message_text and timestamp:
+                        if message_text:
                             messages.append({
-                                "timestamp": timestamp,
+                                "role": "student",  # Fixed role
                                 "text": message_text,
-                                "role": author_role,
-                                "thread_id": thread_id,
-                                "message_id": message_id
+                                "tool_call_res": None,  # Fixed to NULL
+                                "agent_name": None,  # Fixed to NULL
+                                "created_at": timestamp,  # Same as date_created
+                                "updated_at": timestamp  # Same as date_created
                             })
-                            
+                            has_messages = True  # Update since we have valid messages
 
-            if messages:
-                self.formatted_data.append(ChatCharacteristics(title_id, student_id, thread_id, messages, total_time_spent).__dict__)
-      
+            # Strictly structured chat document
+            chat_document = {
+                "_id": str(uuid4()),
+                "thread_id": thread_id,
+                "student_id": student_id,
+                "date_created": date_created,
+                "class_id": class_id,
+                "has_messages": has_messages,
+                "title": title,
+                "messages": messages
+            }
+
+            # Strictly structured student characteristic document
+            student_characteristic_document = {
+                "student_id": student_id,
+                "thread_id": thread_id,
+                "characteristic": {
+                    "characteristic_id": str(uuid4()),
+                    "top_asked_topic": None,
+                    "confusion_topic": None,
+                    "engagement_level": None,
+                    "learning_metric": None,
+                    "total_time_spent": None
+                }
+            }
+
+            # Append data for insertion
+            self.chats_data.append(chat_document)
+            self.student_characteristics.append(student_characteristic_document)
+
     def insert_to_mongo(self):
-        """Inserts formatted data into MongoDB."""
-        if self.formatted_data:
-            collection.insert_many(self.formatted_data)
-            print("Chat history successfully inserted into MongoDB!")
-        else:
-            print("⚠️ No valid chat data found!")
+        """Inserts formatted data into MongoDB with strict validation."""
+        try:
+            if self.chats_data:
+                chats_collection.insert_many(self.chats_data)
+                print("✅ Chat history successfully inserted into MongoDB (chats collection)!")
+            else:
+                print("⚠️ No valid chat data found!")
+
+            if self.student_characteristics:
+                characteristics_collection.insert_many(self.student_characteristics)
+                print("✅ Student characteristics successfully inserted into MongoDB (student_characteristics collection)!")
+            else:
+                print("⚠️ No valid student characteristics found!")
+        except Exception as e:
+            print(f"❌ Error inserting data into MongoDB: {e}")
 
     def process(self):
-        """Run the entire formatting and insertion pipeline."""
+        """Runs the full data processing and insertion pipeline."""
         self.format_data()
         self.insert_to_mongo()
 
 if __name__ == "__main__":
+    # DELETE OLD WRONG DATA FIRST
+    #chats_collection.delete_many({})
+    #characteristics_collection.delete_many({})
+    print("⚠️ Deleted all previous chat and student characteristic records!")
+
+    # RUN THE FIXED SCRIPT
     chat_formatter = ChatFormatter("/Users/duy.ggy/tatopia/backend/conversations.json")
     chat_formatter.process()

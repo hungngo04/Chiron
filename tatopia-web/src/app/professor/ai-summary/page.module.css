@@ -1,79 +1,140 @@
+/* PAGE LAYOUT / NAVIGATION -------------------------------------- */
+
 .container {
   display: flex;
-  flex-direction: row;
+  min-height: 100vh;
   width: 100%;
-  height: 100vh;
-  overflow: auto; /* Allows scrolling if needed */
+  background-color: #f0f0f0; /* Page background */
+  font-family: 'Arial', sans-serif;
 }
 
 .content {
-  flex-grow: 1;
-  padding: 1.25rem; /* 20px / 16 = 1.25rem */
-  transition: margin-left 0.3s ease, width 0.3s ease;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start; /* Align items to the left */
-  justify-content: flex-start;
+  flex: 1;
   width: 100%;
+  padding: 30px;
+  transition: margin-left 0.3s ease;
 }
 
-.title {
-  font-size: 1.5rem; /* 24px / 16 = 1.5rem */
-  font-weight: bold;
-  margin-bottom: 1.25rem; /* 20px / 16 = 1.25rem */
-}
-
-.aiSummaryContainer {
-  width: 100%;
-  max-width: 75rem; /* 1200px / 16 = 75rem */
-  margin-top: 1.25rem; /* 20px / 16 = 1.25rem */
-}
-
-/* Conversation summary styling to ensure text wraps correctly */
-.summaryBox {
-  width: 100%;
-  padding: 0.9375rem; /* 15px / 16 = 0.9375rem */
-  background: #f9f9f9;
-  border: 0.0625rem solid #ddd; /* 1px / 16 = 0.0625rem */
-  border-radius: 0.25rem; /* 4px / 16 = 0.25rem */
-  overflow-wrap: break-word;
-  word-wrap: break-word;
-  hyphens: auto;
-}
-
-/* Spinner container styling */
-.spinnerContainer {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 1.25rem; /* 20px / 16 = 1.25rem */
-  width: 100%;
-}
-
-/* Sidebar styling when visible */
+/* Expand/Collapse offsets (sidebar toggling) */
 .sidebarOpen {
-  margin-left: 15.625rem; /* 250px / 16 = 15.625rem */
-  width: calc(100% - 15.625rem);
+  margin-left: 250px; /* Match your sidebar width */
 }
 
-/* When sidebar is hidden, content expands fully */
 .sidebarClosed {
-  margin-left: 0;
-  width: 100%;
+  margin-left: 60px; /* Collapsed sidebar width */
 }
 
-/* Responsive adjustments */
-@media screen and (max-width: 48rem) {
-  /* 768px / 16 = 48rem */
-  .container {
-    flex-direction: column;
-  }
-  .content {
-    margin-left: 0;
-    width: 100%;
-  }
-  .sidebarOpen {
-    margin-left: 0;
-    width: 100%;
-  }
+/* Page Title */
+.title {
+  font-size: 28px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+/* Optional wrapper for inner components */
+.classManagementContainer {
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* CLASS MANAGEMENT COMPONENT ------------------------------------ */
+
+.class-management {
+  background-color: #f9f9f9;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  max-width: 800px;
+  margin: 20px auto;
+  font-family: 'Arial', sans-serif;
+}
+
+.class-management h2 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 20px;
+  font-size: 24px;
+}
+
+.class-management p {
+  color: #28a745;
+  text-align: center;
+  font-weight: bold;
+  margin: 10px 0; /* Add some spacing around messages */
+}
+
+.class-management div {
+  margin-bottom: 20px;
+}
+
+.class-management input {
+  width: calc(100% - 120px);
+  padding: 10px;
+  margin-right: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+.class-management button {
+  padding: 10px 15px;
+  background-color: #007bff;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  font-size: 16px;
+}
+
+.class-management button:hover {
+  background-color: #0056b3;
+}
+
+.class-management ul {
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+}
+
+.class-management li {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.class-management li:last-child {
+  border-bottom: none;
+}
+
+.class-management h3 {
+  color: #333;
+  margin-bottom: 10px;
+  font-size: 20px;
+}
+
+
+.button {
+  padding: 12px 18px;
+  background-color: #007bff;
+  color: #fff;
+  border-radius: 8px;
+  font-size: 16px;
+  transition: background-color 0.3s ease;
+  border: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  background-color: #0056b3;
 }
