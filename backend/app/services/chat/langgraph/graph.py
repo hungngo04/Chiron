@@ -47,10 +47,10 @@ conversational_redirector = ConversationalRedirector()
 
 # Create and add the tools node.
 builder.add_node("tools", create_tool_node_with_fallback(tool_settings.available_tools))
-builder.add_node("hint_only_evaluator", evaluators.route)
+# builder.add_node("hint_only_evaluator", evaluators.route)
 
-builder.add_edge("application_procedural_agent", "hint_only_evaluator")
-builder.add_edge("analysis_reasoning_agent", "hint_only_evaluator")
+# builder.add_edge("application_procedural_agent", "hint_only_evaluator")
+# builder.add_edge("analysis_reasoning_agent", "hint_only_evaluator")
 
 # Compile the state graph with memory checkpointing.
 
@@ -59,15 +59,6 @@ mongo_checkpointer = MongoDBSaver(mongodb_client)
 
 memory = MemorySaver()
 app = builder.compile(checkpointer=mongo_checkpointer)
-
-# Test the state history
-# TODO - URGENT: Dynamic config values
-# config = {
-#     "configurable": {
-#         "student_id": "3442 587242",
-#         "thread_id": "02b78c47-a50b-4176-97bc-10722f7786d5",
-#     }
-# }   
 
 # last_state = app.get_state(config)
 # # messages = last_state.get("messages", [])

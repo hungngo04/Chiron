@@ -11,19 +11,22 @@ import "highlight.js/styles/xcode.css";
 
 interface ChatBoxProps {
   messages: ChatMessage[];
-  onSendMessage: (message: string, selectedClass: string) => Promise<void>;
-  onSourceClick: (source: number) => void;
+  onSendMessage: (message: string, selectedClass: string) => void;
+  onSourceClick: (sourceIndex: number, messageId: number) => void;
   onNewChat: () => void;
+  threadId: string | null;
 }
 
 interface ParagraphRendererProps {
   children: React.ReactNode;
-  onSourceClick: (source: number) => void;
+  onSourceClick: (source: number, messageId: number) => void;
+  messageId: number;
 }
 
 const ParagraphRenderer: React.FC<ParagraphRendererProps> = ({
   children,
   onSourceClick,
+  messageId,
 }) => {
   const processedNodes: React.ReactNode[] = [];
 
@@ -47,7 +50,7 @@ const ParagraphRenderer: React.FC<ParagraphRendererProps> = ({
             processedNodes.push(
               <button
                 key={`source-${match.index}-${idx}`}
-                onClick={() => onSourceClick(source)}
+                onClick={() => onSourceClick(source, messageId)}
                 className="source-button"
               >
                 {source}
@@ -73,6 +76,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   onSendMessage,
   onSourceClick,
   onNewChat,
+  threadId
 }) => {
   const [selectedClass, setSelectedClass] = useState<string>(""); // Default class
   const [classes, setClasses] = useState<ClassType[]>([]);
@@ -82,6 +86,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   const [showClassDropdown, setShowClassDropdown] = useState(true);
   const chatBoxRef = useRef<HTMLDivElement>(null);
   const lastMessageRef = useRef<HTMLDivElement>(null);
+  const isClassSelectionDisabled = messages.length > 1;
 
   useEffect(() => {
     const fetchClasses = async () => {
@@ -117,11 +122,34 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         const classData: ClassType[] = await classResponse.json();
         setClasses(classData);
 
-        // Set default selected class (first class in the list)
+        // Step 3: Get the selected class based on thread_id
+        if (threadId) {
+          console.log("Fetching class for thread ID:", threadId);
+          const selectedClassResponse = await fetch(
+            `http://localhost:8000/mongo_db/chats/${threadId}/class_id`,
+            {
+              method: "GET",
+              headers: { "Content-Type": "application/json" },
+              credentials: "include",
+            }
+          );
+  
+          if (selectedClassResponse.ok) {
+            const selectedClassData = await selectedClassResponse.json();
+            let selectedClassId = selectedClassData.class_id;
+            if (selectedClassId) {
+              setSelectedClass(selectedClassId);
+              return;
+            }
+          } else {
+            console.log("Thread ID exists but couldn't fetch class_id, using default");
+          }
+        }
+      
         if (classData.length > 0) {
           setSelectedClass(classData[0].class_id);
         }
-      } catch (err) {
+        } catch (err) {
         console.error("Error fetching classes:", err);
       } finally {
         setLoadingClasses(false);
@@ -129,7 +157,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
     };
 
     fetchClasses();
-  }, []);
+  }, [threadId]);
 
   useEffect(() => {
     lastMessageRef.current?.scrollIntoView({
@@ -164,11 +192,12 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           <button className="newChatBtn" onClick={handleNewChat}>
             New Chat
           </button>
-          {showClassDropdown && !loadingClasses && (
+          {!loadingClasses && (
             <select
               className="classDropdown"
               value={selectedClass}
               onChange={(e) => setSelectedClass(e.target.value)}
+              disabled={isClassSelectionDisabled}
             >
               {classes.length === 0 ? (
                 <option disabled>No classes available</option>
@@ -189,20 +218,17 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         {messages.map((message, index) => (
           <div
             key={message.id}
-            className={`messageBubble ${
-              message.role === "student" ? "studentBubble" : "aiBubble"
-            }`}
+            className={`messageBubble ${message.role === "student" ? "studentBubble" : "aiBubble"
+              }`}
             ref={index === messages.length - 1 ? lastMessageRef : null}
           >
+            {
+              message.role == "ai" && (
             <div className="chatProfile">
               <div className="avatar">
                 <div className="avatar-img">
                   <Image
-                    src={
-                      message.role === "student"
-                        ? "/icons/blue-person-10779.svg"
-                        : "/icons/chat-icon.png"
-                    }
+                    src={"/icons/chat-icon.png"}
                     alt={`${message.role} icon`}
                     width={24}
                     height={24}
@@ -217,41 +243,53 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 <p>{message.time}</p>
               </div>
             </div>
-            <div className="messageText">
-            <ReactMarkdown
-              className="markdown"
-              rehypePlugins={[rehypeHighlight]}
-              components={{
-                p: ({ children, ...props }) => (
-                  <ParagraphRenderer {...props} onSourceClick={onSourceClick}>
-                    {children}
-                  </ParagraphRenderer>
-                ),
-                li: (props) => (
-                  <li {...props}>
-                    <ParagraphRenderer onSourceClick={onSourceClick}>
-                      {props.children}
+            )}
+            <div className="messageText"
+              style={{
+                marginLeft: message.role == "student" ? 0 : "2.5rem"
+               }}
+            >
+              <ReactMarkdown
+                className="markdown"
+                rehypePlugins={[rehypeHighlight]}
+                components={{
+                  p: ({ children, ...props }) => (
+                    <ParagraphRenderer
+                      {...props}
+                      onSourceClick={onSourceClick}
+                      messageId={message.id}
+                    >
+                      {children}
                     </ParagraphRenderer>
-                  </li>
-                ),
-                code({ node, inline, className, children, ...props }) {
-                  const match = /language-(\w+)/.exec(className || "");
-                  return !inline && match ? (
-                    <pre className="hljs">
-                      <code className={className} {...props}>
+                  ),
+                  li: (props) => (
+                    <li {...props}>
+                      <ParagraphRenderer
+                        onSourceClick={onSourceClick}
+                        messageId={message.id}
+                      >
+                        {props.children}
+                      </ParagraphRenderer>
+                    </li>
+                  ),
+                  code({ node, inline, className, children, ...props }) {
+                    const match = /language-(\w+)/.exec(className || "");
+                    return !inline && match ? (
+                      <pre className="hljs">
+                        <code className={className} {...props}>
+                          {children}
+                        </code>
+                      </pre>
+                    ) : (
+                      <code className="hljs" {...props}>
                         {children}
                       </code>
-                    </pre>
-                  ) : (
-                    <code className="hljs" {...props}>
-                      {children}
-                    </code>
-                  );
-                },
-              }}
-            >
-              {message.text}
-            </ReactMarkdown>
+                    );
+                  },
+                }}
+              >
+                {message.text}
+              </ReactMarkdown>
             </div>
           </div>
         ))}

@@ -16,6 +16,7 @@ class ChatRequest(BaseModel):
     user_id: str
     thread_id: str
     message: str
+    qdrant_collection_name: str
 
 class ChatResponse(BaseModel):
     response: str

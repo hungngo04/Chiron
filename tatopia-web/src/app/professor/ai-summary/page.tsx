@@ -27,6 +27,7 @@ const ProfessorAISummary = () => {
         }`}
       >
         <h1 className={styles.title}>AI Summary</h1>
+        <p className={styles.note}>This is an experimental feature. Please be caution when using it. Thank you!</p>
 
         {/* AI Summary Component */}
         <div className={styles.aiSummaryContainer}>

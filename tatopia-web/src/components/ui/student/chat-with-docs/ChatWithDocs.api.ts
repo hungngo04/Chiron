@@ -4,7 +4,8 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
 
 export async function sendChatMessage(
   message: string,
-  thread_id: string
+  thread_id: string,
+  qdrant_collection_name: string
 ): Promise<ChatResponse> {
   const response = await fetch(`${API_URL}/chat/`, {
     method: "POST",
@@ -13,6 +14,7 @@ export async function sendChatMessage(
       user_id: "user123",
       thread_id: thread_id,
       message,
+      qdrant_collection_name
     }),
   });
 
@@ -34,7 +36,7 @@ export async function createChat(
   chatThreadId: string,
   studentBackendMessage: unknown,
   aiBackendMessage: unknown,
-  classId: string // ✅ Make class_id dynamic
+  classId: string
 ): Promise<Response | null> {
   // TODO: Replace with localstorage context (student_ID)
   try {
@@ -71,9 +73,9 @@ export async function createChat(
     // Construct new chat object
     const newChat = {
       thread_id: chatThreadId,
-      student_id: studentId, // ✅ Use real student ID
+      student_id: studentId,
       date_created: new Date().toISOString(),
-      class_id: classId, // ✅ Use real class ID from frontend dropdown
+      class_id: classId,
       has_messages: true,
       messages: [studentBackendMessage, aiBackendMessage],
       title: "New Chat",
@@ -94,10 +96,38 @@ export async function createChat(
       );
     }
 
-    return response; // ✅ Return the actual Response object
+    return response;
   } catch (error) {
     console.error("Error creating chat:", error);
-    return null; // ✅ Return `null` instead of a broken promise
+    return null;
+  }
+}
+
+/**
+ * Gets the Qdrant collection name for a class ID.
+ * @param classId The ID of the class
+ * @returns The Qdrant collection name or null if there was an error
+ */
+export async function getQdrantCollectionName(classId: string): Promise<string | null> {
+  try {
+    const response = await fetch(
+      `http://localhost:8000/mongo_db/compound/prof_name/${classId}`,
+      {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Failed to get collection name: ${response.status} ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return data.collection_name;
+  } catch (error) {
+    console.error("Error fetching Qdrant collection name:", error);
+    return null;
   }
 }
 

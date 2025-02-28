@@ -42,6 +42,7 @@ export interface Bbox {
 export interface PageBbox {
   page_number: number;
   bbox: Bbox;
+  sourceDoc: string;
 }
 
 export interface ToolResult {
@@ -66,15 +67,17 @@ export interface ChatMessage {
   name: string;
   time: string;
   text: string;
+  toolResults?: ToolResult[][] | null;
+  sourceMap?: Map<number, number>;
 }
 
 export interface BackendChatMessage {
   role: string;
   text: string;
-  tool_call_res?: string | null;
-  agent_name?: string | null;
-  created_at?: string | null;
-  updated_at?: string | null;
+  tool_call_res: string | null;
+  agent_name: string | null;
+  created_at: string | null;
+  updated_at: string | null;
 }
 
 export interface ChatResponse {

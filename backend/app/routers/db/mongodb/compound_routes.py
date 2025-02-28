@@ -71,10 +71,6 @@ async def get_students_by_class(prof_username: str, class_id: str):
         
         if not professor:
             raise HTTPException(status_code=404, detail=f"Professor with username {prof_username} not found")
-        
-        # Verify the class exists and belongs to this professor
-        print("Class ID: \n", class_id)
-        print("Prof ID: \n", professor.get("prof_id"))
 
         class_data = await mongodb.db["classes"].find_one({
             "class_id": class_id,
@@ -111,6 +107,29 @@ async def get_chats_by_username(username: str):
 
     return {"chats": chats, "count": len(chats)}
 
+@mongo_db_router.get("/compound/prof_name/{class_id}")
+async def get_qdrant_collection_name(class_id: str):
+    """
+    Get the professor's name for a given class ID, which is used as a Qdrant collection name
+    """
+    try:
+        class_doc = await mongodb.db["classes"].find_one({"class_id": class_id})
+        
+        if not class_doc:
+            raise HTTPException(status_code=404, detail=f"Class with ID {class_id} not found")
+        
+        prof_id = class_doc.get("prof_id")
+
+        professor = await mongodb.db["professors"].find_one({"prof_id": prof_id})
+        
+        if not professor:
+            raise HTTPException(status_code=404, detail=f"Professor not found for class {class_id}")
+        
+        return {"collection_name": professor.get("username")}
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error retrieving professor name: {str(e)}")
+    
 
 # ADMIN endpoints
 

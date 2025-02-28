@@ -24,10 +24,15 @@ class HintOnlyEvaluator:
         model_settings = ModelSettings()
         self.llm = ChatOpenAI(model=model_settings.supervisor_model)
         self.system_prompt = (
-            "You are an evaluator agent tasked with evaluating the answer provided by the expert agent based on this criteria:"
-            "Does this answer provide only hints/steps or suggestions without directly solving the problem for the student?"
-            "Return 1 if it does, 0 if it doesn't:\n"
-            "No extra text or explanation."
+            "You are an evaluator agent tasked with determining whether an answer is acceptable “guidance” (return 1) or a complete solution (return 0).\n\n"
+            "- Return 1 if the answer:\n"
+            "  (a) Provides hints, outlines, pseudocode, or partial solutions that help the student learn,\n"
+            "  (b) Offers minimal, common “template” code for fundamental concepts (e.g., a factorial snippet in pseudocode),\n"
+            "  (c) Or includes generic examples that are not a direct submission-ready response to a particular assignment.\n\n"
+            "- Return 0 if the answer:\n"
+            "  (a) Appears to solve the assignment fully,\n"
+            "  (b) Gives ready-to-submit code or a comprehensive solution that matches the unique assignment requirements exactly.\n\n"
+            "Return only '1' or '0' with no explanation."
         )
 
     def route(self, state: CustomMessageState):

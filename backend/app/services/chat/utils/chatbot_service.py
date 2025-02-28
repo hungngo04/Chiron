@@ -5,7 +5,9 @@ import logging
 from dotenv import load_dotenv
 from typing import List, Dict, Optional, Any, Set
 from collections import defaultdict
+
 from langchain_core.messages import AIMessage
+from langgraph.store.memory import InMemoryStore
 
 from app.core.settings import OPENAI_API_KEY, ANTH_API_KEY
 
@@ -134,6 +136,7 @@ class ChatService:
         user_message = request.message
         user_id = request.user_id
         thread_id = request.thread_id
+        qdrant_collection_name = request.qdrant_collection_name
 
         if not user_message:
             logger.error("User message is empty")
@@ -142,7 +145,8 @@ class ChatService:
         try:
             config = {
                 "configurable": {
-                    "student_id": "3442 587242",
+                    "student_id": "placeholder_student_id",
+                    "qdrant_collection_name": qdrant_collection_name,
                     "thread_id": thread_id,
                 }
             }

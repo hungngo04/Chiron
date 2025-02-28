@@ -45,6 +45,7 @@ export function parseToolResultsContent(content: string): string[] {
 export function extractPageBboxes(toolResults: ToolResult[]): PageBbox[] {
   return toolResults.reduce((acc: PageBbox[], item) => {
     const docItems = item.metadata.dl_meta.doc_items;
+    const sourceDoc = item.metadata.source;
     if (docItems && Array.isArray(docItems)) {
       for (const docItem of docItems) {
         const prov = docItem?.prov?.[0];
@@ -52,7 +53,7 @@ export function extractPageBboxes(toolResults: ToolResult[]): PageBbox[] {
           const pageNumber = prov.page_no || 1;
           const bbox = prov.bbox;
           if (bbox) {
-            acc.push({ page_number: pageNumber, bbox });
+            acc.push({ page_number: pageNumber, bbox, sourceDoc });
           }
         }
       }

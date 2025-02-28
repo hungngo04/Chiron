@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { NextRequest, NextResponse } from "next/server";
 import styles from "./AuthLogin.module.css";
 
 const AuthLogin: React.FC = () => {
@@ -9,6 +10,41 @@ const AuthLogin: React.FC = () => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    // Check if user is already authenticated
+    const checkAuthStatus = async () => {
+      try {
+        const response = await fetch("http://localhost:8000/auth/me", {
+          method: "GET",
+          headers: { "accept": "application/json" },
+          credentials: "include", // Important to include cookies
+        });
+
+        if (response.ok) {
+          const userData = await response.json();
+          console.log("User already logged in:", userData);
+          
+          // Redirect based on user role
+          if (userData.role === "student") {
+            router.push("/student");
+          } else if (userData.role === "professor") {
+            router.push("/professor");
+          } else if (userData.role === "admin") {
+            router.push("/admin");
+          }
+        } else {
+          // User is not authenticated, show login form
+          setLoading(false);
+        }
+      } catch (error) {
+        console.error("Error checking authentication status:", error);
+        setLoading(false);
+      }
+    };
+
+    checkAuthStatus();
+  }, [router]);
 
   const handleRoleChange = (newRole: "student" | "professor" | "admin") => {
     setRole(newRole);
@@ -32,7 +68,6 @@ const AuthLogin: React.FC = () => {
       });
 
       if (response.ok) {
-        console.log(`Login successful as ${role}`);
         router.push(`/${role}`);
       } else {
         setError("Invalid username or password.");
