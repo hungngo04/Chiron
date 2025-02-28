@@ -73,8 +73,7 @@ const ChatWithDocs: React.FC = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isSending, setIsSending] = useState<boolean>(false);
 
-  const [pdfUrl, setPdfUrl] = useState(null);
-
+  const [pdfUrl, setPdfUrl] = useState<string>("");
   /**
    * On mount, parse `chatId` from the URL or create a new one if missing.
    */
@@ -181,7 +180,6 @@ const ChatWithDocs: React.FC = () => {
 
       setErrorMessage(null);
       setIsSending(true);
-
 
       console.log(selectedClass, "Class")
       // Get QDrant collection name for context retrieval
@@ -291,10 +289,13 @@ const ChatWithDocs: React.FC = () => {
           Array.isArray(responseData.tool_results) &&
           responseData.tool_results.length > 0
         ) {
+          console.log("responseData.tool_results: \n", responseData.tool_results)
           const firstToolResult = responseData.tool_results[0];
+          console.log("firstToolResult: \n", firstToolResult)
           const pageBboxesPerToolResult: PageBbox[][] = firstToolResult.map(
             (result: ToolResult) => extractPageBboxes([result])
           );
+          console.log("pageBboxesPerToolResult: \n", pageBboxesPerToolResult)
           setPageBboxes(pageBboxesPerToolResult);
         }
       } catch (sendError) {
@@ -332,43 +333,84 @@ const ChatWithDocs: React.FC = () => {
         // You may set an error or do nothing
         return;
       }
-
-      const { width: pdfWidth, height: pdfHeight } = pdfSize;
-      const highlightAreasForSource = sourceBboxes.map((item) => {
-        return {
-          ...convertHighlightAreaToPercentage(item.bbox, pdfWidth, pdfHeight),
-          pageIndex: item.page_number - 1,
-        };
-      });
-      setHighlightAreas(highlightAreasForSource);
-
-      // Jump to the first page of the selected source
-      setPageJumpNumber(sourceBboxes[0].page_number - 1);
-      setJumpTrigger((prev) => prev + 1);
+  
+      console.log("Handle source click sourceBboxes: ", sourceBboxes);
+  
+      // Get the sourceDoc from the first bbox
+      const sourceDocPath = sourceBboxes[0].sourceDoc;
+      
+      if (sourceDocPath) {
+        // Reset page jump and highlight areas when loading a new PDF
+        // This makes the behavior consistent and prevents unwanted jumps
+        setPageJumpNumber(0);  // Reset to first page
+        setHighlightAreas([]); // Clear highlights
+        
+        // Process the path to remove "temp/local_storage/" prefix
+        const pathParts = sourceDocPath.split('/');
+        const fileName = pathParts.length > 2 ? pathParts.slice(2).join('/') : sourceDocPath;
+        
+        // Format the URL for the PDF viewer
+        const newPdfUrl = `http://localhost:8000/file_loader/${fileName}`;
+        console.log("Loading PDF: ", newPdfUrl);
+        
+        // Update the PDF URL
+        setPdfUrl(newPdfUrl);
+        
+        // Add a small delay to allow the PDF to load before highlighting
+        setTimeout(() => {
+          // Create highlight areas after PDF is loaded
+          const { width: pdfWidth, height: pdfHeight } = pdfSize;
+          const highlightAreasForSource = sourceBboxes.map((item) => {
+            return {
+              ...convertHighlightAreaToPercentage(item.bbox, pdfWidth, pdfHeight),
+              pageIndex: item.page_number - 1
+            };
+          });
+          
+          setHighlightAreas(highlightAreasForSource);
+          
+          // Jump to the first page of the selected source
+          setPageJumpNumber(sourceBboxes[0].page_number - 1);
+          setJumpTrigger((prev) => prev + 1);
+        }, 1000); // Adjust timeout as needed for PDF loading
+      } else {
+        // If no sourceDoc, just highlight in the current PDF
+        const { width: pdfWidth, height: pdfHeight } = pdfSize;
+        const highlightAreasForSource = sourceBboxes.map((item) => {
+          return {
+            ...convertHighlightAreaToPercentage(item.bbox, pdfWidth, pdfHeight),
+            pageIndex: item.page_number - 1
+          };
+        });
+        
+        setHighlightAreas(highlightAreasForSource);
+        
+        // Jump to the first page of the selected source
+        setPageJumpNumber(sourceBboxes[0].page_number - 1);
+        setJumpTrigger((prev) => prev + 1);
+      }
     },
-    [pageBboxes, pdfSize]
+    [pageBboxes, pdfSize, setPdfUrl]
   );
-
+  
   return (
-    <div className={styles.container}>
+    <div className={`${styles.container} ${!pdfUrl ? styles.noPdf : ''}`}>
       {errorMessage && <div className={styles.error}>{errorMessage}</div>}
 
-      {isLoading ? (
-        <div className={styles.loading}>Loading chat...</div>
-      ) : (
-        <div className={styles.pdfViewer}>
-          <PDFViewer
-            fileUrl="http://localhost:8000/file_loader/CS204S25- Lecture 6 - Recursion Continues.pptx_16a7c61a-7c2b-486d-8af7-cfa4e4851dd8_7884ee8b-9921-4995-b630-0aac2933aca3.pdf"
-            toolResultsContent={null}
-            pageJumpNumber={pageJumpNumber}
-            jumpTrigger={jumpTrigger}
-            highlightAreas={highlightAreas}
-            onPageSizeChange={(size) => setPdfSize(size)}
-          />
-        </div>
-      )}
-
-      <div className={styles.chatBox}>
+      {pdfUrl && (
+          <div className={styles.pdfViewer}>
+            <PDFViewer
+              fileUrl={pdfUrl}
+              toolResultsContent={null}
+              pageJumpNumber={pageJumpNumber}
+              jumpTrigger={jumpTrigger}
+              highlightAreas={highlightAreas}
+              onPageSizeChange={(size) => setPdfSize(size)}
+            />
+          </div>
+     )}
+  
+      <div className={`${styles.chatBox} ${!pdfUrl ? styles.fullWidthChat : ''}`}>
         <ChatBox
           messages={messages}
           onSendMessage={handleSendMessage}

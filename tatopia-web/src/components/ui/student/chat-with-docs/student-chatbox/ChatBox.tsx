@@ -82,6 +82,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   const [showClassDropdown, setShowClassDropdown] = useState(true);
   const chatBoxRef = useRef<HTMLDivElement>(null);
   const lastMessageRef = useRef<HTMLDivElement>(null);
+  const isClassSelectionDisabled = messages.length > 1;
 
   useEffect(() => {
     const fetchClasses = async () => {
@@ -164,11 +165,12 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           <button className="newChatBtn" onClick={handleNewChat}>
             New Chat
           </button>
-          {showClassDropdown && !loadingClasses && (
+          {!loadingClasses && (
             <select
               className="classDropdown"
               value={selectedClass}
               onChange={(e) => setSelectedClass(e.target.value)}
+              disabled={isClassSelectionDisabled}
             >
               {classes.length === 0 ? (
                 <option disabled>No classes available</option>

@@ -75,9 +75,9 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
     setCurrentDocument(event.doc);
 
     // Allow a short delay before switching to PageFit zoom
-    setTimeout(() => {
-      setScale(SpecialZoomLevel.PageFit);
-    }, 5);
+    // setTimeout(() => {
+    //   setScale(SpecialZoomLevel.PageFit);
+    // }, 5);
   };
 
   /* --------------------------- Plugin Initialization --------------------------- */

@@ -42,6 +42,7 @@ export interface Bbox {
 export interface PageBbox {
   page_number: number;
   bbox: Bbox;
+  sourceDoc: string;
 }
 
 export interface ToolResult {

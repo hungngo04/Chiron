@@ -9,6 +9,11 @@
   transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
 }
 
+/* Add this class for when there's no PDF */
+.noPdf {
+  flex-direction: column;
+}
+
 .light {
   background-color: white;
   color: black;
@@ -38,8 +43,15 @@
   align-items: center;
 }
 
+/* Full-width chat box when no PDF */
+.fullWidthChat {
+  flex: 1;
+  max-width: 100%;
+  width: 100%;
+}
+
 /* Responsive */
-@media (max-width: 1280) {
+@media (max-width: 1280px) {
   .container {
     flex-direction: column;
     align-items: center;
