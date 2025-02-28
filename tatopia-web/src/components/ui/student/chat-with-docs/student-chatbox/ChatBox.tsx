@@ -50,7 +50,7 @@ const ParagraphRenderer: React.FC<ParagraphRendererProps> = ({
             processedNodes.push(
               <button
                 key={`source-${match.index}-${idx}`}
-                onClick={() => onSourceClick(source, messageId)} // Pass messageId here
+                onClick={() => onSourceClick(source, messageId)}
                 className="source-button"
               >
                 {source}
@@ -122,11 +122,34 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         const classData: ClassType[] = await classResponse.json();
         setClasses(classData);
 
-        // Set default selected class (first class in the list)
+        // Step 3: Get the selected class based on thread_id
+        if (threadId) {
+          console.log("Fetching class for thread ID:", threadId);
+          const selectedClassResponse = await fetch(
+            `http://localhost:8000/mongo_db/chats/${threadId}/class_id`,
+            {
+              method: "GET",
+              headers: { "Content-Type": "application/json" },
+              credentials: "include",
+            }
+          );
+  
+          if (selectedClassResponse.ok) {
+            const selectedClassData = await selectedClassResponse.json();
+            let selectedClassId = selectedClassData.class_id;
+            if (selectedClassId) {
+              setSelectedClass(selectedClassId);
+              return;
+            }
+          } else {
+            console.log("Thread ID exists but couldn't fetch class_id, using default");
+          }
+        }
+      
         if (classData.length > 0) {
           setSelectedClass(classData[0].class_id);
         }
-      } catch (err) {
+        } catch (err) {
         console.error("Error fetching classes:", err);
       } finally {
         setLoadingClasses(false);
@@ -134,7 +157,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
     };
 
     fetchClasses();
-  }, []);
+  }, [threadId]);
 
   useEffect(() => {
     lastMessageRef.current?.scrollIntoView({
@@ -199,15 +222,13 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               }`}
             ref={index === messages.length - 1 ? lastMessageRef : null}
           >
+            {
+              message.role == "ai" && (
             <div className="chatProfile">
               <div className="avatar">
                 <div className="avatar-img">
                   <Image
-                    src={
-                      message.role === "student"
-                        ? "/icons/blue-person-10779.svg"
-                        : "/icons/chat-icon.png"
-                    }
+                    src={"/icons/chat-icon.png"}
                     alt={`${message.role} icon`}
                     width={24}
                     height={24}
@@ -222,7 +243,12 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 <p>{message.time}</p>
               </div>
             </div>
-            <div className="messageText">
+            )}
+            <div className="messageText"
+              style={{
+                marginLeft: message.role == "student" ? 0 : "2.5rem"
+               }}
+            >
               <ReactMarkdown
                 className="markdown"
                 rehypePlugins={[rehypeHighlight]}

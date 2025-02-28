@@ -79,6 +79,18 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
         { name: "Logout", icon: "🚪", path: "/", action: handleLogout }, // 🔥 Calls `handleLogout`
       ],
     },
+    {
+      title: "Bugs & Features Feedback",
+      items: [
+        // {
+        //   name: "Account Settings",
+        //   icon: "⚙️",
+        //   path: "/student/settings/account",
+        // },
+        { name: "Give us feedback", icon: "💡", path: "https://forms.gle/zk2v2THoRSrJDd5p8", action: () => window.open("https://forms.gle/zk2v2THoRSrJDd5p8", "_blank") },
+      ],
+    },
+
   ];
 
   // Properly type `item` as `NavItem`

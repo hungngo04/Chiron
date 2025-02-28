@@ -90,3 +90,15 @@ async def get_chats_by_student(request: Request, user: dict = Depends(get_curren
         return chats
 
     raise HTTPException(status_code=404, detail="No chats found for this student")
+
+@mongo_db_router.get("/chats/{thread_id}/class_id")
+async def get_class_id_from_thread(thread_id: str):
+    chat = await mongodb.db["chats"].find_one(
+        {"thread_id": thread_id},
+        {"_id": 0, "class_id": 1}
+    )
+    
+    if chat is not None and "class_id" in chat:
+        return {"class_id": chat["class_id"]}
+    
+    raise HTTPException(status_code=404, detail="Chat not found or class_id not available")

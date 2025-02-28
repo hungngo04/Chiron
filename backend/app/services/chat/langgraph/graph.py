@@ -47,10 +47,10 @@ conversational_redirector = ConversationalRedirector()
 
 # Create and add the tools node.
 builder.add_node("tools", create_tool_node_with_fallback(tool_settings.available_tools))
-builder.add_node("hint_only_evaluator", evaluators.route)
+# builder.add_node("hint_only_evaluator", evaluators.route)
 
-builder.add_edge("application_procedural_agent", "hint_only_evaluator")
-builder.add_edge("analysis_reasoning_agent", "hint_only_evaluator")
+# builder.add_edge("application_procedural_agent", "hint_only_evaluator")
+# builder.add_edge("analysis_reasoning_agent", "hint_only_evaluator")
 
 # Compile the state graph with memory checkpointing.
 

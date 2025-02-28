@@ -84,22 +84,25 @@ const ChatWithDocs: React.FC = () => {
    */
   useEffect(() => {
     if (chatThreadId) return;
-
+    if (isNewChat) return;
+  
     const chatIdFromUrl = searchParams.get("chatId");
     if (!chatIdFromUrl) {
+      // Creating a new chat
       const newChatId = crypto.randomUUID();
       setChatThreadId(newChatId);
       router.replace(`?chatId=${newChatId}`);
       setIsNewChat(true);
       sessionStorage.setItem("isNewChat", "true");
     } else {
+      // Using existing chat ID from URL
       setChatThreadId(chatIdFromUrl);
-      // Check session storage to see if it's a newly created (unsaved) chat
-      const isNew = sessionStorage.getItem("isNewChat") === "true";
+      // Only rely on session storage for newly created chats
+      const isNew = sessionStorage.getItem(`isNewChat_${chatIdFromUrl}`) === "true";
       setIsNewChat(isNew);
     }
   }, [searchParams, chatThreadId, router]);
-
+  
   /**
    * Fetch existing chat data if `chatThreadId` is present and the chat is not new.
    */
@@ -215,9 +218,6 @@ const ChatWithDocs: React.FC = () => {
       setErrorMessage(null);
       setIsSending(true);
 
-      // Get QDrant collection name for context retrieval
-      let qdrant_collection_name = await getQdrantCollectionName(selectedClass) || "default_collection_name";
-
       // 1. Optimistically append student's message to chat
       const studentMessage: ChatMessage = {
         id: Date.now(),
@@ -227,6 +227,9 @@ const ChatWithDocs: React.FC = () => {
         text: message,
       };
       setMessages((prev) => [...prev, studentMessage]);
+
+      // Get QDrant collection name for context retrieval
+      let qdrant_collection_name = await getQdrantCollectionName(selectedClass) || "default_collection_name";
 
       try {
         // 2. Call the AI service
@@ -322,9 +325,6 @@ const ChatWithDocs: React.FC = () => {
               sessionStorage.removeItem("isNewChat");
             }
 
-            console.log("Sending message:", message);
-            console.log("Response data:", responseData);
-            console.log("Tool results:", responseData.tool_results);
           } catch (persistError) {
             setErrorMessage(
               "There was an error saving your conversation. Please try again."

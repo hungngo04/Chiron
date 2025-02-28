@@ -119,7 +119,6 @@ async def get_qdrant_collection_name(class_id: str):
             raise HTTPException(status_code=404, detail=f"Class with ID {class_id} not found")
         
         prof_id = class_doc.get("prof_id")
-        print("prof - id", prof_id)
 
         professor = await mongodb.db["professors"].find_one({"prof_id": prof_id})
         
