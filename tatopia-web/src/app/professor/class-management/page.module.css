@@ -1,0 +1,112 @@
+.class-management {
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    max-width: 800px;
+    margin: 20px auto;
+    font-family: 'Arial', sans-serif;
+  }
+  
+  .class-management h2 {
+    text-align: center;
+    color: #333;
+    margin-bottom: 20px;
+    font-size: 24px;
+  }
+  
+  .class-management p {
+    color: #28a745;
+    text-align: center;
+    font-weight: bold;
+  }
+  
+  .class-management div {
+    margin-bottom: 20px;
+  }
+  
+  .class-management input {
+    width: calc(100% - 120px);
+    padding: 10px;
+    margin-right: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 16px;
+  }
+  
+  .class-management button {
+    padding: 10px 15px;
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    font-size: 16px;
+  }
+  
+  .class-management button:hover {
+    background-color: #0056b3;
+  }
+  
+  .class-management ul {
+    list-style-type: none;
+    padding: 0;
+  }
+  
+  .class-management li {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .class-management li:last-child {
+    border-bottom: none;
+  }
+  
+  .class-management h3 {
+    color: #333;
+    margin-bottom: 10px;
+    font-size: 20px;
+  }
+
+.container {
+  display: flex;
+  min-height: 100vh;
+  background-color: #f0f0f0;
+  width: 100%;
+}
+
+.content {
+  flex: 1;
+  padding: 30px;
+  transition: margin-left 0.3s ease;
+  width: 100%;
+}
+
+.sidebarOpen {
+  margin-left: 250px; /* Adjust based on sidebar width */
+}
+
+.sidebarClosed {
+  margin-left: 60px; /* Adjust based on collapsed sidebar width */
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.classManagementContainer {
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  width: 100%;
+}
+
