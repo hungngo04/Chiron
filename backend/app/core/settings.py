@@ -37,12 +37,12 @@ class APIKeySettings:
 class ModelSettings:
     def __init__(self):
         self.supervisor_model = "gpt-4o-mini"
-        self.analysis_reasoning_model = "gpt-4o-mini"
-        self.application_procedural_model = "gpt-4o-mini"
-        self.conceptual_model = "gpt-4o-mini"
-        self.creation_synthesis_model = "gpt-4o-mini"
-        self.evaluation_critique_model = "gpt-4o-mini"
-        self.recall_model = "gpt-4o-mini"
+        self.analysis_reasoning_model = "gpt-4o"
+        self.application_procedural_model = "gpt-4o"
+        self.conceptual_model = "gpt-4o"
+        self.creation_synthesis_model = "gpt-4o"
+        self.evaluation_critique_model = "gpt-4o"
+        self.recall_model = "gpt-4o"
         self.study_skills_model = "gpt-4o-mini"
         self.fallback_model = "gpt-4o-mini"
         self.polishing_model = "gpt-4o-mini"

@@ -118,7 +118,7 @@ class ChatService:
         sanitized_text = response_text.split("================================== Ai Message ==================================")[-1]
         # TODO: Handle this properly
         if "Human Message" in sanitized_text:
-            return "Sorry, this question is out of my scope. Please contact your Professor for help"
+            return "Sorry, this question is out of my scope. Please contact your Professor for assistance!"
         return sanitized_text.strip()
 
     async def get_chat_response(self, request) -> Dict[str, Any]:

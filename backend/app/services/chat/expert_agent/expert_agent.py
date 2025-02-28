@@ -60,37 +60,53 @@ class ExpertAgent(BaseAgent):
         logger.info(f"{self.agent_name} handling new message state.")
 
         conversations = [SystemMessage(self.system_prompt)]
-
         conversations.extend(state["messages"])
 
         # Forcing tool calls to search in the documents
         response = self._invoke_llm(conversations, is_tool_calls=True)
 
-        tool_messages = self._execute_tool_calls(response.tool_calls)
+        tool_messages = []  # Initialize empty list for the case when there are no tool calls
+        
+        if response.tool_calls and len(response.tool_calls) > 0:
+            tool_messages = self._execute_tool_calls(response.tool_calls)
 
-        conversations.append(
-            AIMessage(content=response.content, tool_calls=response.tool_calls)
-        )
+            conversations.append(
+                AIMessage(content=response.content, tool_calls=response.tool_calls)
+            )
 
-        parsed_tool_message, tool_call_id = self.parsed_tool_message(tool_messages[0])
-        citation_format_message = self.number_citation_message(parsed_tool_message)
+            # Make sure we have tool messages for each tool call
+            for i, tool_call in enumerate(response.tool_calls):
+                if i < len(tool_messages):
+                    parsed_tool_message, tool_call_id = self.parsed_tool_message(tool_messages[i])
+                    citation_format_message = self.number_citation_message(parsed_tool_message)
 
-        formated_tool_message = ToolMessage(
-            content=citation_format_message,
-            tool_call_id = tool_call_id
-        )
-
-        conversations.extend([formated_tool_message])
+                    formated_tool_message = ToolMessage(
+                        content=citation_format_message,
+                        tool_call_id=tool_call_id
+                    )
+                    conversations.append(formated_tool_message)
+                else:
+                    # Add an empty response for this tool call
+                    conversations.append(ToolMessage(
+                        content="No tool results available",
+                        tool_call_id=tool_call.id
+                    ))
+        else:
+            # No tool calls were made
+            conversations.append(AIMessage(content=response.content))
+            conversations.append(HumanMessage(content="No relevant information was found. Provide a final message"))
 
         conversations.append(HumanMessage(content="Now provide a final answer."))
 
         final_response = self._invoke_llm(conversations, is_tool_calls=False)
 
-        # TODO: Modify the tool_results later to support multiple tool calls
+        # Use tool_results only if tool_messages exists and has elements
+        tool_results = tool_messages[0].content if tool_messages else []
+        
         assistant_message = self._create_assistant_message(
             content=final_response.content,
             agent_name=self.agent_name,
-            tool_results=tool_messages[0].content if tool_messages else [] # this is a list of strings
+            tool_results=tool_results
         )
         conversations.append(assistant_message)
 
@@ -109,5 +125,5 @@ class ExpertAgent(BaseAgent):
                 "previous_agent": self.agent_name,
                 "regeneration_attempts": regeneration_attempts
             },
-            goto=goto # TODO - Hung: Return to END for now. Later, define a clear node to return to.
+            goto=goto
         )

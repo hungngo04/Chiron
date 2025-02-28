@@ -4,6 +4,12 @@ from uuid import uuid4
 
 from langchain.schema import Document
 
+class Admin(BaseModel):
+    admin_id: str = Field(default_factory=lambda: str(uuid4()))
+    username: str
+    password: str
+    role: str
+
 class Professor(BaseModel):
     prof_id: str = Field(default_factory=lambda: str(uuid4()))
     prof_name: str

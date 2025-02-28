@@ -59,9 +59,10 @@ class SupervisorAgent:
         and returns a Command that either goes to that worker or ends the flow.
         """
         # Combine our system prompt with the conversation
+        recent_messages = state["messages"][-3:] if len(state["messages"]) > 3 else state["messages"]
         messages = [
             {"role": "system", "content": self.system_prompt},
-            state["messages"][-1]
+            *recent_messages
         ]
 
         # Invoke the LLM with the required structured output
@@ -69,16 +70,17 @@ class SupervisorAgent:
             response = self.llm.with_structured_output(RouterOutput).invoke(messages)
         except Exception as e:
             logger.debug(f"Error invoking LLM: {e}")
-            return Command(goto="fallback_agent")  # Ensure a safe default
+            state["messages"].append(AIMessage(content="Something went wrong! Please create a new chat"))
+            goto = END 
 
         if not response.get("next"):
-            state["messages"].append(AIMessage(content="Sorry this is out of my scope. Plese contact your Professor for assistance."))
+            state["messages"].append(AIMessage(content="Sorry this is out of my scope. Plese contact your Professor for assistance!"))
             goto = END 
         else:
             goto = response.get("next")
 
         if goto not in self.members:
-            state["messages"].append(AIMessage(content="Sorry this is out of my scope. Plese contact your Professor for assistance."))
+            state["messages"].append(AIMessage(content="Sorry this is out of my scope. Plese contact your Professor for assistance!"))
             goto = END
 
         return Command(goto=goto)
