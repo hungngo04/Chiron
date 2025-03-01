@@ -1,13 +1,14 @@
-from fastapi import HTTPException
+from fastapi import HTTPException, Depends
 from pydantic import BaseModel
 from typing import List
 
 from app.routers.common.common_routes import mongo_db_router
 from app.models.mongodb_models import Class
+from app.middlewares.auth import require_role
 from app.core.database import mongodb
 
 @mongo_db_router.post("/classes/", response_model=Class)
-async def create_class(class_: Class):
+async def create_class(class_: Class, user: dict = Depends(require_role(["professor", "student", "admin"]))):
     class_dict = class_.dict()
 
     # Insert class into MongoDB
@@ -31,21 +32,21 @@ async def create_class(class_: Class):
     return created_class
 
 @mongo_db_router.get("/classes/{class_id}", response_model=Class)
-async def read_class(class_id: str):
+async def read_class(class_id: str, user: dict = Depends(require_role(["professor", "student", "admin"]))):
     class_ = await mongodb.db["classes"].find_one({"class_id": class_id})
     if class_ is not None:
         return class_
     raise HTTPException(status_code=404, detail="Class not found")
 
 @mongo_db_router.get("/classes/name/{class_name}", response_model=Class)
-async def read_class_name(class_name: str):
+async def read_class_name(class_name: str, user: dict = Depends(require_role(["professor", "student", "admin"]))):
     class_ = await mongodb.db["class"].find_one({"class_name": class_name})
     if class_ is not None:
         return class_
     raise HTTPException(status_code=404, detail="Class not found")
 
 @mongo_db_router.put("/classes/{class_id}", response_model=Class)
-async def update_class(class_id: str, class_: Class):
+async def update_class(class_id: str, class_: Class, user: dict = Depends(require_role(["professor", "student", "admin"]))):
     updated_result = await mongodb.db["classes"].update_one({"class_id": class_id}, {"$set": class_.dict()})
     if updated_result.modified_count == 1:
         updated_class = await mongodb.db["classes"].find_one({"class_id": class_id})
@@ -53,7 +54,7 @@ async def update_class(class_id: str, class_: Class):
     raise HTTPException(status_code=404, detail="Class not found")
 
 @mongo_db_router.delete("/classes/{class_id}", status_code=204)
-async def delete_class(class_id: str):
+async def delete_class(class_id: str, user: dict = Depends(require_role(["professor", "student", "admin"]))):
     delete_result = await mongodb.db["classes"].delete_one({"class_id": class_id})
     if delete_result.deleted_count == 1:
         return
@@ -63,7 +64,7 @@ class MaterialUpdateRequest(BaseModel):
     material_id: str
 
 @mongo_db_router.put("/classes/{class_id}/materials", response_model=Class)
-async def add_material_to_class(class_id: str, material_update: MaterialUpdateRequest):
+async def add_material_to_class(class_id: str, material_update: MaterialUpdateRequest, user: dict = Depends(require_role(["professor", "student", "admin"]))):
     """Update the materials list in a class document by adding a new material_id"""
     
     class_obj = await mongodb.db["classes"].find_one({"class_id": class_id})
@@ -88,7 +89,7 @@ async def add_material_to_class(class_id: str, material_update: MaterialUpdateRe
 
 # TODO: Need to change this if expanding to other schools
 @mongo_db_router.get("/classes/admin/all", response_model=List[Class])
-async def get_all_classes():
+async def get_all_classes(user: dict = Depends(require_role(["admin"]))):
     # Fetch all classes
     classes_cursor = mongodb.db["classes"].find({}) 
     classes_list = await classes_cursor.to_list(length=None)

@@ -358,7 +358,8 @@ const ChatWithDocs: React.FC = () => {
 
       // Make sure there's at least one array of tool results
       if (!Array.isArray(message.toolResults) || message.toolResults.length === 0) {
-        console.error("Tool results is empty or not an array");
+        // TODO: Fix consol.error
+        // console.error("Tool results is empty or not an array");
         return;
       }
 
@@ -439,7 +440,7 @@ const ChatWithDocs: React.FC = () => {
           setJumpTrigger((prev) => prev + 1);
         }
       } catch {
-        console.error("Error processing tool results:", error);
+        console.error("Error processing tool results:");
       }
     },
     [messages, pdfSize]

@@ -1,4 +1,4 @@
-from fastapi import HTTPException
+from fastapi import HTTPException, Depends
 from typing import List, Optional
 from fastapi import Query
 

@@ -5,10 +5,10 @@ from pydantic import BaseModel
 from app.routers.common.common_routes import mongo_db_router
 from app.models.mongodb_models import Chat, ChatMessage
 from app.core.database import mongodb
-from app.middlewares.auth import get_current_user
+from app.middlewares.auth import get_current_user, require_role
 
 @mongo_db_router.post("/chats/", response_model=Chat)
-async def create_chat(chat: Chat):
+async def create_chat(chat: Chat, user: dict = Depends(require_role(["professor", "student", "admin"]))):
     new_chat = await mongodb.db["chats"].insert_one(chat.dict())
     created_chat = await mongodb.db["chats"].find_one({"_id": new_chat.inserted_id})
     return created_chat
@@ -30,7 +30,7 @@ async def update_chat(chat_id: str, chat: Chat):
     raise HTTPException(status_code=404, detail="Chat not found2")
 
 @mongo_db_router.post("/chats/{thread_id}/message")
-async def add_message_to_chat(thread_id: str, message: ChatMessage):
+async def add_message_to_chat(thread_id: str, message: ChatMessage, user: dict = Depends(require_role(["professor", "student", "admin"]))):
     update_result = await mongodb.db["chats"].update_one(
         {"thread_id": thread_id},
         {"$push": {"messages": message.dict()}}
@@ -41,14 +41,14 @@ async def add_message_to_chat(thread_id: str, message: ChatMessage):
     else:
         raise HTTPException(status_code=404, detail="Chat not found3")
 
-async def get_chat_messages(thread_id: str):
+async def get_chat_messages(thread_id: str, user: dict = Depends(require_role(["professor", "student", "admin"]))):
     chat = await mongodb.db["chats"].find_one({"thread_id": thread_id});
     if chat is not None:
         return chat["messages"]
     raise HTTPException(status_code=404, detail="Chat not found4")
                                                               
 @mongo_db_router.delete("/chats/{chat_id}", status_code=204)
-async def delete_chat(chat_id: str):
+async def delete_chat(chat_id: str, user: dict = Depends(require_role(["professor", "student", "admin"]))):
     delete_result = await mongodb.db["chats"].delete_one({"thread_id": chat_id})
     if delete_result.deleted_count == 1:
         return
@@ -92,7 +92,7 @@ async def get_chats_by_student(request: Request, user: dict = Depends(get_curren
     raise HTTPException(status_code=404, detail="No chats found for this student")
 
 @mongo_db_router.get("/chats/{thread_id}/class_id")
-async def get_class_id_from_thread(thread_id: str):
+async def get_class_id_from_thread(thread_id: str, user: dict = Depends(require_role(["professor", "student", "admin"]))):
     chat = await mongodb.db["chats"].find_one(
         {"thread_id": thread_id},
         {"_id": 0, "class_id": 1}

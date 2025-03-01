@@ -11,7 +11,7 @@ from langchain_docling import DoclingLoader
 from langchain_docling.loader import ExportType
 from docling.chunking import HybridChunker
 
-def load_pdf(file_path: str) -> tuple[List[Document], List[Document]]:
+async def load_pdf(file_path: str) -> tuple[List[Document], List[Document]]:
     """
     Load the PDF and return the list of pages.
 
@@ -42,7 +42,7 @@ def load_pdf(file_path: str) -> tuple[List[Document], List[Document]]:
 
     return all_chunks
 
-def handle_tool_error(state) -> dict:
+async def handle_tool_error(state) -> dict:
     error = state.get("error")
     tool_calls = state["messages"][-1].tool_calls
     return {

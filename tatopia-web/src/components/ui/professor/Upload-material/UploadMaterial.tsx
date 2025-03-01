@@ -23,7 +23,7 @@ interface Class {
 
 const UploadMaterial = () => {
   const [selectedFiles, setSelectedFiles] = useState<FileItem[]>([]);
-  const [selectedClass, setSelectedClass] = useState("");
+  const [selectedClass, setSelectedClass] = useState<Class>();
   const [classes, setClasses] = useState<Class[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const uploadQueue = useRef<FileItem[]>([]);
@@ -53,6 +53,7 @@ const UploadMaterial = () => {
   const startUpload = () => {
     if (!uploading && uploadQueue.current.length > 0) {
       setUploading(true);
+      alert(`File uploading! You may leave this page.`);
     }
   };
 
@@ -148,7 +149,7 @@ const UploadMaterial = () => {
           "file_extension",
           fileItem.file.name.split(".").pop() || ""
         );
-        formDataS3.append("folder", `${username}/${selectedClass}`);
+        formDataS3.append("folder", `${username}/${selectedClass?.class_name}`);
         formDataS3.append("collect_name", `${username}`);
 
         const responseS3 = await fetch("http://localhost:8000/wasabi/", {
@@ -165,7 +166,7 @@ const UploadMaterial = () => {
           material_id: `${materialId}`,
           original_name: `${fileItem.name}`,
           qdrant_collection_name: `${username}`,
-          s3_path: `${username}/${selectedClass}`,
+          s3_path: `${username}/${selectedClass?.class_name}`,
         };
 
         const responseMongo = await fetch(
@@ -183,7 +184,7 @@ const UploadMaterial = () => {
 
         // Update materials in classes collection in MongoDB
         const updateClassResponse = await fetch(
-          `http://localhost:8000/mongo_db/classes/${selectedClass}/materials`,
+          `http://localhost:8000/mongo_db/classes/${selectedClass?.class_id}/materials`,
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -295,11 +296,15 @@ const UploadMaterial = () => {
         <label className="input-label">Class</label>
         <select
           className="dropdown"
-          value={selectedClass}
-          onChange={(e) => setSelectedClass(e.target.value)}
+          value={selectedClass?.class_id}
+          onChange={(e) =>
+            setSelectedClass(classes.find((c) => c.class_id === e.target.value))
+          }
         >
           {classes.map((c) => (
-            <option key={c.class_name}>{c.class_name}</option>
+            <option key={c.class_id} value={c.class_id}>
+              {c.class_name}
+            </option>
           ))}
         </select>
 

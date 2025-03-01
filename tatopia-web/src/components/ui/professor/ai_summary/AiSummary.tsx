@@ -111,7 +111,11 @@ const AiSummary = () => {
       
       try {
         // Use the professor username to fetch their classes
-        const response = await fetch(`http://localhost:8000/mongo_db/compound/class_list/prof/${professorData.username}`);
+        const response = await fetch(`http://localhost:8000/mongo_db/compound/class_list/prof/${professorData.username}`, {
+            method: 'GET',
+            credentials: "include",
+          }
+        );
         if (!response.ok) throw new Error("Failed to fetch classes");
         const data = await response.json();
         
@@ -148,7 +152,10 @@ const AiSummary = () => {
       }
       
       const response = await fetch(
-        `http://localhost:8000/mongo_db/compound/student_list/${professorUsername}/${classInfo.class_id}`
+        `http://localhost:8000/mongo_db/compound/student_list/${professorUsername}/${classInfo.class_id}`, {
+            method: 'GET',
+            credentials: "include",
+          }
       );
       
       if (!response.ok) throw new Error("Failed to fetch students");
@@ -179,7 +186,10 @@ const AiSummary = () => {
   
     try {
       const response = await fetch(
-        `http://localhost:8000/mongo_db/students/${student_id}/conversation_details?class_id=${selectedClass.class_id}`
+        `http://localhost:8000/mongo_db/students/${student_id}/conversation_details?class_id=${selectedClass.class_id}`, {
+          method: 'GET',
+          credentials: "include",
+        }
       );
   
       if (!response.ok) return;
@@ -202,7 +212,10 @@ const AiSummary = () => {
     setConversationLoading(true);
     try {
       const response = await fetch(
-        `http://localhost:8000/mongo_db/students/conversations/${thread_id}/details`
+        `http://localhost:8000/mongo_db/students/conversations/${thread_id}/details`, {
+            method: 'GET',
+            credentials: "include",
+          }
       );
       if (!response.ok) throw new Error("Failed to fetch conversation details");
       const data = await response.json();

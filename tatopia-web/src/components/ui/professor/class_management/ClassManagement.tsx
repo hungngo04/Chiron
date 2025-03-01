@@ -58,7 +58,10 @@ const ClassManagement: React.FC = () => {
       setRoles(userData.role); // Store role instead of userId
 
       // Fetch user ID from professor endpoint
-      const profResponse = await fetch(`http://localhost:8000/mongo_db/professors/username/${userData.username}`);
+      const profResponse = await fetch(`http://localhost:8000/mongo_db/professors/username/${userData.username}`, {
+        method: 'GET',
+        credentials: "include",
+      });
       if (!profResponse.ok) {
         throw new Error(`HTTP error! status: ${profResponse.status}`);
       }
@@ -75,7 +78,10 @@ const ClassManagement: React.FC = () => {
 
     setIsLoading(true);
     try {
-      const response = await fetch(`http://localhost:8000/mongo_db/compound/class_list/prof/${username}`);
+      const response = await fetch(`http://localhost:8000/mongo_db/compound/class_list/prof/${username}`, {
+        method: 'GET',
+        credentials: "include",
+      });
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -165,6 +171,7 @@ const ClassManagement: React.FC = () => {
       // Then add student to the class
       const response = await fetch(`http://localhost:8000/mongo_db/classes/${selectedClassId}/students/${studentId}`, {
         method: 'PUT',
+        credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
       });
 
@@ -204,6 +211,7 @@ const ClassManagement: React.FC = () => {
     try {
       const response = await fetch(`http://localhost:8000/mongo_db/classes/${selectedClassId}/students/${studentId}`, {
         method: 'DELETE',
+        credentials: 'include'
       });
 
       if (!response.ok) {
@@ -235,6 +243,7 @@ const ClassManagement: React.FC = () => {
     try {
       const response = await fetch(`http://localhost:8000/mongo_db/classes/${classId}`, {
         method: 'DELETE',
+        credentials: 'include'
       });
 
       if (!response.ok) {
@@ -282,7 +291,10 @@ const ClassManagement: React.FC = () => {
       
       // Fetch student details for each student ID in the class
       const studentPromises = classData.students.map(async (studentId) => {
-        const response = await fetch(`http://localhost:8000/mongo_db/students/${studentId}`);
+        const response = await fetch(`http://localhost:8000/mongo_db/students/${studentId}`, {
+          method: 'GET',
+          credentials: "include",
+        });
         if (!response.ok) {
           console.error(`Failed to fetch student ${studentId}`);
           return null;

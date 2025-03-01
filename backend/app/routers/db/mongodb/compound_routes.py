@@ -4,10 +4,11 @@ from pydantic import BaseModel
 
 from app.routers.common.common_routes import mongo_db_router
 from app.models.mongodb_models import Student
+from app.middlewares.auth import require_role
 from app.core.database import mongodb
 
 @mongo_db_router.get("/compound/class_list/prof/{prof_username}")
-async def get_classes_by_professor(prof_username: str):
+async def get_classes_by_professor(prof_username: str, user: dict = Depends(require_role(["professor", "student", "admin"]))):
     """
     Get all classes taught by a professor using their username
     """
@@ -32,7 +33,7 @@ async def get_classes_by_professor(prof_username: str):
         raise HTTPException(status_code=500, detail=f"Error retrieving classes: {str(e)}")
     
 @mongo_db_router.get("/compound/class_list/student/{student_username}")
-async def get_classes_by_student(student_username: str):
+async def get_classes_by_student(student_username: str, user: dict = Depends(require_role(["professor", "student", "admin"]))):
     """
     Get all classes taken by a student using their username
     """
@@ -61,7 +62,7 @@ async def get_classes_by_student(student_username: str):
         raise HTTPException(status_code=500, detail=f"Error retrieving classes: {str(e)}")
 
 @mongo_db_router.get("/compound/student_list/{prof_username}/{class_id}", response_model=List[Student])
-async def get_students_by_class(prof_username: str, class_id: str):
+async def get_students_by_class(prof_username: str, class_id: str, user: dict = Depends(require_role(["professor", "student", "admin"]))):
     """
     Get all students enrolled in a specific class taught by a specific professor
     """
@@ -95,7 +96,7 @@ async def get_students_by_class(prof_username: str, class_id: str):
         raise HTTPException(status_code=500, detail=f"Error retrieving students: {str(e)}")
 
 @mongo_db_router.get("/compound/chat_list/{username}")
-async def get_chats_by_username(username: str):
+async def get_chats_by_username(username: str, user: dict = Depends(require_role(["professor", "student", "admin"]))):
     student = await mongodb.db["students"].find_one({"username": username})
     
     if not student:
@@ -108,7 +109,7 @@ async def get_chats_by_username(username: str):
     return {"chats": chats, "count": len(chats)}
 
 @mongo_db_router.get("/compound/prof_name/{class_id}")
-async def get_qdrant_collection_name(class_id: str):
+async def get_qdrant_collection_name(class_id: str, user: dict = Depends(require_role(["professor", "student", "admin"]))):
     """
     Get the professor's name for a given class ID, which is used as a Qdrant collection name
     """
@@ -139,7 +140,7 @@ class StudentClassRequest(BaseModel):
     class_id: str
 
 @mongo_db_router.put("/compound/admin/assign-students")
-async def assign_students_to_class(request: StudentClassRequest):
+async def assign_students_to_class(request: StudentClassRequest, user: dict = Depends(require_role(["admin"]))):
     # Fetch class from MongoDB
     student_class = await mongodb.db["classes"].find_one({"class_id": request.class_id})
     if not student_class:
@@ -177,7 +178,7 @@ class ProfessorClassRequest(BaseModel):
     class_id: str
 
 @mongo_db_router.put("/compound/admin/assign-professor")
-async def assign_professor_class(request: ProfessorClassRequest):
+async def assign_professor_class(request: ProfessorClassRequest, user: dict = Depends(require_role(["admin"]))):
     # Fetch professor from MongoDB
     professor = await mongodb.db["professors"].find_one({"username": request.professor_username})
     if not professor:

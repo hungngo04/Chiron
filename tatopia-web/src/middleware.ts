@@ -11,14 +11,17 @@ interface UserPayload extends JWTPayload {
 
 // Define role-protected routes
 const roleProtectedRoutes: Record<string, string[]> = {
-  // "/admin": ["admin"],
+  "/admin": ["admin"],
   "/professor": ["admin", "professor"],
   "/professor/dashboard": ["admin", "professor"],
   "/professor/ai-chatbot": ["admin", "professor"],
+  "/professor/ai-summary": ["admin", "professor"],
+  "/professor/class-management": ["admin", "professor"],
   "/professor/upload-material": ["admin", "professor"],
   "/student": ["admin", "student"],
   "/student/dashboard": ["admin", "student"],
   "/student/chat": ["admin", "student"],
+  "/student/conversations": ["admin", "student"],
 };
 
 export async function middleware(req: NextRequest) {
@@ -64,13 +67,16 @@ export async function middleware(req: NextRequest) {
 // Apply middleware to protected routes
 export const config = {
   matcher: [
-    // "/admin",
+    "/admin",
     "/professor",
     "/professor/dashboard",
     "/professor/ai-chatbot",
+    "/professor/ai-summary",
+    "/professor/class-management",
     "/professor/upload-material",
     "/student",
     "/student/dashboard",
     "/student/chat",
+    "/student/conversations",
   ],
 };
