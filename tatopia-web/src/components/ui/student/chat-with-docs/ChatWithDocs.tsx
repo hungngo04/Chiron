@@ -11,9 +11,7 @@ import {
   BackendChatMessage,
   ChatMessage,
   ChatResponse,
-  PageBbox,
   Bbox,
-  ToolResult,
 } from "./ChatTypes";
 
 import {
@@ -46,7 +44,6 @@ const ChatWithDocs: React.FC = () => {
 
   const [pageJumpNumber, setPageJumpNumber] = useState<number>(0);
   const [jumpTrigger, setJumpTrigger] = useState<number>(1);
-  const [pageBboxes, setPageBboxes] = useState<PageBbox[][]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [originalFileName, setOriginalFileName] = useState<string>("Untitled Document");
 
@@ -69,11 +66,6 @@ const ChatWithDocs: React.FC = () => {
 
   // Flag indicating whether this chat has not yet been persisted to the backend
   const [isNewChat, setIsNewChat] = useState<boolean>(false);
-
-  // UI state flags
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [isSending, setIsSending] = useState<boolean>(false);
-
   const [pdfUrl, setPdfUrl] = useState<string>("");
 
   // Use a key to force remounting of PDFViewer only when URL changes
@@ -111,7 +103,6 @@ const ChatWithDocs: React.FC = () => {
 
     const fetchChatData = async () => {
       try {
-        setIsLoading(true);
         const response = await fetchChat(chatThreadId);
 
         if (response.status === 404) {
@@ -158,23 +149,10 @@ const ChatWithDocs: React.FC = () => {
         );
 
         setMessages(mappedMessages);
-
-        // Process pageBboxes for the loaded messages to ensure source jumps work
-        const aiMessages = mappedMessages.filter(msg => msg.role === "ai" && msg.toolResults);
-        if (aiMessages.length > 0) {
-          // Get the latest AI message with tool results for initial display
-          const latestAiMessage = aiMessages[aiMessages.length - 1];
-          if (latestAiMessage.toolResults && latestAiMessage.toolResults.length > 0) {
-            const pageBboxesPerToolResult: PageBbox[][] = latestAiMessage.toolResults[0].map(
-              (result: ToolResult) => extractPageBboxes([result])
-            );
-            setPageBboxes(pageBboxesPerToolResult);
-          }
-        }
-      } catch (error) {
+      } catch {
         setErrorMessage("Error fetching chat data. Please try again later.");
       } finally {
-        setIsLoading(false);
+        // setIsLoading(false);
       }
     };
 
@@ -216,7 +194,6 @@ const ChatWithDocs: React.FC = () => {
       }
 
       setErrorMessage(null);
-      setIsSending(true);
 
       // 1. Optimistically append student's message to chat
       const studentMessage: ChatMessage = {
@@ -229,7 +206,7 @@ const ChatWithDocs: React.FC = () => {
       setMessages((prev) => [...prev, studentMessage]);
 
       // Get QDrant collection name for context retrieval
-      let qdrant_collection_name = await getQdrantCollectionName(selectedClass) || "default_collection_name";
+      const qdrant_collection_name = await getQdrantCollectionName(selectedClass) || "default_collection_name";
 
       try {
         // 2. Call the AI service
@@ -244,10 +221,9 @@ const ChatWithDocs: React.FC = () => {
           const toolResults = responseData.tool_results || [];
 
           if (toolResults.length > 0) {
-            const pageBboxesPerToolResult: PageBbox[][] = toolResults[0].map(
-              (result: ToolResult) => extractPageBboxes([result])
-            );
-            setPageBboxes(pageBboxesPerToolResult);
+            // const pageBboxesPerToolResult: PageBbox[][] = toolResults[0].map(
+            //   (result: ToolResult) => extractPageBboxes([result])
+            // );
           }
 
           const aiMessage: ChatMessage = {
@@ -325,18 +301,18 @@ const ChatWithDocs: React.FC = () => {
               sessionStorage.removeItem("isNewChat");
             }
 
-          } catch (persistError) {
+          } catch {
             setErrorMessage(
               "There was an error saving your conversation. Please try again."
             );
           }
         }
-      } catch (sendError) {
+      } catch {
         setErrorMessage(
           "There was an error sending your message. Please try again later."
         );
       } finally {
-        setIsSending(false);
+        // setIsSending(false);
       }
     },
     [chatThreadId, isNewChat]
@@ -462,7 +438,7 @@ const ChatWithDocs: React.FC = () => {
           setPageJumpNumber(sourceBboxes[0].page_number - 1);
           setJumpTrigger((prev) => prev + 1);
         }
-      } catch (error) {
+      } catch {
         console.error("Error processing tool results:", error);
       }
     },

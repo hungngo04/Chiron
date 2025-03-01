@@ -83,7 +83,6 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   const [loadingClasses, setLoadingClasses] = useState<boolean>(true);
   const [inputMessage, setInputMessage] = useState("");
   const [isWaiting, setIsWaiting] = useState(false);
-  const [showClassDropdown, setShowClassDropdown] = useState(true);
   const chatBoxRef = useRef<HTMLDivElement>(null);
   const lastMessageRef = useRef<HTMLDivElement>(null);
   const isClassSelectionDisabled = messages.length > 1;
@@ -136,7 +135,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   
           if (selectedClassResponse.ok) {
             const selectedClassData = await selectedClassResponse.json();
-            let selectedClassId = selectedClassData.class_id;
+            const selectedClassId = selectedClassData.class_id;
             if (selectedClassId) {
               setSelectedClass(selectedClassId);
               return;
@@ -176,13 +175,11 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         console.error("Error sending message:", error);
       }
       setIsWaiting(false);
-      setShowClassDropdown(false);
     }
   };
 
   const handleNewChat = () => {
     onNewChat();
-    setShowClassDropdown(true); // 🔹 Show dropdown when starting a new chat
   };
 
   return (
@@ -272,7 +269,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                       </ParagraphRenderer>
                     </li>
                   ),
-                  code({ node, inline, className, children, ...props }) {
+                  code({ inline, className, children, ...props }) {
                     const match = /language-(\w+)/.exec(className || "");
                     return !inline && match ? (
                       <pre className="hljs">

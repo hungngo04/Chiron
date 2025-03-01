@@ -183,12 +183,6 @@ const MinimalPDFToolbar: React.FC<MinimalPDFToolbarProps> = ({
     };
   };
 
-  // Function to truncate document name if it's too long
-  const getTruncatedName = (name: string, maxLength: number = 30) => {
-    if (name.length <= maxLength) return name;
-    return `${name.substring(0, maxLength - 3)}...`;
-  };
-
   return (
     <div style={toolbarStyles.toolbar}>
       {/* Zoom group - now on the left */}
@@ -289,7 +283,7 @@ const MinimalPDFToolbar: React.FC<MinimalPDFToolbarProps> = ({
           <span style={toolbarStyles.pageLabel}>of</span>
 
           <CurrentPageLabelSlot>
-            {({ currentPage, numberOfPages }) => (
+            {({ numberOfPages }) => (
               <span style={toolbarStyles.pageLabel}>{numberOfPages}</span>
             )}
           </CurrentPageLabelSlot>

@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { NextRequest, NextResponse } from "next/server";
 import styles from "./AuthLogin.module.css";
 
 const AuthLogin: React.FC = () => {

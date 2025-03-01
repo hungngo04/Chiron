@@ -4,11 +4,11 @@ import * as React from "react";
 import {
   DocumentLoadEvent,
   PdfJs,
-  SpecialZoomLevel,
+  // SpecialZoomLevel,
   Viewer,
   Worker,
   PageLayout,
-  ScrollMode
+  // ScrollMode
 } from "@react-pdf-viewer/core";
 
 import { pageNavigationPlugin } from "@react-pdf-viewer/page-navigation";
@@ -35,14 +35,13 @@ interface PDFViewerProps {
 const PDFViewer: React.FC<PDFViewerProps> = ({
   documentName,
   fileUrl,
-  toolResultsContent = null,
   pageJumpNumber,
   jumpTrigger,
   highlightAreas,
   onPageSizeChange,
 }) => {
   const [, setCurrentDocument] = React.useState<PdfJs.PdfDocument | null>(null);
-  const [scale, setScale] = React.useState<number | SpecialZoomLevel>(1);
+  // const [scale, setScale] = React.useState<number | SpecialZoomLevel>(1);
 
   // Handle PDF load
   const handleDocumentLoad = (event: DocumentLoadEvent) => {
@@ -57,7 +56,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
   // Page navigation plugin
   const pageNavigationPluginInstance = pageNavigationPlugin();
   // We get the "slot" components from the instance:
-  const { GoToPreviousPage, GoToNextPage, CurrentPageInput, CurrentPageLabel, } = pageNavigationPluginInstance;
+  const { GoToPreviousPage, GoToNextPage, CurrentPageInput } = pageNavigationPluginInstance;
 
   // Zoom plugin
   const zoomPluginInstance = zoomPlugin();
@@ -144,7 +143,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
             fileUrl={fileUrl}
             withCredentials={true}
             pageLayout={pageLayout}
-            defaultScale={scale}
+            defaultScale={1}
             enableSmoothScroll={true}
             // scrollMode={ScrollMode.Page}
             plugins={[
