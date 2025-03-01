@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useEffect, useMemo } from "react";
+import React, { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import styles from "./ChatWithDocs.module.css";
 
@@ -70,6 +70,8 @@ const ChatWithDocs: React.FC = () => {
 
   // Use a key to force remounting of PDFViewer only when URL changes
   const pdfViewerKey = useMemo(() => pdfUrl, [pdfUrl]);
+
+  const initialPdfSizeRef = useRef<{ width: number, height: number } | null>(null);  
 
   /**
    * On mount, parse `chatId` from the URL or create a new one if missing.
@@ -407,7 +409,7 @@ const ChatWithDocs: React.FC = () => {
           // Add a small delay to allow the PDF to load before highlighting
           setTimeout(() => {
             // Create highlight areas after PDF is loaded
-            const { width: pdfWidth, height: pdfHeight } = pdfSize;
+            const { width: pdfWidth, height: pdfHeight } = initialPdfSizeRef.current || pdfSize;
             const highlightAreasForSource = sourceBboxes.map((item) => {
               return {
                 ...convertHighlightAreaToPercentage(item.bbox, pdfWidth, pdfHeight),
@@ -439,12 +441,19 @@ const ChatWithDocs: React.FC = () => {
           setJumpTrigger((prev) => prev + 1);
         }
       } catch {
-        console.error("Error processing tool results:", error);
+        console.error("Error processing tool results");
       }
     },
     [messages, pdfSize]
   );
 
+  const handlePageSizeChange = useCallback((size) => {
+    if (!initialPdfSizeRef.current) {
+      initialPdfSizeRef.current = size;
+      setPdfSize(size);
+    }
+  }, []);
+  
   return (
     <div className={`${styles.container} ${!pdfUrl ? styles.noPdf : ''}`}>
       {errorMessage && <div className={styles.error}>{errorMessage}</div>}
@@ -459,7 +468,7 @@ const ChatWithDocs: React.FC = () => {
             pageJumpNumber={pageJumpNumber}
             jumpTrigger={jumpTrigger}
             highlightAreas={highlightAreas}
-            onPageSizeChange={(size) => setPdfSize(size)}
+            onPageSizeChange={handlePageSizeChange}
           />
         </div>
       )}

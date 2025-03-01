@@ -48,7 +48,7 @@ class ExpertAgent(BaseAgent):
             parsed_data = json.loads(tool_message_content)
             return [item["content"] for item in parsed_data], tool_call_id
         except: 
-            return None, tool_call_id
+            return "No tool results available", tool_call_id
         
     def number_citation_message(self, citation_message):
         numbered_msg = ""
@@ -72,35 +72,27 @@ class ExpertAgent(BaseAgent):
             conversations.append(
                 AIMessage(content=response.content, tool_calls=response.tool_calls)
             )
+            print("TOOL MESSAGE\n\n", response.tool_calls)
 
-        for i, tool_call in enumerate(response.tool_calls):
-            try:
-                tool_call_id = tool_call.id 
-            except AttributeError:
-                tool_call_id = tool_call["id"]
-                
-            if i < len(tool_messages):
-                parsed_result, parsed_id = self.parsed_tool_message(tool_messages[i])
-                
-                final_id = parsed_id or tool_call_id
-                
-                if parsed_result:
-                    citation_format_message = self.number_citation_message(parsed_result)
-                    conversations.append(ToolMessage(
+            # Make sure we have tool messages for each tool call
+            for i, tool_call in enumerate(response.tool_calls):
+                if i < len(tool_messages):
+                    parsed_tool_message, tool_call_id = self.parsed_tool_message(tool_messages[i])
+                    citation_format_message = self.number_citation_message(parsed_tool_message)
+
+                    formated_tool_message = ToolMessage(
                         content=citation_format_message,
-                        tool_call_id=final_id
-                    ))
+                        tool_call_id=tool_call_id
+                    )
+                    conversations.append(formated_tool_message)
                 else:
+                    # Add an empty response for this tool call
                     conversations.append(ToolMessage(
-                        content="No parsed results available",
-                        tool_call_id=final_id
+                        content="No tool results available",
+                        tool_call_id=tool_call.id
                     ))
-            else:
-                conversations.append(ToolMessage(
-                    content="No tool results available",
-                    tool_call_id=tool_call_id
-                ))
         else:
+            # No tool calls were made
             conversations.append(AIMessage(content=response.content))
             conversations.append(HumanMessage(content="No relevant information was found. Provide a final message"))
 
@@ -108,6 +100,7 @@ class ExpertAgent(BaseAgent):
 
         final_response = self._invoke_llm(conversations, is_tool_calls=False)
 
+        # Use tool_results only if tool_messages exists and has elements
         tool_results = tool_messages[0].content if tool_messages else []
         
         assistant_message = self._create_assistant_message(
