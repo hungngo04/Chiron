@@ -11,7 +11,7 @@ from app.routers.db.mongodb.prof_routes import create_professor
 from app.routers.db.mongodb.admin_routes import create_admin
 from app.routers.common.common_routes import auth_router
 
-ACCESS_TOKEN_EXPIRE_MINUTES = 120
+ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
 # Login Route
 @auth_router.post("/login")
@@ -29,8 +29,10 @@ async def login(response: Response, form_data: LoginRequest):
         value=access_token,
         httponly=True,
         secure=True,
-        samesite="None", 
-        max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60
+        samesite="lax",
+        domain="chiron-ta.com",
+        path="/",
+        max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60 * 24 * 30
     )
 
     return {"message": "Login successful"}
@@ -38,7 +40,7 @@ async def login(response: Response, form_data: LoginRequest):
 # Logout Route
 @auth_router.post("/logout")
 async def logout(response: Response):
-    response.delete_cookie("access_token")
+    response.delete_cookie("access_token", domain="chiron-ta.com", path="/")
     return {"message": "Logged out"}
 
 # Student registration

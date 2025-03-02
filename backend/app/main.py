@@ -25,6 +25,9 @@ app = FastAPI(
     title="TATopia backend",
     description="Best personalized AI TA in the world",
     version="1.0.0",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
 )
 
 # ✅ Allow large file uploads (up to 100MB)
