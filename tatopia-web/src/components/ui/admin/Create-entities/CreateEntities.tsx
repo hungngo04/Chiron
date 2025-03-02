@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import styles from "./CreateEntities.module.css";
-
+import { apiUrl } from "@/app/RootLayout";
 
 // Define Types
 interface Class {
@@ -48,7 +48,7 @@ export default function CreateEntities() {
   // Mutation for Creating Class
   const createClassMutation = useMutation({
     mutationFn: async (newClass: Class) => {
-      await fetch(`http://localhost:8000/mongo_db/classes/`, {
+      await fetch(`${apiUrl}/mongo_db/classes/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newClass),
@@ -70,7 +70,7 @@ export default function CreateEntities() {
   // Mutation for Creating Professor
   const createProfessorMutation = useMutation({
     mutationFn: async (newProfessor: Professor) => {
-      await fetch(`http://localhost:8000/auth/register_professor`, {
+      await fetch(`${apiUrl}/auth/register_professor`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newProfessor),

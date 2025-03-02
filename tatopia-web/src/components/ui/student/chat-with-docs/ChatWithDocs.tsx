@@ -4,6 +4,7 @@ import React, { useState, useCallback, useEffect, useMemo, useRef } from "react"
 import { useRouter, useSearchParams } from "next/navigation";
 import styles from "./ChatWithDocs.module.css";
 
+import { apiUrl } from "@/app/RootLayout";
 import PDFViewer from "../../common/pdf-viewer/PDFViewer";
 import ChatBox from "./student-chatbox/ChatBox";
 
@@ -339,11 +340,9 @@ const ChatWithDocs: React.FC = () => {
    */
   const handleSourceClick = useCallback(
     (sourceIndex: number, messageId: number) => {
-      console.log("Source clicked:", sourceIndex, "Message ID:", messageId);
 
       // Find the message that contains this source
       const message = messages.find(msg => msg.id === messageId);
-      console.log("Found message:", message);
 
       if (!message) {
         console.error("Message not found for ID:", messageId);
@@ -356,7 +355,6 @@ const ChatWithDocs: React.FC = () => {
         return;
       }
 
-      console.log("Tool results structure:", message.toolResults);
 
       // Make sure there's at least one array of tool results
       if (!Array.isArray(message.toolResults) || message.toolResults.length === 0) {
@@ -367,7 +365,6 @@ const ChatWithDocs: React.FC = () => {
 
       // Get the first array of tool results
       const toolResultsArray = message.toolResults[0];
-      console.log("Tool results array:", toolResultsArray);
 
       // Make sure the source index is valid
       if (!Array.isArray(toolResultsArray) || sourceIndex > toolResultsArray.length) {
@@ -377,12 +374,10 @@ const ChatWithDocs: React.FC = () => {
 
       // Get the specific tool result for this source
       const toolResult = toolResultsArray[sourceIndex - 1]; // Subtract 1 because source indices start at 1
-      console.log("Selected tool result:", toolResult);
 
       // Extract bounding boxes
       try {
         const sourceBboxes = extractPageBboxes([toolResult]);
-        console.log("Extracted bboxes:", sourceBboxes);
 
         if (!sourceBboxes || sourceBboxes.length === 0) {
           console.error("No bounding boxes extracted");
@@ -391,7 +386,6 @@ const ChatWithDocs: React.FC = () => {
 
         // Get the sourceDoc from the first bbox
         const sourceDocPath = sourceBboxes[0].sourceDoc;
-        console.log("Source doc path:", sourceDocPath);
 
         if (sourceDocPath) {
           // Process the path to remove "temp/local_storage/" prefix
@@ -401,8 +395,7 @@ const ChatWithDocs: React.FC = () => {
           setOriginalFileName(fileName);
 
           // Format the URL for the PDF viewer
-          const newPdfUrl = `http://localhost:8000/file_loader/${fileName}`;
-          console.log("Loading PDF:", newPdfUrl);
+          const newPdfUrl = `${apiUrl}/file_loader/${fileName}`;
 
           // Update the PDF URL
           setPdfUrl(newPdfUrl);
@@ -418,7 +411,6 @@ const ChatWithDocs: React.FC = () => {
               };
             });
 
-            console.log("Setting highlight areas:", highlightAreasForSource);
             setHighlightAreas(highlightAreasForSource);
 
             // Jump to the first page of the selected source

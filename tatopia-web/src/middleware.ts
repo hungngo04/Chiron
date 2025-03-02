@@ -25,18 +25,14 @@ const roleProtectedRoutes: Record<string, string[]> = {
 };
 
 export async function middleware(req: NextRequest) {
-  console.log("🔍 Middleware running for:", req.nextUrl.pathname);
-
   // Extract token from cookies
   const token = req.cookies.get("access_token")?.value;
 
   if (!token) {
-    console.log("❌ No token found, redirecting...");
     return NextResponse.redirect(new URL("/login", req.url));
   }
 
   try {
-    console.log("✅ Token found, verifying...");
 
     // Verify JWT using `jose`
     const { payload } = await jwtVerify<UserPayload>(token, secretKey, {
@@ -45,21 +41,17 @@ export async function middleware(req: NextRequest) {
 
     // Ensure `payload.role` exists
     if (!payload.role) {
-      console.log("❌ Missing role in token payload");
       // return NextResponse.redirect(new URL("/login", req.url));
     }
 
     const allowedRoles = roleProtectedRoutes[req.nextUrl.pathname];
 
     if (!allowedRoles.includes(payload.role)) {
-      console.log("❌ Unauthorized role, redirecting...");
       // return NextResponse.redirect(new URL("/error/403", req.url));
     }
 
-    console.log("✅ Middleware check passed!");
     return NextResponse.next();
-  } catch (error) {
-    console.log("⚠️ Token verification failed:", error);
+  } catch {
     // return NextResponse.redirect(new URL("/login", req.url));
   }
 }

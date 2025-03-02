@@ -22,7 +22,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({ userType, onSubmit }) => {
       return;
     }
 
-    console.log(`Logging in as ${userType}:`, { username, password });
     onSubmit(username, password);
   };
 

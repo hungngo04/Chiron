@@ -7,6 +7,8 @@ import 'katex/dist/katex.min.css';
 import Latex from 'react-latex-next';
 import Dialog from '@mui/material/Dialog';
 
+import { apiUrl } from "@/app/RootLayout";
+
 /*
 from this will wil parse the id of the student and then we will fetch the data of the student from the backend
 
@@ -74,7 +76,7 @@ const AiSummary = () => {
   // Fetch professor information
   const fetchProfessorInfo = async () => {
     try {
-      const response = await fetch('http://localhost:8000/auth/me', {
+      const response = await fetch(`${apiUrl}/auth/me`, {
         method: 'GET',
         credentials: 'include', // Ensures cookies are sent
         headers: {
@@ -111,7 +113,7 @@ const AiSummary = () => {
       
       try {
         // Use the professor username to fetch their classes
-        const response = await fetch(`http://localhost:8000/mongo_db/compound/class_list/prof/${professorData.username}`, {
+        const response = await fetch(`${apiUrl}/mongo_db/compound/class_list/prof/${professorData.username}`, {
             method: 'GET',
             credentials: "include",
           }
@@ -152,7 +154,7 @@ const AiSummary = () => {
       }
       
       const response = await fetch(
-        `http://localhost:8000/mongo_db/compound/student_list/${professorUsername}/${classInfo.class_id}`, {
+        `${apiUrl}/mongo_db/compound/student_list/${professorUsername}/${classInfo.class_id}`, {
             method: 'GET',
             credentials: "include",
           }
@@ -186,7 +188,7 @@ const AiSummary = () => {
   
     try {
       const response = await fetch(
-        `http://localhost:8000/mongo_db/students/${student_id}/conversation_details?class_id=${selectedClass.class_id}`, {
+        `${apiUrl}/mongo_db/students/${student_id}/conversation_details?class_id=${selectedClass.class_id}`, {
           method: 'GET',
           credentials: "include",
         }
@@ -212,7 +214,7 @@ const AiSummary = () => {
     setConversationLoading(true);
     try {
       const response = await fetch(
-        `http://localhost:8000/mongo_db/students/conversations/${thread_id}/details`, {
+        `${apiUrl}/mongo_db/students/conversations/${thread_id}/details`, {
             method: 'GET',
             credentials: "include",
           }

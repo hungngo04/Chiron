@@ -53,7 +53,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           });
 
           if (!meResponse.ok) {
-            console.log("Not logged in or session expired");
             return;
           }
           

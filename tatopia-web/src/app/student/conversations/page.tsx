@@ -1,10 +1,13 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+
+import { apiUrl } from "@/app/RootLayout";
 import NavigationBar from "@/components/ui/student/Navigation-bar/NavigationBar";
 import ChatCard from "@/components/ui/common/ChatCard";
 import styles from "./page.module.css";
-import { useRouter } from "next/navigation";
+
 
 // Chat Interface based on the backend model
 interface ChatMetadata {
@@ -32,7 +35,7 @@ const StudentConversations = () => {
     const fetchChats = async () => {
       try {
         const response = await fetch(
-          "http://localhost:8000/mongo_db/chats_all",
+          `${apiUrl}/mongo_db/chats_all`,
           {
             method: "GET",
             credentials: "include", // Include cookies for authentication

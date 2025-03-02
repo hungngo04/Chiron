@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./AuthRegister.module.css";
 
+import { apiUrl } from "@/app/RootLayout";
+
 const AuthRegister: React.FC = () => {
   const router = useRouter();
   const [fullname, setFullname] = useState("");
@@ -17,7 +19,7 @@ const AuthRegister: React.FC = () => {
     setLoading(true);
   
     try {
-      const response = await fetch("http://localhost:8000/auth/register_student", {
+      const response = await fetch(`${apiUrl}/auth/register_student`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -31,7 +33,6 @@ const AuthRegister: React.FC = () => {
       });
   
       if (response.ok) {
-        console.log("Registration successful!");
         router.push("/login");
       } else {
         const errorData: { detail?: { msg: string }[] | string } = await response.json();

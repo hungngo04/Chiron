@@ -5,6 +5,8 @@ import { ClipLoader } from "react-spinners";
 import "./ModelModification/Model-modification.css";
 import ModelModification from "./ModelModification/Model-modification";
 
+import { apiUrl } from "@/app/RootLayout";
+
 interface Prompt {
   id: number;
   title: string;
@@ -126,7 +128,7 @@ const ProfessorChat = () => {
   const saveNewPrompt = async () => {
     try {
       setIsUploading(true);
-      const response = await fetch("http://localhost:8000/prompt_polishing", {
+      const response = await fetch(`${apiUrl}/prompt_polishing`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

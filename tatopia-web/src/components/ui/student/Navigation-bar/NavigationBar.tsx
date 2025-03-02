@@ -4,6 +4,8 @@ import React from "react";
 import { useRouter, usePathname } from "next/navigation";
 import "./NavigationBar.css";
 
+import { apiUrl } from "@/app/RootLayout";
+
 /* Define the expected prop types */
 interface NavigationBarProps {
   isSidebarVisible: boolean;
@@ -28,13 +30,12 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
   const handleLogout = async () => {
     try {
       // Call the FastAPI logout endpoint
-      const response = await fetch("http://localhost:8000/auth/logout", {
+      const response = await fetch(`${apiUrl}/auth/logout`, {
         method: "POST",
         credentials: "include", // 🔥 Ensures cookies are sent with the request
       });
 
       if (response.ok) {
-        console.log("✅ Logout successful");
         router.push("/"); // Redirect to login page after logout
       } else {
         console.error("❌ Logout failed");

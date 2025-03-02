@@ -3,9 +3,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import Select from 'react-select';
-import styles from './AdminAssignments.module.css';
 
-const API_BASE = 'http://localhost:8000/mongo_db';
+import styles from './AdminAssignments.module.css';
+import { apiUrl } from "@/app/RootLayout";
 
 // Define Types for API Responses
 interface Class {
@@ -35,7 +35,7 @@ export default function AdminAssignments() {
   const { data: classes = [], isLoading: loadingClasses } = useQuery<Class[]>({
     queryKey: ['classes'],
     queryFn: async (): Promise<Class[]> => {
-      const res = await fetch(`${API_BASE}/classes/admin/all`, { credentials: 'include' });
+      const res = await fetch(`${apiUrl}/classes/admin/all`, { credentials: 'include' });
       if (!res.ok) throw new Error("Failed to fetch classes");
       return res.json();
     },
@@ -46,7 +46,7 @@ export default function AdminAssignments() {
   const { data: students = [], isLoading: loadingStudents } = useQuery<Student[]>({
     queryKey: ['students'],
     queryFn: async (): Promise<Student[]> => {
-      const res = await fetch(`${API_BASE}/students/admin/all`, { credentials: 'include' });
+      const res = await fetch(`${apiUrl}/students/admin/all`, { credentials: 'include' });
       if (!res.ok) throw new Error("Failed to fetch students");
       return res.json();
     },
@@ -57,7 +57,7 @@ export default function AdminAssignments() {
   const { data: professors = [], isLoading: loadingProfessors } = useQuery<Professor[]>({
     queryKey: ['professors'],
     queryFn: async (): Promise<Professor[]> => {
-      const res = await fetch(`${API_BASE}/professors/admin/all`, { credentials: 'include' });
+      const res = await fetch(`${apiUrl}/professors/admin/all`, { credentials: 'include' });
       if (!res.ok) throw new Error("Failed to fetch professors");
       return res.json();
     },
@@ -68,7 +68,7 @@ export default function AdminAssignments() {
   const assignProfessorMutation = useMutation({
     mutationFn: async () => {
       if (!selectedClass || !selectedProfessor) return;
-      await fetch(`${API_BASE}/compound/admin/assign-professor`, {
+      await fetch(`${apiUrl}/compound/admin/assign-professor`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ professor_username: selectedProfessor, class_id: selectedClass }),
@@ -82,7 +82,7 @@ export default function AdminAssignments() {
   const assignStudentsMutation = useMutation({
     mutationFn: async () => {
       if (!selectedClass || selectedStudents.length === 0) return;
-      await fetch(`${API_BASE}/compound/admin/assign-students`, {
+      await fetch(`${apiUrl}/compound/admin/assign-students`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ student_usernames: selectedStudents, class_id: selectedClass }),

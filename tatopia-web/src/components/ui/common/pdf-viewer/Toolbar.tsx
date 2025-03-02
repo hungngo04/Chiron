@@ -6,6 +6,7 @@ import {
 } from '@react-pdf-viewer/zoom';
 import {
     RenderGoToPageProps,
+    GoToPageProps
 } from '@react-pdf-viewer/page-navigation';
 import { ChevronLeft, ChevronRight, ZoomIn as ZoomInIcon, ZoomOut as ZoomOutIcon, File } from 'lucide-react';
 import TruncatedTextWithTooltip from "./TruncatedTextWithTooltip"
@@ -132,31 +133,26 @@ const toolbarStyles = {
 };
 
 interface MinimalPDFToolbarProps {
-  GoToPreviousPageSlot: React.FC<{
-    children: (props: RenderGoToPageProps) => React.ReactNode;
-  }>;
-  GoToNextPageSlot: React.FC<{
-    children: (props: RenderGoToPageProps) => React.ReactNode;
-  }>;
+  // Fix these lines so that they match the signature of the plugin
+  GoToPreviousPageSlot: React.FC<GoToPageProps>;
+  GoToNextPageSlot: React.FC<GoToPageProps>;
+
   CurrentPageInputSlot: React.FC<{
-    children: (props: {
-      currentPage: number;
-      onPageChange: (page: string) => void;
-    }) => React.ReactNode;
+    children: (props: { currentPage: number; onPageChange: (page: string) => void }) => React.ReactNode;
   }>;
   CurrentPageLabelSlot: React.FC<{
-    children: (props: { currentPage: number; numberOfPages: number }) => React.ReactNode;
+    children: (props: { currentPage?: number; numberOfPages: number }) => React.ReactNode;
   }>;
   ZoomOutSlot: React.FC<{
     children: (props: RenderZoomOutProps) => React.ReactNode;
   }>;
   CurrentScaleSlot: React.FC<{
-    children: (props: RenderCurrentScaleProps) => React.ReactNode;
+    children: (props: RenderCurrentScaleProps) => React.ReactElement;
   }>;
   ZoomInSlot: React.FC<{
-    children: (props: RenderZoomInProps) => React.ReactNode;
+    children: (props: RenderZoomInProps) => React.ReactElement;
   }>;
-  documentName?: string; // Add this new prop
+  documentName?: string;
 }
 
 const MinimalPDFToolbar: React.FC<MinimalPDFToolbarProps> = ({
@@ -190,8 +186,7 @@ const MinimalPDFToolbar: React.FC<MinimalPDFToolbarProps> = ({
         <ZoomOutSlot>
           {(props: RenderZoomOutProps) => (
             <button
-              style={getButtonStyle('zoomOut', props.isDisabled)}
-              disabled={props.isDisabled}
+              style={getButtonStyle('zoomOut')}
               onClick={() => {
                 props.onClick();
                 setActiveButton('zoomOut');
@@ -217,8 +212,7 @@ const MinimalPDFToolbar: React.FC<MinimalPDFToolbarProps> = ({
         <ZoomInSlot>
           {(props: RenderZoomInProps) => (
             <button
-              style={getButtonStyle('zoomIn', props.isDisabled)}
-              disabled={props.isDisabled}
+              style={getButtonStyle('zoomIn')}
               onClick={() => {
                 props.onClick();
                 setActiveButton('zoomIn');
@@ -239,8 +233,7 @@ const MinimalPDFToolbar: React.FC<MinimalPDFToolbarProps> = ({
         <GoToPreviousPageSlot>
           {(props: RenderGoToPageProps) => (
             <button
-              style={getButtonStyle('prev', props.isDisabled)}
-              disabled={props.isDisabled}
+              style={getButtonStyle('prev')}
               onClick={() => {
                 props.onClick();
                 setActiveButton('prev');

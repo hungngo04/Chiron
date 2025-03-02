@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import styles from "./AuthLogin.module.css";
 
+import { apiUrl } from "@/app/RootLayout";
+
 const AuthLogin: React.FC = () => {
   const router = useRouter();
   const [role, setRole] = useState<"student" | "professor" | "admin">("student");
@@ -14,7 +16,7 @@ const AuthLogin: React.FC = () => {
     // Check if user is already authenticated
     const checkAuthStatus = async () => {
       try {
-        const response = await fetch("http://localhost:8000/auth/me", {
+        const response = await fetch(`${apiUrl}/auth/me`, {
           method: "GET",
           headers: { "accept": "application/json" },
           credentials: "include", // Important to include cookies
@@ -22,7 +24,6 @@ const AuthLogin: React.FC = () => {
 
         if (response.ok) {
           const userData = await response.json();
-          console.log("User already logged in:", userData);
           
           // Redirect based on user role
           if (userData.role === "student") {
@@ -55,7 +56,7 @@ const AuthLogin: React.FC = () => {
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:8000/auth/login", {
+      const response = await fetch(`${apiUrl}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

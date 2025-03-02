@@ -21,6 +21,8 @@ const archivo = Archivo({
   weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"],
 });
 
+export const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   // Ensure QueryClient instance persists across renders
   const [queryClient] = useState(() => new QueryClient());

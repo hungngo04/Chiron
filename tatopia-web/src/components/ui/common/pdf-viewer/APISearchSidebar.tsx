@@ -35,7 +35,6 @@ const SearchSidebar: React.FC<SearchSidebarProps> = ({
   // Automatically update keyword and trigger search when toolResultsContent updates
   React.useEffect(() => {
     if (toolResultsContent && searchRef.current) {
-      console.log("Updating search keyword:", toolResultsContent);
       setSearchStatus(SearchStatus.Searching);
       // searchRef.current.setKeyword(toolResultsContent[0]);
       // setKeyword(toolResultsContent[0]);
@@ -43,7 +42,6 @@ const SearchSidebar: React.FC<SearchSidebarProps> = ({
         // console.log(`Found ${matches.length} results for "${keyword}"`);
         setSearchStatus(SearchStatus.FoundResults);
         setMatches(matches);
-        console.log(matches);
       });
     }
   }, [toolResultsContent]);

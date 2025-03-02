@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { apiUrl } from "@/app/RootLayout";
 
 export default async function handler(
   req: NextApiRequest,
@@ -6,13 +7,12 @@ export default async function handler(
 ) {
   const referer = req.headers.referer || "";
 
-  // TODO: change this to our frontend domain when ready
   // Allow only requests coming from your own domain
   if (!referer.includes("https://chiron-ta.com")) {
     return res.status(403).json({ message: "Forbidden" });
   }
 
-  const response = await fetch("http://localhost:8000/auth/me", {
+  const response = await fetch(`${apiUrl}/auth/me`, {
     method: "GET",
     credentials: "include",
     headers: {

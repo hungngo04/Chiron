@@ -1,13 +1,12 @@
 import { BackendChatMessage, ChatResponse } from "./ChatTypes";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+import { apiUrl } from "@/app/RootLayout";
 
 export async function sendChatMessage(
   message: string,
   thread_id: string,
   qdrant_collection_name: string
 ): Promise<ChatResponse> {
-  const response = await fetch(`${API_URL}/chat/`, {
+  const response = await fetch(`${apiUrl}/chat/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -26,7 +25,7 @@ export async function sendChatMessage(
 
 // Checks if a chat with the given thread ID exists.
 export async function fetchChat(chatThreadId: string): Promise<Response> {
-  return fetch(`http://127.0.0.1:8000/mongo_db/chats/${chatThreadId}`, {
+  return fetch(`${apiUrl}/mongo_db/chats/${chatThreadId}`, {
     method: "GET",
     credentials: "include",
   });
@@ -41,7 +40,7 @@ export async function createChat(
   // TODO: Replace with localstorage context (student_ID)
   try {
     // Get student ID
-    const studentMetaResponse = await fetch("http://localhost:8000/auth/me", {
+    const studentMetaResponse = await fetch(`${apiUrl}/auth/me`, {
       method: "GET",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
@@ -55,7 +54,7 @@ export async function createChat(
     const studentUsername = studentMetadata.username;
 
     const studentResponse = await fetch(
-      `http://localhost:8000/mongo_db/students/username/${studentUsername}`,
+      `${apiUrl}/mongo_db/students/username/${studentUsername}`,
       {
         method: "GET",
         headers: { "Content-Type": "application/json" },
@@ -81,7 +80,7 @@ export async function createChat(
       title: "New Chat",
     };
 
-    const response = await fetch("http://localhost:8000/mongo_db/chats/", {
+    const response = await fetch(`${apiUrl}/mongo_db/chats/`, {
       method: "POST",
       credentials: "include",
       headers: {
@@ -111,7 +110,7 @@ export async function createChat(
 export async function getQdrantCollectionName(classId: string): Promise<string | null> {
   try {
     const response = await fetch(
-      `http://localhost:8000/mongo_db/compound/prof_name/${classId}`,
+      `${apiUrl}/mongo_db/compound/prof_name/${classId}`,
       {
         method: "GET",
         headers: { "Content-Type": "application/json" },
@@ -136,7 +135,7 @@ export async function appendMessageToChat(
   chatThreadId: string,
   message: BackendChatMessage
 ): Promise<Response> {
-  return fetch(`http://127.0.0.1:8000/mongo_db/chats/${chatThreadId}/message`, {
+  return fetch(`${apiUrl}/mongo_db/chats/${chatThreadId}/message`, {
     method: "POST",
     credentials: "include",
     headers: {

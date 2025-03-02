@@ -9,6 +9,8 @@ import { ChatMessage, ClassType } from "../ChatTypes";
 import rehypeHighlight from "rehype-highlight";
 import "highlight.js/styles/xcode.css";
 
+import { apiUrl } from "@/app/RootLayout";
+
 interface ChatBoxProps {
   messages: ChatMessage[];
   onSendMessage: (message: string, selectedClass: string) => void;
@@ -21,6 +23,12 @@ interface ParagraphRendererProps {
   children: React.ReactNode;
   onSourceClick: (source: number, messageId: number) => void;
   messageId: number;
+}
+
+interface CodeProps extends React.HTMLAttributes<HTMLElement> {
+  inline?: boolean;
+  className?: string;
+  children?: React.ReactNode;
 }
 
 const ParagraphRenderer: React.FC<ParagraphRendererProps> = ({
@@ -91,7 +99,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
     const fetchClasses = async () => {
       try {
         // 🔹 Step 1: Get the student's username
-        const userResponse = await fetch("http://localhost:8000/auth/me", {
+        const userResponse = await fetch(`${apiUrl}/auth/me`, {
           method: "GET",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
@@ -106,7 +114,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
 
         // Step 2: Get the student's enrolled classes
         const classResponse = await fetch(
-          `http://localhost:8000/mongo_db/compound/class_list/student/${studentUsername}`,
+          `${apiUrl}/mongo_db/compound/class_list/student/${studentUsername}`,
           {
             method: "GET",
             headers: { "Content-Type": "application/json" },
@@ -123,9 +131,8 @@ const ChatBox: React.FC<ChatBoxProps> = ({
 
         // Step 3: Get the selected class based on thread_id
         if (threadId) {
-          console.log("Fetching class for thread ID:", threadId);
           const selectedClassResponse = await fetch(
-            `http://localhost:8000/mongo_db/chats/${threadId}/class_id`,
+            `${apiUrl}/mongo_db/chats/${threadId}/class_id`,
             {
               method: "GET",
               headers: { "Content-Type": "application/json" },
@@ -141,7 +148,6 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               return;
             }
           } else {
-            console.log("Thread ID exists but couldn't fetch class_id, using default");
           }
         }
       
@@ -269,7 +275,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                       </ParagraphRenderer>
                     </li>
                   ),
-                  code({ inline, className, children, ...props }) {
+                  code({ inline, className, children, ...props } : CodeProps) {
                     const match = /language-(\w+)/.exec(className || "");
                     return !inline && match ? (
                       <pre className="hljs">

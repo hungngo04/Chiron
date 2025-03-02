@@ -1,22 +1,21 @@
 import React, { useState, useRef } from 'react';
 
-/**
- * A component that truncates text and shows a tooltip on hover
- * @param {Object} props
- * @param {string} props.text - The full text to display
- * @param {string} props.className - Optional CSS class for the container
- * @param {number} props.maxWidth - Optional max width in pixels for the text container
- * @param {React.ReactNode} props.children - Optional children to render instead of text
- */
-const TruncatedTextWithTooltip = ({ 
-  text, 
-  className = "", 
+interface TruncatedTextWithTooltipProps {
+  text?: string;
+  className?: string;
+  maxWidth?: number;
+  children?: React.ReactNode;
+}
+
+const TruncatedTextWithTooltip: React.FC<TruncatedTextWithTooltipProps> = ({
+  children,
+  text = "",
+  className = "",
   maxWidth = 200,
-  children
 }) => {
   const [isTooltipVisible, setIsTooltipVisible] = useState(false);
-  const containerRef = useRef(null);
-  const tooltipRef = useRef(null);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const tooltipRef = useRef<HTMLDivElement | null>(null);
   
   // Position tooltip on mouse enter
   const handleMouseEnter = () => {
@@ -69,7 +68,7 @@ const TruncatedTextWithTooltip = ({
             fontSize: '14px',
             maxWidth: '300px',
             boxShadow: '0 2px 5px rgba(0,0,0,0.2)',
-            pointerEvents: 'none', // Allows mouse events to pass through
+            pointerEvents: 'none',
           }}
         >
           {text}

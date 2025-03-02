@@ -1,3 +1,4 @@
+/* eslint-disable */
 "use client";
 
 import * as React from "react";
@@ -31,6 +32,10 @@ interface PDFViewerProps {
   highlightAreas: HighlightArea[] | null;
   onPageSizeChange?: (size: { width: number; height: number }) => void;
 }
+
+type PaginationProps = {
+  children: (props: { currentPage?: number; numberOfPages: number }) => React.ReactNode;
+};
 
 const PDFViewer: React.FC<PDFViewerProps> = ({
   documentName,
@@ -105,7 +110,7 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
   }, [pageJumpNumber, jumpTrigger, jumpToPage]);
 
   const CustomCurrentPageLabel = React.useCallback(
-    ({ children }) => {
+    ({ children }: PaginationProps) => {
       // Simply use our totalPages state directly
       return children({ numberOfPages: totalPages });
     },

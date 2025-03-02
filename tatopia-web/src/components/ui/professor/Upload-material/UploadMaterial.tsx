@@ -4,6 +4,8 @@ import React, { useState, useEffect, useRef } from "react";
 import { ClipLoader } from "react-spinners";
 import "./UploadMaterial.css";
 
+import { apiUrl } from "@/app/RootLayout";
+
 interface FileItem {
   id: number;
   name: string;
@@ -63,7 +65,7 @@ const UploadMaterial = () => {
     const loadClasses = async () => {
       try {
         // Fetch user details
-        const meResponse = await fetch("http://localhost:8000/auth/me", {
+        const meResponse = await fetch(`${apiUrl}/auth/me`, {
           method: "GET",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
@@ -74,7 +76,7 @@ const UploadMaterial = () => {
         const username = meData.username;
 
         const profResponse = await fetch(
-          `http://localhost:8000/mongo_db/professors/username/${username}`,
+          `${apiUrl}/mongo_db/professors/username/${username}`,
           {
             method: "GET",
             headers: { "Content-Type": "application/json" },
@@ -88,7 +90,7 @@ const UploadMaterial = () => {
         const profID = profData.prof_id;
 
         const classesResponse = await fetch(
-          `http://localhost:8000/mongo_db/professors/${profID}/classes`,
+          `${apiUrl}/mongo_db/professors/${profID}/classes`,
           {
             method: "GET",
             headers: { "Content-Type": "application/json" },
@@ -102,10 +104,9 @@ const UploadMaterial = () => {
 
         setClasses(classesData);
         if (classesData.length > 0) {
-          setSelectedClass(classesData[0].class_id); // Set the first class as selected
+          setSelectedClass(classesData[0]); // Set the first class as selected
         }
-      } catch (error) {
-        console.log(error);
+      } catch {
       }
     };
 
@@ -126,7 +127,7 @@ const UploadMaterial = () => {
 
       try {
         // Fetch user details
-        const meResponse = await fetch("http://localhost:8000/auth/me", {
+        const meResponse = await fetch(`${apiUrl}/auth/me`, {
           method: "GET",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
@@ -152,7 +153,7 @@ const UploadMaterial = () => {
         formDataS3.append("folder", `${username}/${selectedClass?.class_name}`);
         formDataS3.append("collect_name", `${username}`);
 
-        const responseS3 = await fetch("http://localhost:8000/wasabi/", {
+        const responseS3 = await fetch(`${apiUrl}/wasabi/`, {
           method: "POST",
           body: formDataS3,
           credentials: "include",
@@ -170,7 +171,7 @@ const UploadMaterial = () => {
         };
 
         const responseMongo = await fetch(
-          "http://localhost:8000/mongo_db/materials/",
+          `${apiUrl}/mongo_db/materials/`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -184,7 +185,7 @@ const UploadMaterial = () => {
 
         // Update materials in classes collection in MongoDB
         const updateClassResponse = await fetch(
-          `http://localhost:8000/mongo_db/classes/${selectedClass?.class_id}/materials`,
+          `${apiUrl}/mongo_db/classes/${selectedClass?.class_id}/materials`,
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
@@ -196,9 +197,7 @@ const UploadMaterial = () => {
         if (!updateClassResponse.ok)
           throw new Error(`Failed to update class materials.`);
 
-        console.log(`Uploaded ${fileItem.name} successfully!`);
-      } catch (error) {
-        console.error("Error uploading file:", error);
+      } catch {
       }
 
       setTimeout(uploadNextFile, 1000);
