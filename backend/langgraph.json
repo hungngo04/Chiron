@@ -1,0 +1,7 @@
+{
+    "dependencies": ["./"],
+    "graphs": {
+      "chat": "app.services.chat.langgraph.graph:builder"
+    }
+}
+  

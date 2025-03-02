@@ -1,0 +1,138 @@
+/* MainContent.css - Luxury Styling with High-End Effects */
+.nav-bar {
+  position: relative;
+  margin-bottom: 10rem;
+}
+
+.main-content {
+  margin-top: 12rem;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  padding: 20px;
+  color: white;
+  position: relative;
+  z-index: 2;
+}
+
+.main-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  top: 40%;
+  margin-bottom: 15px;
+}
+
+.sparkles-icon {
+  width: 40px;
+  height: 40px;
+  color: #a855f7;
+  animation: glow 1.5s infinite alternate ease-in-out;
+}
+
+@keyframes glow {
+  0% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+.main-heading {
+  font-size: 3rem;
+  font-weight: bold;
+  background: linear-gradient(to right, #a855f7, #6366f1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0px 0px 15px rgba(168, 85, 247, 0.5);
+}
+
+.highlight {
+  color: #7c3aed;
+}
+
+.main-description {
+  font-size: 1.2rem;
+  color: rgba(255, 255, 255, 0.9);
+  margin: 0 auto 20px;
+  text-shadow: 0px 0px 10px rgba(255, 255, 255, 0.2);
+}
+
+.main-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+.btn {
+  padding: 12px 24px;
+  font-size: 1rem;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease-in-out;
+}
+
+.primary {
+  background: linear-gradient(to right, #a855f7, #6366f1);
+  color: white;
+  border: none;
+  box-shadow: 0 4px 15px rgba(168, 85, 247, 0.5);
+}
+
+.primary:hover {
+  background: linear-gradient(to right, #7c3aed, #4f46e5);
+  box-shadow: 0 6px 20px rgba(168, 85, 247, 0.7);
+}
+
+.secondary {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: white;
+}
+
+.secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.chevron-icon {
+  width: 18px;
+  height: 18px;
+  margin-left: 5px;
+}
+
+@keyframes goldGlow {
+  0% {
+    background-position: 0% 50%;
+    opacity: 0.8;
+    text-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
+  }
+  50% {
+    background-position: 100% 50%;
+    opacity: 1;
+    text-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+  }
+  100% {
+    background-position: 0% 50%;
+    opacity: 0.8;
+    text-shadow: 0 0 8px rgba(255, 215, 0, 0.4);
+  }
+}
+
+.blinking-glow {
+  font-weight: bold;
+  background: linear-gradient(90deg, #ffd700, #ffac33, #ffec8b, #ffd700);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goldGlow 2s infinite ease-in-out;
+}
+
+.ai-ta {
+  position: relative;
+  top: -20px;
+}

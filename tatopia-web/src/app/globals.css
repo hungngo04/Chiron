@@ -1,0 +1,159 @@
+/* Root Theme Variables */
+:root {
+  --primary-color: #240045;
+  --secondary-color: #214b8f;
+  --accent-color: #dad4df;
+
+  /* Fonts */
+  --font-geist-sans: "Geist", sans-serif;
+  --font-geist-mono: "Geist Mono", monospace;
+  --font-inter: "Inter", sans-serif;
+  --font-roboto: "Roboto", sans-serif;
+  --font-archivo: "Archivo", sans-serif;
+
+  /* Default Font */
+  --default-font: var(--font-inter);
+}
+
+/* Dark Mode Support */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #090909;
+    --foreground: #e0e0e0;
+  }
+}
+
+/* Global Reset */
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+/* Base Styles */
+html,
+body {
+  height: 100%;
+  overflow-x: hidden; /* Ensure no horizontal scroll */
+  overflow-y: auto; /* Allow vertical scrolling */
+  font-family: var(--default-font);
+  background-color: var(--background);
+  color: var(--foreground);
+  transition: background-color 0.3s ease-in-out, color 0.3s ease-in-out;
+}
+
+/* Centered Page Layout */
+body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Text Styles */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+div {
+  font-family: var(--default-font);
+}
+
+/* Links */
+a {
+  font-family: var(--default-font);
+  color: var(--primary-color);
+  text-decoration: none;
+  transition: color 0.3s ease-in-out;
+}
+
+a:hover {
+  color: var(--secondary-color);
+}
+
+/* Buttons */
+button,
+a.btn {
+  font-family: var(--default-font); /* Ensures consistent font */
+  display: inline-block;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  background: var(--primary-color);
+  color: white;
+  border: none;
+  transition: all 0.3s ease-in-out;
+}
+
+button:hover,
+a.btn:hover {
+  background: var(--secondary-color);
+  box-shadow: 0px 0px 15px rgba(59, 130, 246, 0.5);
+}
+
+/* Secondary Button */
+button.secondary,
+a.btn.secondary {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--primary-color);
+}
+
+button.secondary:hover,
+a.btn.secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--secondary-color);
+}
+
+/* Smooth Scroll */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1e1e1e;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--primary-color);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-color);
+}
+
+/* Shadows & Glows */
+.shadow-glow {
+  box-shadow: 0px 0px 20px rgba(183, 148, 244, 0.4);
+}
+
+.shadow-glow-lg {
+  box-shadow: 0px 0px 30px rgba(183, 148, 244, 0.6);
+}
+
+/* Container Styling */
+.container {
+  width: 90%;
+  max-width: 1200px;
+  margin: auto;
+  padding: 2rem 0;
+}
+
+/* Responsive Design */
+@media screen and (max-width: 768px) {
+  .container {
+    width: 95%;
+  }
+}

@@ -1,0 +1,23 @@
+.separator {
+    width: 90%;
+    max-width: 800px;
+    height: 4px;
+    background: radial-gradient(circle, #ff79c6 25%, transparent 25%);
+    background-size: 15px 10px;
+    background-repeat: repeat-x;
+    border-radius: 2px;
+    display: block;
+    margin-bottom: 5rem;
+}
+
+@media (min-width: 768px) {
+    .separator {
+        width: 70%;
+    }
+}
+
+@media (min-width: 1200px) {
+    .separator {
+        width: 50%;
+    }
+}

@@ -1,0 +1,52 @@
+/* Ensures the container takes full width and height */
+.container {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  gap: clamp(10px, 2vw, 20px);
+}
+
+/* Navigation Bar (Sidebar) */
+.navigationBar {
+  flex: 0 0 250px; /* Prevents flex shrinking */
+  min-width: 200px; /* Ensures it doesn’t shrink too much */
+  z-index: 10;
+  position: relative;
+  transition: width 0.8 ease;
+}
+
+/* Chat content area with dynamic resizing */
+.chatWithDocs {
+  flex-grow: 1;
+  padding: clamp(10px, 2vw, 20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: margin-left 0.3s ease, width 0.3s ease;
+}
+
+/* When sidebar is visible, shift content */
+.sidebarOpen {
+  margin-left: 250px;
+  width: calc(100vw - 250px);
+}
+
+/* When sidebar is hidden, content expands fully */
+.sidebarClosed {
+  margin-left: 0;
+  width: 100vw;
+}
+
+/* Responsive Design */
+@media screen and (max-width: 768px) {
+  .container {
+    flex-direction: column;
+  }
+
+  .chatWithDocs {
+    margin-left: 0;
+    width: 100vw;
+  }
+}

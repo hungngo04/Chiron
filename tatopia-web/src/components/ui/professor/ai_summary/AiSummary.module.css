@@ -1,0 +1,641 @@
+/* Main container */
+.container {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  background: #f7f9fc; /* Matching soft background */
+  font-family: "Inter", sans-serif;
+  color: #374151;
+  overflow: hidden;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 25%;
+  background: #ffffff;
+  border-right: 1px solid #e0e0e0;
+  padding: 20px;
+  box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.1);
+  overflow-y: auto;
+  border-radius: 12px;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 15px;
+}
+
+/* Search Input */
+.searchInput {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #d1d9e6;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #f4f6fa;
+}
+
+/* Student List */
+.studentList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.studentItem {
+  padding: 10px;
+  background: #ffffff;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: background 0.3s ease;
+  cursor: pointer;
+}
+
+.studentItem:hover {
+  background: #f4f6fa;
+}
+
+/* Add New Button */
+.addButton {
+  width: 100%;
+  padding: 12px;
+  background: #3b82f6;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.addButton:hover {
+  background: #2563eb;
+}
+
+/* Main Content */
+.mainContent {
+  width: 75%;
+  padding: 20px;
+  overflow-y: auto;
+  background: #f7f9fc;
+}
+
+/* Header */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.heading {
+  font-size: 24px;
+}
+
+.studentCount {
+  font-size: 16px;
+  color: #6b7280;
+}
+
+/* Student Cards */
+.studentCard {
+  background: #ffffff;
+  padding: 20px;
+  margin-top: 20px;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease-in-out;
+}
+
+.studentCard:hover {
+  transform: translateY(-3px);
+}
+
+.studentName {
+  font-size: 18px;
+  color: #1f2937;
+  font-weight: 600;
+}
+
+.studentSummary {
+  font-size: 14px;
+  color: #4b5563;
+  margin: 10px 0;
+}
+
+/* Tags */
+.tagContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag {
+  padding: 5px 10px;
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+.tag:hover {
+  background: #3b82f6;
+  color: #ffffff;
+}
+
+/* More Button */
+.moreButton {
+  width: 100%;
+  padding: 12px;
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.moreButton:hover {
+  background: #d1d9e6;
+}
+
+/* Inputs */
+.input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #d1d9e6;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  background: #f4f6fa;
+}
+
+/* Button Group */
+.buttonGroup {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.saveButton {
+  padding: 10px 14px;
+  background: #3b82f6;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.saveButton:hover {
+  background: #2563eb;
+}
+
+.cancelButton {
+  padding: 10px 14px;
+  background: #e5e7eb;
+  color: #374151;
+  font-size: 14px;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.cancelButton:hover {
+  background: #d1d9e6;
+}
+
+/* Student List */
+.studentList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.studentItem {
+  padding: 10px;
+  background: #ffffff;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  transition: background 0.3s ease, transform 0.1s;
+  cursor: pointer;
+}
+
+.studentItem:hover {
+  background: #f4f6fa;
+  transform: translateY(-2px);
+}
+
+.studentItem.active {
+  background: #3b82f6;
+  color: white;
+  font-weight: bold;
+}
+
+/* No Selection */
+.noSelection {
+  font-size: 16px;
+  color: #6b7280;
+  text-align: center;
+  padding: 20px;
+}
+
+.studentCount {
+  font-size: 16px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+.conversationList {
+  margin: 20px 0;
+  padding: 15px;
+  background: #f5f5f5;
+  border-radius: 8px;
+}
+
+.conversationButton {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border: none;
+  background: white;
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.conversationButton:hover {
+  background: #e0e0e0;
+}
+
+.conversationButton.active {
+  background: #007bff;
+  color: white;
+}
+
+.summaryBox {
+  margin-top: 20px;
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.summaryBox h4 {
+  margin-bottom: 10px;
+  color: #5b4f7a;
+}
+
+.conversationList {
+  margin: 20px 0;
+  padding: 15px;
+  background: #f8fafc;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  max-height: 800px; /* Fixed height to show ~10 items */
+  overflow-y: auto; /* Enable vertical scrolling */
+}
+
+.conversationList h4 {
+  color: #1f2937;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  position: sticky; /* Keep the header visible */
+  top: 0;
+  background: #f8fafc;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e5e7eb;
+  z-index: 1;
+}
+
+.conversationButton {
+  display: block;
+  width: 100%;
+  padding: 12px 16px;
+  margin: 8px 0;
+  border: 1px solid #e5e7eb;
+  background: white;
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #1f2937;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.conversationButton:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.conversationButton.active {
+  background: #3b82f6;
+  color: white;
+  border-color: #3b82f6;
+  font-weight: 600;
+}
+
+/* Custom scrollbar for the conversation list */
+.conversationList::-webkit-scrollbar {
+  width: 6px;
+}
+
+.conversationList::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 3px;
+}
+
+.conversationList::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 3px;
+}
+
+.conversationList::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Add a subtle fade effect at the bottom of the list */
+.conversationList::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 20px;
+  background: linear-gradient(to top, #f8fafc, transparent);
+  pointer-events: none;
+}
+
+.classList {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px 0;
+}
+
+.classItem {
+  padding: 12px 16px;
+  background: #ffffff;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+.classItem:hover {
+  background: #f4f6fa;
+  transform: translateY(-1px);
+}
+
+.classItem.active {
+  background: #3b82f6;
+  color: white;
+}
+
+.subtitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: #6b7280;
+  margin: 20px 0 10px 0;
+  padding-top: 20px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.loadingContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  margin-top: 20px;
+}
+
+.loadingContainer p {
+  margin-top: 16px;
+  color: #066545;
+  font-size: 0.875rem;
+}
+
+.greyBox {
+  background-color: #f5f5f5;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #424242;
+}
+
+.blueBox {
+  background-color: #e3f2fd;
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.blueBox:hover {
+  background-color: #bbdefb;
+  border-color: #90caf9;
+}
+
+.blueBox:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.4);
+}
+
+.summaryContent {
+  margin: 1rem 0;
+  line-height: 1.5;
+}
+
+.dialogContent {
+  padding: 24px;
+  min-width: 400px;
+  background: linear-gradient(145deg, #ffffff, #f6f7f9);
+  border-radius: 16px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.dialogTitle {
+  color: #1976d2;
+  font-size: 1.5rem;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e3f2fd;
+  font-weight: 600;
+}
+
+.dialogText {
+  color: #2c3e50;
+  font-size: 1rem;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.dialogLink {
+  display: inline-block;
+  padding: 10px 20px;
+  background: #1976d2;
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  margin-top: 12px;
+}
+
+.dialogLink:hover {
+  background: #1565c0;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(25, 118, 210, 0.2);
+}
+
+.closeIcon {
+  font-size: 24px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+}
+
+.closeButton {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: none;
+  border: none;
+  color: #64748b;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 50%;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.closeButton:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.markdownH1 {
+  font-size: 2em;
+  margin-top: 1em;
+  margin-bottom: 0.5em;
+  font-weight: 600;
+  color: #333;
+}
+
+.markdownH2 {
+  font-size: 1.5em;
+  margin-top: 0.83em;
+  margin-bottom: 0.5em;
+  font-weight: 600;
+  color: #444;
+}
+
+.markdownH3 {
+  font-size: 1.17em;
+  margin-top: 0.67em;
+  margin-bottom: 0.5em;
+  font-weight: 600;
+  color: #555;
+}
+
+.inlineCode {
+  background-color: #f5f5f5;
+  padding: 0.2em 0.4em;
+  border-radius: 3px;
+  font-family: monospace;
+}
+
+.codeContainer {
+  margin: 1em 0;
+  background: #1e1e1e;
+  border-radius: 6px;
+  overflow: hidden;
+  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+}
+
+.codeHeader {
+  background: #323232;
+  color: #e0e0e0;
+  padding: 8px 12px;
+  font-size: 0.9em;
+  border-bottom: 1px solid #404040;
+}
+
+.codeBlock {
+  margin: 0;
+  padding: 12px;
+  overflow-x: auto;
+  background: #1e1e1e;
+  color: #d4d4d4;
+}
+
+.codeBlock code {
+  font-family: inherit;
+  white-space: pre;
+  display: block;
+}
+
+/* Syntax highlighting colors */
+.codeBlock .comment { color: #6A9955; }
+.codeBlock .keyword { color: #569CD6; }
+.codeBlock .string { color: #CE9178; }
+.codeBlock .number { color: #B5CEA8; }
+.codeBlock .function { color: #DCDCAA; }
+
+.matlabCode {
+  color: #333;
+  line-height: 1.5;
+}
+
+.matlabCode::before {
+  content: "MATLAB";
+  display: block;
+  font-size: 0.8em;
+  color: #666;
+  margin-bottom: 0.5em;
+  font-weight: bold;
+}
+
+.bulletPoint {
+  display: block;
+  margin: 0.5em 0;
+  padding-left: 1em;
+}
+
+/* Add animation for term clicks */
+@keyframes clickPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.blueBox[data-clicked="true"] {
+  animation: clickPulse 0.3s ease;
+}

@@ -1,0 +1,252 @@
+/* Overall background */
+body {
+    margin: 0;
+    padding: 0;
+    background: #f9fafe;
+    font-family: "Inter", sans-serif;
+    color: #374151;
+  }
+  
+  /* Container for left + right columns */
+  .model-modification-container {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+  
+  /* ------ LEFT COLUMN: PROMPT LIBRARY ------ */
+  .prompt-library {
+    width: 100%;
+    background: #ffffff;
+    border-right: 1px solid #e4e4e4;
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    box-sizing: border-box;
+    overflow-y: auto;
+  }
+  
+  .library-header h2 {
+    font-size: 18px;
+    margin-bottom: 10px;
+    color: #111827;
+  }
+  
+  .tabs {
+    display: flex;
+    margin-bottom: 15px;
+  }
+  
+  .tab {
+    flex: 1;
+    text-align: center;
+    padding: 8px 12px;
+    margin-right: 4px;
+    background: #f4f6fa;
+    border: 1px solid #d1d9e6;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #6b7280;
+    transition: background 0.2s;
+  }
+  
+  .tab.active {
+    background: #ffffff;
+    color: #374151;
+    border-bottom: 2px solid #3b82f6;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+  }
+  
+  .tab:hover {
+    background: #e0e0e0;
+  }
+  
+  .search-bar {
+    margin-bottom: 20px;
+  }
+  
+  .search-bar input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #d1d9e6;
+    border-radius: 6px;
+    font-size: 14px;
+    background: #f4f6fa;
+    color: #374151;
+  }
+  
+  /* Categories section */
+  .categories-container {
+    margin-bottom: 20px;
+  }
+  
+  .categories-title {
+    font-size: 14px;
+    color: #4b5563;
+    margin-bottom: 10px;
+  }
+  
+  .categories-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  
+  .category-card {
+    display: flex;
+    align-items: center;
+    border: 1px solid #d1d9e6;
+    background: #ffffff;
+    border-radius: 6px;
+    padding: 10px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  /* .category-card input{
+    margin-right: 10px;
+  } */
+  
+  .category-card:hover {
+    background: #f4f6fa;
+  }
+  
+  .folder-icon {
+    font-size: 20px;
+    margin-right: 10px;
+  }
+  
+  .category-info {
+    flex: 1;
+  }
+  .category-label {
+    display: block;
+    font-size: 14px;
+    color: #374151;
+    margin-bottom: 2px;
+  }
+  .category-count {
+    font-size: 12px;
+    color: #6b7280;
+  }
+  
+  .arrow-icon {
+    color: #a0a0a0;
+  }
+  
+  /* “Create new template” link */
+  .create-template {
+    margin-top: 20px;
+    padding: 10px;
+    border: 2px dashed #d1d5db;
+    text-align: center;
+    cursor: pointer;
+    color: #6b7280;
+    font-size: 14px;
+  }
+  .create-template:hover {
+    background: #f9fafb;
+  }
+  
+  /* ------ RIGHT COLUMN: MODEL LIST ------ */
+  .model-list-column {
+    width: 70%;
+    padding: 20px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    background: #f9fafe; /* Matches overall background from your screenshot */
+  }
+  
+  .model-list-header h3 {
+    font-size: 18px;
+    margin: 0;
+    color: #1f2937;
+  }
+  .model-list-header p {
+    font-size: 14px;
+    color: #6b7280;
+    margin-bottom: 20px;
+  }
+  
+  /* Each model card */
+  .model-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 15px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    transition: background 0.2s;
+  }
+
+  .category-card input[type="checkbox"] {
+    margin-right: 20px;
+  }
+  
+
+  .model-card:hover {
+    background: #f4f6fa;
+  }
+  .model-card.editing {
+    background: #fff8e1; /* highlight if we want */
+  }
+  
+  .model-card-content {
+    flex: 1;
+    margin-right: 10px;
+  }
+  .model-card-content h4 {
+    font-size: 16px;
+    margin: 0 0 5px;
+    color: #111827;
+  }
+  .model-card-content p {
+    font-size: 14px;
+    color: #4b5563;
+    margin: 0 0 10px;
+  }
+  
+  /* Stats row (likes, date, user) */
+  .model-stats {
+    font-size: 13px;
+    color: #6b7280;
+  }
+  
+  /* Edit fields */
+  .edit-model-name {
+    width: 100%;
+    font-size: 15px;
+    margin-bottom: 5px;
+    padding: 8px;
+    border: 1px solid #d1d9e6;
+    border-radius: 4px;
+  }
+  .edit-model-description {
+    width: 100%;
+    height: 60px;
+    font-size: 14px;
+    margin-bottom: 5px;
+    padding: 8px;
+    border: 1px solid #d1d9e6;
+    border-radius: 4px;
+  }
+  
+  /* Actions: Edit, Delete, Save, etc. */
+  .model-card-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .model-card-actions button {
+    margin: 4px 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    color: #3b82f6;
+  }
+  
+   
+  
