@@ -113,7 +113,7 @@ export default function CreateEntities() {
         <button
           className={styles.button}
           onClick={() => createClassMutation.mutate(classData)}
-          disabled={!classData.class_name || !classData.description || !classData.prof_id}
+          disabled={!classData.class_name || !classData.description}
         >
           Create Class
         </button>
