@@ -1,11 +1,52 @@
 import os
-import uuid
-import img2pdf
-from docx2pdf import convert as docx_to_pdf
-import openpyxl
-from fpdf import FPDF
 import subprocess
 import time
+import uuid
+import openpyxl
+from fpdf import FPDF
+import img2pdf
+
+def docx_to_pdf_libreoffice(output_filename: str, input_path: str, storage_folder: str) -> str:
+    """
+    Converts a DOCX (.docx, .doc) file to a PDF using LibreOffice.
+    Returns the local path of the generated PDF.
+    """
+    os.makedirs(storage_folder, exist_ok=True)
+
+    # Extract base name without extension
+    base_name = os.path.splitext(os.path.basename(input_path))[0]
+    expected_pdf_path = os.path.join(storage_folder, f"{base_name}.pdf")
+    output_path = os.path.join(storage_folder, output_filename)
+
+    try:
+        # Use LibreOffice CLI to convert DOCX/DOC to PDF
+        result = subprocess.run(
+            ["soffice", "--headless", "--convert-to", "pdf", input_path, "--outdir", storage_folder],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+        )
+        if result.returncode != 0:
+            raise RuntimeError(f"LibreOffice conversion failed: {result.stderr}")
+
+        # Dynamically wait for the file to appear
+        timeout = 10  # seconds
+        interval = 0.5  # seconds
+        total_wait = 0
+        while not os.path.exists(expected_pdf_path) and total_wait < timeout:
+            time.sleep(interval)
+            total_wait += interval
+
+        if not os.path.exists(expected_pdf_path):
+            raise FileNotFoundError(f"LibreOffice did not create expected PDF: {expected_pdf_path}")
+
+        # Rename the output file to the expected filename
+        os.rename(expected_pdf_path, output_path)
+        return output_path
+
+    except subprocess.CalledProcessError as e:
+        raise RuntimeError(f"Failed to convert DOCX to PDF: {e}")
+    except FileNotFoundError as e:
+        raise RuntimeError(f"Conversion error: {e}")
+
 
 def ppt_to_pdf_libreoffice(output_filename: str, input_path: str, storage_folder: str) -> str:
     """
@@ -20,15 +61,22 @@ def ppt_to_pdf_libreoffice(output_filename: str, input_path: str, storage_folder
     output_path = os.path.join(storage_folder, output_filename)
 
     try:
-        # TODO: change soffice to libretext (for MacOS and Linux)
         # Use LibreOffice CLI to convert PPTX/PPT to PDF
-        subprocess.run(["soffice", "--headless", "--convert-to", "pdf", input_path, "--outdir", storage_folder], check=True)
-        # subprocess.run(["libretext", "--headless", "--convert-to", "pdf", input_path, "--outdir", storage_folder], check=True)
+        result = subprocess.run(
+            ["soffice", "--headless", "--convert-to", "pdf", input_path, "--outdir", storage_folder],
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
+        )
+        if result.returncode != 0:
+            raise RuntimeError(f"LibreOffice conversion failed: {result.stderr}")
 
-        # Wait for conversion to complete (if necessary)
-        time.sleep(2)  # Helps in cases where conversion is delayed
+        # Dynamically wait for the file to appear
+        timeout = 10  # seconds
+        interval = 0.5  # seconds
+        total_wait = 0
+        while not os.path.exists(expected_pdf_path) and total_wait < timeout:
+            time.sleep(interval)
+            total_wait += interval
 
-        # Ensure the converted file exists before renaming
         if not os.path.exists(expected_pdf_path):
             raise FileNotFoundError(f"LibreOffice did not create expected PDF: {expected_pdf_path}")
 
@@ -43,6 +91,7 @@ def ppt_to_pdf_libreoffice(output_filename: str, input_path: str, storage_folder
     except FileNotFoundError as e:
         raise RuntimeError(f"Conversion error: {e}")
 
+
 def convert_to_pdf(file_name: str, input_path: str, extension: str, storage_folder: str = "temp/local_storage/") -> str:
     """
     Converts a file (input_path) with a given extension to PDF
@@ -55,7 +104,7 @@ def convert_to_pdf(file_name: str, input_path: str, extension: str, storage_fold
 
     try:
         if extension in ["doc", "docx"]:
-            docx_to_pdf(input_path, output_path)  # Converts DOCX to PDF
+            output_path = docx_to_pdf_libreoffice(output_filename, input_path, storage_folder)
 
         elif extension in ["xls", "xlsx"]:
             wb = openpyxl.load_workbook(input_path)
@@ -84,3 +133,4 @@ def convert_to_pdf(file_name: str, input_path: str, extension: str, storage_fold
 
     except Exception as e:
         raise RuntimeError(f"Failed to convert file to PDF: {e}")
+
