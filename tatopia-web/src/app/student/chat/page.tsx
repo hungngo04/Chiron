@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import styles from "./page.module.css"; // Import module CSS
 import ChatWithDocs from "@/components/ui/student/chat-with-docs/ChatWithDocs";
 import NavigationBar from "@/components/ui/student/Navigation-bar/NavigationBar";
@@ -47,7 +47,9 @@ export default function StudentChat() {
           isSidebarVisible ? styles.sidebarOpen : styles.sidebarClosed
         }`}
       >
-        <ChatWithDocs />
+        <Suspense fallback={<div>Loading chat...</div>}>
+          <ChatWithDocs />
+        </Suspense>
       </div>
     </div>
   );
