@@ -85,13 +85,13 @@ const AiSummary = () => {
       });
       
       if (!response.ok) {
-        console.warn(`Failed to fetch professor info: ${response.status}`);
+        // console.warn(`Failed to fetch professor info: ${response.status}`);
         return null;
       }
       
       return await response.json();
-    } catch (error) {
-      console.error('Error fetching professor info:', error);
+    } catch {
+      // console.error('Error fetching professor info:', error);
       return null;
     }
   };
@@ -104,7 +104,7 @@ const AiSummary = () => {
       // First get professor info
       const professorData = await fetchProfessorInfo();
       if (!professorData || !professorData.username) {
-        console.warn("Professor not authenticated or data not available");
+        // console.warn("Professor not authenticated or data not available");
         setLoading(false);
         return;
       }
@@ -128,8 +128,8 @@ const AiSummary = () => {
         }));
         
         setClasses(classesWithNames);
-      } catch (error) {
-        console.error("Error fetching classes:", error);
+      } catch {
+        // console.error("Error fetching classes:", error);
         setClasses([]);
       } finally {
         setLoading(false);
@@ -149,7 +149,7 @@ const AiSummary = () => {
     try {
       // Use the compound endpoint that requires professor username and class ID
       if (!professorUsername) {
-        console.error("Professor username not available");
+        // console.error("Professor username not available");
         return;
       }
       
@@ -169,8 +169,8 @@ const AiSummary = () => {
         student_name: student.student_name || student.username || student.student_id
       })));
       
-    } catch (error) {
-      console.error("Error fetching students:", error);
+    } catch {
+      // console.error("Error fetching students:", error);
       setStudents([]);
     }
   };
@@ -178,7 +178,7 @@ const AiSummary = () => {
   // Fetch conversation titles when a student is selected
   const handleStudentClick = async (student_id: string) => {
     if (!selectedClass) {
-      console.error("No class selected.");
+      // console.error("No class selected.");
       return;
     }
   
@@ -200,8 +200,8 @@ const AiSummary = () => {
       
       // No need for filtering, as the backend now does it
       setChats(data);
-    } catch (error) {
-      console.error("Error fetching conversation titles:", error);
+    } catch {
+      // console.error("Error fetching conversation titles:", error);
       setChats([]);
     }
   };
@@ -222,8 +222,8 @@ const AiSummary = () => {
       if (!response.ok) throw new Error("Failed to fetch conversation details");
       const data = await response.json();
       setSelectedConversation(data);
-    } catch (error) {
-      console.error("Error fetching conversation details:", error);
+    } catch {
+      // console.error("Error fetching conversation details:", error);
     } finally {
       setConversationLoading(false);
     }

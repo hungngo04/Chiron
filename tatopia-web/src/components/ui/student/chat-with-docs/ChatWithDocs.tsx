@@ -129,8 +129,8 @@ const ChatWithDocs: React.FC = () => {
             if (item.tool_call_res) {
               try {
                 parsedToolResults = JSON.parse(item.tool_call_res);
-              } catch (e) {
-                console.error("Error parsing tool_call_res:", e);
+              } catch {
+                // console.error("Error parsing tool_call_res:", e);
               }
             }
 
@@ -345,13 +345,13 @@ const ChatWithDocs: React.FC = () => {
       const message = messages.find(msg => msg.id === messageId);
 
       if (!message) {
-        console.error("Message not found for ID:", messageId);
+        // console.error("Message not found for ID:", messageId);
         return;
       }
 
       // Check if the message has toolResults
       if (!message.toolResults) {
-        console.error("No tool results found for message:", messageId);
+        // console.error("No tool results found for message:", messageId);
         return;
       }
 
@@ -368,7 +368,7 @@ const ChatWithDocs: React.FC = () => {
 
       // Make sure the source index is valid
       if (!Array.isArray(toolResultsArray) || sourceIndex > toolResultsArray.length) {
-        console.error("Source index out of bounds:", sourceIndex);
+        // console.error("Source index out of bounds:", sourceIndex);
         return;
       }
 
@@ -380,7 +380,7 @@ const ChatWithDocs: React.FC = () => {
         const sourceBboxes = extractPageBboxes([toolResult]);
 
         if (!sourceBboxes || sourceBboxes.length === 0) {
-          console.error("No bounding boxes extracted");
+          // console.error("No bounding boxes extracted");
           return;
         }
 
@@ -434,7 +434,7 @@ const ChatWithDocs: React.FC = () => {
           setJumpTrigger((prev) => prev + 1);
         }
       } catch {
-        console.error("Error processing tool results");
+        // console.error("Error processing tool results");
       }
     },
     [messages, pdfSize]

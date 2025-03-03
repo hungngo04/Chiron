@@ -82,8 +82,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
               localStorage.setItem("userId", userId);
             }
           }
-        } catch (error) {
-          console.error("⚠️ Error fetching user data:", error);
+        } catch {
+          // console.error("⚠️ Error fetching user data:", error);
         }
       };
 

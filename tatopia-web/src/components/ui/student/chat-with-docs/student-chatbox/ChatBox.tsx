@@ -154,8 +154,8 @@ const ChatBox: React.FC<ChatBoxProps> = ({
         if (classData.length > 0) {
           setSelectedClass(classData[0].class_id);
         }
-        } catch (err) {
-        console.error("Error fetching classes:", err);
+        } catch {
+        // console.error("Error fetching classes:", err);
       } finally {
         setLoadingClasses(false);
       }
@@ -177,8 +177,8 @@ const ChatBox: React.FC<ChatBoxProps> = ({
       setIsWaiting(true);
       try {
         await onSendMessage(inputMessage, selectedClass);
-      } catch (error) {
-        console.error("Error sending message:", error);
+      } catch {
+        // console.error("Error sending message:", error);
       }
       setIsWaiting(false);
     }

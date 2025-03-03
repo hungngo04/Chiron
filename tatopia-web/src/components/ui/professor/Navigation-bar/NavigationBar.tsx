@@ -35,10 +35,10 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
       if (response.ok) {
         router.push("/"); // Redirect to login page after logout
       } else {
-        console.error("❌ Logout failed");
+        // console.error("❌ Logout failed");
       }
-    } catch (error) {
-      console.error("⚠️ Error during logout:", error);
+    } catch {
+      // console.error("⚠️ Error during logout:", error);
     }
   };
 

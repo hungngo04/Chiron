@@ -44,8 +44,8 @@ const AuthRegister: React.FC = () => {
           setError(typeof errorData.detail === "string" ? errorData.detail : "Registration failed.");
         }
       }
-    } catch (error) {
-      console.error(error);
+    } catch {
+      // console.error(error);
       setError("Something went wrong. Please try again.");
     } finally {
       setLoading(false);

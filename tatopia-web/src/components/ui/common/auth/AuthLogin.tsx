@@ -37,8 +37,8 @@ const AuthLogin: React.FC = () => {
           // User is not authenticated, show login form
           setLoading(false);
         }
-      } catch (error) {
-        console.error("Error checking authentication status:", error);
+      } catch {
+        // console.error("Error checking authentication status:", error);
         setLoading(false);
       }
     };

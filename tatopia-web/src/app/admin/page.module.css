@@ -7,9 +7,41 @@
   max-width: 1200px;
   margin: auto;
   font-family: Arial, sans-serif;
+  min-height: 100vh; /* Allows content to grow beyond viewport height */
 }
 
-/* Section wrapper for both AdminAssignments and CreateEntities */
+/* Logout Button Container */
+.logoutContainer {
+  display: flex;
+  justify-content: flex-end;
+  height: 10%;
+  width: 100%;
+  padding: 10px 40px;
+}
+
+/* Logout Button Styling */
+.logoutButton {
+  background-color: #e63946;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 5px;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.logoutButton:hover {
+  background-color: #c62828;
+}
+
+.logoutButton:disabled {
+  background-color: #bbb;
+  cursor: not-allowed;
+}
+
+/* Section wrapper for forms */
 .section {
   flex: 1; /* Each section takes equal width */
   padding: 20px;
@@ -17,6 +49,7 @@
   background-color: #ffffff;
   box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
   min-width: 400px; /* Prevents items from being too small */
+  overflow-y: auto; /* Enables scrolling if content overflows */
 }
 
 /* Title styling */
@@ -26,6 +59,51 @@
   color: #333;
   margin-bottom: 15px;
   text-align: center;
+}
+
+/* Ensure forms do not overflow */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background-color: white;
+  box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.1);
+  overflow-y: auto; /* Scrolls inside form if needed */
+  max-height: 90vh; /* Prevents the form from being taller than the screen */
+}
+
+/* Input Fields */
+.inputField {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  font-size: 16px;
+}
+
+/* Buttons */
+.button {
+  padding: 10px 15px;
+  font-size: 16px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.button:hover {
+  background-color: #0056b3;
+}
+
+.button:disabled {
+  background-color: #6c757d;
+  cursor: not-allowed;
 }
 
 /* Responsive adjustments */
@@ -38,5 +116,10 @@
   .section {
     width: 90%; /* Make sections full-width */
     min-width: unset;
+  }
+
+  .logoutContainer {
+    justify-content: center; /* Center logout button on small screens */
+    padding: 10px;
   }
 }

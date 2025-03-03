@@ -160,8 +160,8 @@ const ProfessorChat = () => {
 
       setInstructions([...instructions, newPrompt]);
       setIsAdding(false);
-    } catch (error) {
-      console.error("Error calling API:", error);
+    } catch {
+      // console.error("Error calling API:", error);
       // Optionally, handle the error in the UI.
     } finally {
       setIsUploading(false);
