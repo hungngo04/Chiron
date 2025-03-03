@@ -27,10 +27,10 @@ async def object_upload_material_to_object_storage(
     If file is already a PDF, uploads it directly; otherwise, converts it before uploading.
     """
     try:
-        # Step 1: Ensure temp directory exists
+        # Step 1: Ensure temp upload directory exists
         temp_dir = os.path.join(os.getcwd(), "temp/uploads/")
         os.makedirs(temp_dir, exist_ok=True)
-        logger.info(f"Temporary directory created: {temp_dir}")
+        logger.info(f"Temporary upload directory created: {temp_dir}")
 
         # Step 2: Save the uploaded file temporarily
         input_path = os.path.join(temp_dir, f"{file_name}.{file_extension}")
@@ -46,7 +46,14 @@ async def object_upload_material_to_object_storage(
         # Step 4: Convert to PDF if needed
         if file_extension.lower() == "pdf":
             logger.info(f"File {file_name} is already a PDF. Skipping conversion.")
-            pdf_path = input_path  # Use the original file
+            output_filename = f"{file_name}_{uuid.uuid4()}.pdf"
+            pdf_dir = os.path.join(os.getcwd(), "temp/local_storage/")
+            os.makedirs(pdf_dir, exist_ok=True)
+            pdf_path = os.path.join(pdf_dir, output_filename)
+            # Since the file stream is already consumed, we read from the saved file
+            with open(input_path, "rb") as in_buffer:
+                with open(pdf_path, "wb") as out_buffer:
+                    shutil.copyfileobj(in_buffer, out_buffer)
         else:
             pdf_path = convert_to_pdf(file_name, input_path, file_extension)
 
@@ -59,14 +66,16 @@ async def object_upload_material_to_object_storage(
         s3_url = await upload_material_to_object_storage(pdf_path, folder=folder)
         
         # Step 7: Add to qdrant
-        qdrant_request = AddPDFRequest(embed_model="REPLACE LATER", collect_name=collect_name, file_path=pdf_path, file_name=file_name)
+        qdrant_request = AddPDFRequest(
+            embed_model="REPLACE LATER", 
+            collect_name=collect_name, 
+            file_path=pdf_path, 
+            file_name=file_name
+        )
         await qdrant_add_pdf_to_storage(qdrant_request)
 
-        # TODO: Delete when can retrieve from wasabi directly
         # Step 8: Cleanup temporary files
-        # os.remove(input_path)
-        # if pdf_path != input_path:
-        #     os.remove(pdf_path)
+        os.remove(input_path)
 
         return UploadMaterialResponse(status="success", details={"s3_url": s3_url})
 
