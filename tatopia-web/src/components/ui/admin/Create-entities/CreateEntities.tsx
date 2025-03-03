@@ -23,6 +23,15 @@ interface Professor {
   classes: string[];
 }
 
+interface Student {
+  fullname: string;
+  username: string;
+  password: string;
+  email: string;
+  role: string;
+  classes: string[];
+}
+
 export default function CreateEntities() {
   const queryClient = useQueryClient();
 
@@ -45,6 +54,16 @@ export default function CreateEntities() {
     classes: [],
   });
 
+  // State for Student Form
+  const [studentData, setStudentData] = useState<Student>({
+    fullname: "",
+    username: "",
+    password: "",
+    email: "",
+    role: "student",
+    classes: [],
+  });
+
   // Mutation for Creating Class
   const createClassMutation = useMutation({
     mutationFn: async (newClass: Class) => {
@@ -63,7 +82,7 @@ export default function CreateEntities() {
         prof_id: "", 
         students: [],
         materials: [], 
-    });
+      });
     },
   });
 
@@ -90,9 +109,31 @@ export default function CreateEntities() {
     },
   });
 
+  // Mutation for Creating Student
+  const createStudentMutation = useMutation({
+    mutationFn: async (newStudent: Student) => {
+      await fetch(`${apiUrl}/auth/register_student`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newStudent),
+        credentials: "include",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["students"] });
+      setStudentData({
+        fullname: "",
+        username: "",
+        password: "",
+        email: "",
+        role: "student",
+        classes: [],
+      });
+    },
+  });
+
   return (
     <div className={styles.container}>
-
       {/* Create Class Form */}
       <div className={styles.form}>
         <h2>Create Class</h2>
@@ -158,6 +199,48 @@ export default function CreateEntities() {
           }
         >
           Create Professor
+        </button>
+      </div>
+
+      {/* Create Student Form */}
+      <div className={styles.form}>
+        <h2>Create Student</h2>
+        <input
+          className={styles.inputField}
+          type="text"
+          placeholder="Student Name"
+          value={studentData.fullname}
+          onChange={(e) => setStudentData({ ...studentData, fullname: e.target.value })}
+        />
+        <input
+          className={styles.inputField}
+          type="text"
+          placeholder="Username"
+          value={studentData.username}
+          onChange={(e) => setStudentData({ ...studentData, username: e.target.value })}
+        />
+        <input
+          className={styles.inputField}
+          type="password"
+          placeholder="Password"
+          value={studentData.password}
+          onChange={(e) => setStudentData({ ...studentData, password: e.target.value })}
+        />
+        <input
+          className={styles.inputField}
+          type="email"
+          placeholder="Email"
+          value={studentData.email}
+          onChange={(e) => setStudentData({ ...studentData, email: e.target.value })}
+        />
+        <button
+          className={styles.button}
+          onClick={() => createStudentMutation.mutate(studentData)}
+          disabled={
+            !studentData.fullname || !studentData.username || !studentData.password || !studentData.email
+          }
+        >
+          Create Student
         </button>
       </div>
     </div>

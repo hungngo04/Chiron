@@ -96,8 +96,8 @@ export async function createChat(
     }
 
     return response;
-  } catch (error) {
-    console.error("Error creating chat:", error);
+  } catch {
+    // console.error("Error creating chat:", error);
     return null;
   }
 }
@@ -124,8 +124,8 @@ export async function getQdrantCollectionName(classId: string): Promise<string |
 
     const data = await response.json();
     return data.collection_name;
-  } catch (error) {
-    console.error("Error fetching Qdrant collection name:", error);
+  } catch {
+    // console.error("Error fetching Qdrant collection name:", error);
     return null;
   }
 }

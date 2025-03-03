@@ -67,8 +67,8 @@ const ClassManagement: React.FC = () => {
       }
       const profData = await profResponse.json();
       setUserId(profData.prof_id);
-    } catch (error) {
-      console.error('Error fetching user:', error);
+    } catch {
+      // console.error('Error fetching user:', error);
       showMessage('Failed to fetch user.', 'error');
     }
   };
@@ -87,8 +87,8 @@ const ClassManagement: React.FC = () => {
       }
       const data = await response.json();
       setClasses(data);
-    } catch (error) {
-      console.error('Error fetching classes:', error);
+    } catch {
+      // console.error('Error fetching classes:', error);
       showMessage('Failed to fetch classes.', 'error');
     } finally {
       setIsLoading(false);
@@ -128,8 +128,8 @@ const ClassManagement: React.FC = () => {
       setClassName('');
       setClassDescription('');
       fetchClasses();
-    } catch (error) {
-      console.error('Error creating class:', error);
+    } catch {
+      // console.error('Error creating class:', error);
       showMessage('Failed to create class.', 'error');
     } finally {
       setIsLoading(false);
@@ -188,8 +188,8 @@ const ClassManagement: React.FC = () => {
       
       // Also refresh the classes to update student counts
       fetchClasses();
-    } catch (error) {
-      console.error('Error adding student:', error);
+    } catch {
+      // console.error('Error adding student:', error);
       showMessage('Failed to add student.', 'error');
     } finally {
       setIsLoading(false);
@@ -225,8 +225,8 @@ const ClassManagement: React.FC = () => {
       
       // Also refresh the classes to update student counts
       fetchClasses();
-    } catch (error) {
-      console.error('Error removing student:', error);
+    } catch {
+      // console.error('Error removing student:', error);
       showMessage('Failed to remove student.', 'error');
     } finally {
       setIsLoading(false);
@@ -261,8 +261,8 @@ const ClassManagement: React.FC = () => {
         setSelectedClass(null);
         setActiveTab('classes');
       }
-    } catch (error) {
-      console.error('Error removing class:', error);
+    } catch {
+      // console.error('Error removing class:', error);
       showMessage('Failed to remove class.', 'error');
     } finally {
       setIsLoading(false);
@@ -295,7 +295,7 @@ const ClassManagement: React.FC = () => {
           credentials: "include",
         });
         if (!response.ok) {
-          console.error(`Failed to fetch student ${studentId}`);
+          // console.error(`Failed to fetch student ${studentId}`);
           return null;
         }
         const studentData = await response.json();
@@ -312,8 +312,8 @@ const ClassManagement: React.FC = () => {
       setStudents(validStudents);
       setActiveTab('students');
       
-    } catch (error) {
-      console.error('Error fetching students:', error);
+    } catch {
+      // console.error('Error fetching students:', error);
       showMessage('Failed to fetch students.', 'error');
     } finally {
       setIsLoading(false);
