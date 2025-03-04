@@ -72,11 +72,11 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
     {
       title: "SETTINGS",
       items: [
-        // {
-        //   name: "Account Settings",
-        //   icon: "⚙️",
-        //   path: "/professor/settings/account",
-        // },
+        {
+          name: "Account Settings",
+          icon: "⚙️",
+          path: "/professor/settings",
+        },
         { name: "Logout", icon: "🚪", path: "/", action: handleLogout }, // 🔥 Calls `handleLogout`
       ],
     },
