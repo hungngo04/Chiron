@@ -142,26 +142,6 @@ const UploadMaterial = () => {
         const uuid = crypto.randomUUID();
         const materialId = `${fileItem.name}_${uuid}`;
 
-        // Upload file to S3
-        const formDataS3 = new FormData();
-        formDataS3.append("file", fileItem.file);
-        formDataS3.append("file_name", `${materialId}`);
-        formDataS3.append(
-          "file_extension",
-          fileItem.file.name.split(".").pop() || ""
-        );
-        formDataS3.append("folder", `${username}/${selectedClass?.class_name}`);
-        formDataS3.append("collect_name", `${username}`);
-
-        const responseS3 = await fetch(`${apiUrl}/wasabi/`, {
-          method: "POST",
-          body: formDataS3,
-          credentials: "include",
-        });
-
-        if (!responseS3.ok)
-          throw new Error(`Failed to upload ${fileItem.name} to S3.`);
-
         // Upload metadata to MongoDB
         const formDataMongo = {
           material_id: `${materialId}`,
@@ -181,7 +161,7 @@ const UploadMaterial = () => {
         );
 
         if (!responseMongo.ok)
-          throw new Error(`Failed to upload ${fileItem.name} metadata.`);
+          throw new Error(`Failed to upload ${fileItem.name} metadata.`);        
 
         // Update materials in classes collection in MongoDB
         const updateClassResponse = await fetch(
@@ -196,6 +176,27 @@ const UploadMaterial = () => {
 
         if (!updateClassResponse.ok)
           throw new Error(`Failed to update class materials.`);
+
+        // Upload file to S3
+        const formDataS3 = new FormData();
+        formDataS3.append("file", fileItem.file);
+        formDataS3.append("file_name", `${materialId}`);
+        formDataS3.append(
+          "file_extension",
+          fileItem.file.name.split(".").pop() || ""
+        );
+        formDataS3.append("folder", `${username}/${selectedClass?.class_name}`);
+        formDataS3.append("collect_name", `${username}`);
+
+        const responseS3 = await fetch(`${apiUrl}/wasabi/`, {
+          method: "POST",
+          body: formDataS3,
+          credentials: "include",
+        });
+
+        if (!responseS3.ok)
+          throw new Error(`Failed to upload ${fileItem.name} to S3.`);
+        
 
       } catch {
       }

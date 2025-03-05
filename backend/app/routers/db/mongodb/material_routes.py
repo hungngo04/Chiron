@@ -60,3 +60,17 @@ async def search_materials(
     if materials:
         return materials
     raise HTTPException(status_code=404, detail="No materials found")
+
+@mongo_db_router.put("material/add_summarize/{material_id}/", response_model=None)
+async def add_summarization_to_material(material_id: str, summarization: str):
+    from app.core.database import mongodb
+    result = await mongodb.db["materials"].update_one(
+        {"material_id": material_id},
+        {"$set": {"summarization": summarization}}
+    )
+    
+    if result.modified_count == 0:
+        raise HTTPException(status_code=404, detail=f"Material with ID {material_id} not found")
+    
+    updated_material = await mongodb.db["materials"].find_one({"material_id": material_id})
+    return updated_material

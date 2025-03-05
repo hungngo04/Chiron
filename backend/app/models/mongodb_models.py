@@ -69,6 +69,7 @@ class Material(BaseModel):
     original_name: str # This is the original name
     qdrant_collection_name: str # This will be the {prof.username}
     s3_path: str # This will be the {prof.username/class.class_name}
+    summarization: Optional[str] = None
 
 # TODO: NEED TO CHANGE THESE BASED ON DUY'S IMPLEMENTATION
 class StudentCharacteristic(BaseModel):

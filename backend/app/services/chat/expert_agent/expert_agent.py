@@ -1,15 +1,19 @@
 import logging
 import json
+import asyncio
 from typing import Dict, Literal, List, Type
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 
 from langgraph.graph import MessagesState, END
 from langgraph.types import Command
+from langchain_core.runnables import RunnableConfig
 
 from app.core.settings import ModelSettings, ToolSettings
 from app.services.chat.expert_agent.base_agent import BaseAgent
 from app.models.message_states import CustomMessageState
+from app.routers.db.mongodb.class_routes import read_class
+from app.routers.db.mongodb.chat_routes import read_chat
 
 logger = logging.getLogger(__name__)
 
@@ -56,8 +60,20 @@ class ExpertAgent(BaseAgent):
             numbered_msg += f"**Source {i}**: \n {string} \n"
         return numbered_msg
 
-    def handle(self, state: CustomMessageState) -> Command[Literal["supervisor"]]:
+    async def handle(self, state: CustomMessageState, config: RunnableConfig) -> Command[Literal["supervisor"]]:
         logger.info(f"{self.agent_name} handling new message state.")
+
+        # thread_id = config["metadata"]["thread_id"]
+        # if not thread_id:
+        #     thread_id=""
+
+        # if "class_context" not in state:
+        #     class_id = await read_chat(thread_id)
+        #     print("Class ID: ", class_id, "\n")
+
+        #     # class_context = asyncio.run(read_class(class_id=class_id))
+
+        # # print("Class context: ", class_context, "\n")
 
         conversations = [SystemMessage(self.system_prompt)]
         conversations.extend(state["messages"])

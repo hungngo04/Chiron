@@ -30,7 +30,7 @@ async def login(response: Response, form_data: LoginRequest):
         httponly=True,
         secure=True,
         samesite="lax",
-        domain="chiron-ta.com",
+        # domain="chiron-ta.com",
         path="/",
         max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60 * 24 * 30
     )

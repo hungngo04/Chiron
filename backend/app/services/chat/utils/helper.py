@@ -1,17 +1,19 @@
 from typing import List, Dict
 
 from langgraph.prebuilt import ToolNode
-from langchain_voyageai import VoyageAIEmbeddings
-from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.messages import ToolMessage
 from langchain_core.runnables import RunnableLambda
 from langchain_community.document_loaders import PyPDFLoader
 from langchain.schema import Document
 from langchain_docling import DoclingLoader
 from langchain_docling.loader import ExportType
-from docling.chunking import HybridChunker
+from langchain_core.prompts import PromptTemplate
+from langchain_openai import ChatOpenAI
+from langchain.chains.summarize import load_summarize_chain
 
-async def load_pdf(file_path: str) -> tuple[List[Document], List[Document]]:
+from app.routers.db.mongodb.material_routes import add_summarization_to_material
+
+async def load_pdf(file_path: str, file_name: str) -> tuple[List[Document], List[Document]]:
     """
     Load the PDF and return the list of pages.
 
@@ -22,13 +24,11 @@ async def load_pdf(file_path: str) -> tuple[List[Document], List[Document]]:
         tuple[List[Document], List[Document]]: Tuple of semantic chunks and original pages.
     """
 
-    original_text_loader = PyPDFLoader(file_path)
     semantic_loader = DoclingLoader(
         file_path,
         export_type=ExportType.DOC_CHUNKS,
     )
 
-    # original_pages = original_text_loader.lazy_load()
     semantic_pages = semantic_loader.lazy_load()
 
     all_chunks = []
@@ -39,6 +39,21 @@ async def load_pdf(file_path: str) -> tuple[List[Document], List[Document]]:
                 metadata=page_doc.metadata,
             )
         )
+
+    # Summarize documents and add to database
+    llm = ChatOpenAI(temperature=0, model_name="gpt-3.5-turbo")
+    summarization_prompt = PromptTemplate.from_template(
+        "Create a comprehensive and concise summary of this lecture document, "
+        "highlighting the key points and main ideas:\n\n{text}"
+    )
+    chain = load_summarize_chain(
+        llm, 
+        chain_type="stuff", 
+        prompt=summarization_prompt
+    )
+
+    summary = chain.run(all_chunks)
+    await add_summarization_to_material(file_name, summary)
 
     return all_chunks
 
