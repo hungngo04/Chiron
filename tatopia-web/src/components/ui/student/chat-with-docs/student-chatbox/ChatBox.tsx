@@ -8,6 +8,10 @@ import "./ChatBox.css";
 import { ChatMessage, ClassType } from "../ChatTypes";
 import rehypeHighlight from "rehype-highlight";
 import "highlight.js/styles/xcode.css";
+import 'katex/dist/katex.min.css';
+import { InlineMath, BlockMath } from 'react-katex';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 
 import { apiUrl } from "@/app/RootLayout";
 
@@ -41,7 +45,7 @@ const ParagraphRenderer: React.FC<ParagraphRendererProps> = ({
   React.Children.forEach(children, (child) => {
     if (typeof child === "string") {
       // Process the string to replace [Source ...] patterns.
-      const regex = /\[Source\s+(\d+(?:,\s*\d+)*)\]/g;
+      const regex = /\[(S(?:ource)?s?\.?\s*)(\d+(?:\s*,\s*\d+)*(?:\s*-\s*\d+)?)\]|\((S(?:ource)?s?\.?\s*)(\d+(?:\s*,\s*\d+)*(?:\s*-\s*\d+)?)\)/gi;      
       let lastIndex = 0;
       let match: RegExpExecArray | null;
 
@@ -49,10 +53,22 @@ const ParagraphRenderer: React.FC<ParagraphRendererProps> = ({
         if (match.index > lastIndex) {
           processedNodes.push(child.substring(lastIndex, match.index));
         }
-        const sources = match[1]
+
+        // Get captured sources from either bracket or parenthesis group
+        const sourceGroup = match[1] || match[3];
+        const sourceText = match[2] || match[4];
+
+        const sources = sourceText
           .split(",")
           .map((s) => s.trim())
-          .map((s) => Number(s));
+          .map((s) => {
+            // Handle range format like "1-3"
+            if (s.includes("-")) {
+              return Number(s.split("-")[0].trim());
+            }
+            return Number(s);
+          });
+
         sources.forEach((source, idx) => {
           if (match) {
             processedNodes.push(
@@ -66,9 +82,9 @@ const ParagraphRenderer: React.FC<ParagraphRendererProps> = ({
             );
           }
         });
+
         lastIndex = regex.lastIndex;
-      }
-      if (lastIndex < child.length) {
+      } if (lastIndex < child.length) {
         processedNodes.push(child.substring(lastIndex));
       }
     } else {
@@ -139,7 +155,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
               credentials: "include",
             }
           );
-  
+
           if (selectedClassResponse.ok) {
             const selectedClassData = await selectedClassResponse.json();
             const selectedClassId = selectedClassData.class_id;
@@ -150,11 +166,11 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           } else {
           }
         }
-      
+
         if (classData.length > 0) {
           setSelectedClass(classData[0].class_id);
         }
-        } catch {
+      } catch {
         // console.error("Error fetching classes:", err);
       } finally {
         setLoadingClasses(false);
@@ -227,72 +243,73 @@ const ChatBox: React.FC<ChatBoxProps> = ({
           >
             {
               message.role == "ai" && (
-            <div className="chatProfile">
-              <div className="avatar">
-                <div className="avatar-img">
-                  <Image
-                    src={"/icons/chat-icon.png"}
-                    alt={`${message.role} icon`}
-                    width={24}
-                    height={24}
-                    priority
-                  />
+                <div className="chatProfile">
+                  <div className="avatar">
+                    <div className="avatar-img">
+                      <Image
+                        src={"/icons/chat-icon.png"}
+                        alt={`${message.role} icon`}
+                        width={24}
+                        height={24}
+                        priority
+                      />
+                    </div>
+                  </div>
+                  <div className="name">
+                    <h5>{message.name}</h5>
+                  </div>
+                  <div className="time">
+                    <p>{message.time}</p>
+                  </div>
                 </div>
-              </div>
-              <div className="name">
-                <h5>{message.name}</h5>
-              </div>
-              <div className="time">
-                <p>{message.time}</p>
-              </div>
-            </div>
-            )}
+              )}
             <div className="messageText"
               style={{
                 marginLeft: message.role == "student" ? 0 : "2.5rem"
-               }}
+              }}
             >
-              <ReactMarkdown
-                className="markdown"
-                rehypePlugins={[rehypeHighlight]}
-                components={{
-                  p: ({ children, ...props }) => (
-                    <ParagraphRenderer
-                      {...props}
-                      onSourceClick={onSourceClick}
-                      messageId={message.id}
-                    >
-                      {children}
-                    </ParagraphRenderer>
-                  ),
-                  li: (props) => (
-                    <li {...props}>
-                      <ParagraphRenderer
-                        onSourceClick={onSourceClick}
-                        messageId={message.id}
-                      >
-                        {props.children}
-                      </ParagraphRenderer>
-                    </li>
-                  ),
-                  code({ inline, className, children, ...props } : CodeProps) {
-                    const match = /language-(\w+)/.exec(className || "");
-                    return !inline && match ? (
-                      <pre className="hljs">
-                        <code className={className} {...props}>
-                          {children}
-                        </code>
-                      </pre>
-                    ) : (
-                      <code className="hljs" {...props}>
-                        {children}
-                      </code>
-                    );
-                  },
-                }}
-              >
-                {message.text}
-              </ReactMarkdown>
+<ReactMarkdown
+  className="markdown"
+  rehypePlugins={[rehypeHighlight, rehypeKatex]}
+  remarkPlugins={[remarkMath]}
+  components={{
+    p: ({ children, ...props }) => (
+      <ParagraphRenderer
+        {...props}
+        onSourceClick={onSourceClick}
+        messageId={message.id}
+      >
+        {children}
+      </ParagraphRenderer>
+    ),
+    li: (props) => (
+      <li {...props}>
+        <ParagraphRenderer
+          onSourceClick={onSourceClick}
+          messageId={message.id}
+        >
+          {props.children}
+        </ParagraphRenderer>
+      </li>
+    ),
+    code({ inline, className, children, ...props }: CodeProps) {
+      const match = /language-(\w+)/.exec(className || "");
+      return !inline && match ? (
+        <pre className="hljs">
+          <code className={className} {...props}>
+            {children}
+          </code>
+        </pre>
+      ) : (
+        <code className="hljs" {...props}>
+          {children}
+        </code>
+      );
+    },
+  }}
+>
+{message.text}
+</ReactMarkdown>
             </div>
           </div>
         ))}

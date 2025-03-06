@@ -8,4 +8,5 @@ class CustomMessageState(TypedDict):
     previous_agent: str
     regeneration_attempts: int
     qdrant_collection_name: str
-    
+    class_context: str
+    available_document: str

@@ -12,6 +12,7 @@ from app.routers.db.mongodb.student_routes import create_student
 from app.routers.db.mongodb.prof_routes import create_professor
 from app.routers.db.mongodb.admin_routes import create_admin
 from app.routers.common.common_routes import auth_router
+from app.core.settings import DEPLOY_ENV
 
 logger = logging.getLogger(__name__)
 
@@ -28,23 +29,32 @@ async def login(response: Response, form_data: LoginRequest):
     
     access_token = create_access_token(data={"sub": user["username"], "role": user["role"]}, expires_delta=ACCESS_TOKEN_EXPIRE_MINUTES)
 
-    response.set_cookie(
-        key="access_token",
-        value=access_token,
-        httponly=True,
-        secure=True,
-        samesite="lax",
-        domain="chiron-ta.com",
-        path="/",
-        max_age=ACCESS_TOKEN_EXPIRE_MINUTES * 60 * 24 * 30
-    )
+    cookie_params = {
+        "key": "access_token",
+        "value": access_token,
+        "httponly": True,
+        "secure": True,
+        "samesite": "lax",
+        "path": "/",
+        "max_age": ACCESS_TOKEN_EXPIRE_MINUTES * 60 * 24 * 30
+    }
+
+    if DEPLOY_ENV == "prod":
+        cookie_params["domain"] = "chiron-ta.com"
+
+    response.set_cookie(**cookie_params)
 
     return {"message": "Login successful"}
 
 # Logout Route
 @auth_router.post("/logout")
 async def logout(response: Response):
-    response.delete_cookie("access_token", domain="chiron-ta.com", path="/")
+    cookie_params = {"key": "access_token", "path": "/"}
+    
+    if DEPLOY_ENV == "prod":
+        cookie_params["domain"] = "chiron-ta.com"
+    
+    response.delete_cookie(**cookie_params)
     return {"message": "Logged out"}
 
 class ChangePasswordRequest(BaseModel):

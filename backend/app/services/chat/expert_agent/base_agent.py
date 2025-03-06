@@ -43,7 +43,7 @@ class BaseAgent:
             {"role": "user", "content": state["messages"][-1].content}
         ]
 
-    def _invoke_llm(self, messages: List[BaseMessage], is_tool_calls: bool) -> AIMessage:
+    async def _invoke_llm(self, messages: List[BaseMessage], is_tool_calls: bool) -> AIMessage:
         """
         Invoke the LLM with the given messages and return the AIMessage response.
 
@@ -57,9 +57,10 @@ class BaseAgent:
         else:
             self.llm = self.llm.bind_tools(self.available_tools)
         
-        return self.llm.invoke(messages)
+        result = await self.llm.ainvoke(messages)
+        return result
 
-    def _execute_tool_calls(self, tool_calls: List[dict]) -> List[ToolMessage]:
+    async def _execute_tool_calls(self, tool_calls: List[dict]) -> List[ToolMessage]:
         """
         Execute each tool call and gather the results as ToolMessages.
 
@@ -85,7 +86,7 @@ class BaseAgent:
             
             logger.debug(f"Invoking tool '{tool_name}' with args: {tool_args}")
             try:
-                tool_result = tool.invoke(tool_args) # tool_result is a list of strings
+                tool_result = await tool.ainvoke(tool_args) # tool_result is a list of strings
                 tool_message = ToolMessage(
                     content=tool_result,
                     tool_call_id=tool_id,

@@ -58,7 +58,7 @@ async def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
         qdclient.create_collection(collect_name)
 
         # Load and process PDF pages
-        pages = await load_pdf(file_path)
+        pages = await load_pdf(file_path, file_name)
         if not pages:
             raise ValueError("Failed to load the PDF document. Please check the file path or contents.")
 

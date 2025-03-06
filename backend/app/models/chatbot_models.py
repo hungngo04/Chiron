@@ -15,6 +15,7 @@ class ChatGeneration(BaseModel):
 class ChatRequest(BaseModel):
     user_id: str
     thread_id: str
+    class_id: str
     message: str
     qdrant_collection_name: str
 

@@ -5,10 +5,11 @@ from typing_extensions import TypedDict
 from langchain_openai import ChatOpenAI
 from langgraph.graph import MessagesState, END
 from langgraph.types import Command
+from langchain_core.runnables import RunnableConfig
+from langchain_core.messages import AIMessage
 
 from app.core.settings import OPENAI_API_KEY, ANTH_API_KEY, ModelSettings
 from app.models.message_states import CustomMessageState
-from langchain_core.messages import AIMessage
 
 logger = logging.getLogger(__name__)
 
@@ -53,7 +54,7 @@ class SupervisorAgent:
             "7) study_skills: Advice on study methods, memorization, self-assessment strategies.\n"
         )
 
-    def route(self, state: CustomMessageState):
+    def route(self, state: CustomMessageState, config: RunnableConfig):
         """
         Reads the conversation so far (state), uses the LLM to choose the next worker,
         and returns a Command that either goes to that worker or ends the flow.

@@ -1,15 +1,19 @@
 import logging
 import json
-from typing import Dict, Literal, List, Type
+import asyncio
+from typing import Literal
 
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage, ToolMessage
 
-from langgraph.graph import MessagesState, END
+from langgraph.graph import END
 from langgraph.types import Command
+from langchain_core.runnables import RunnableConfig
 
 from app.core.settings import ModelSettings, ToolSettings
 from app.services.chat.expert_agent.base_agent import BaseAgent
 from app.models.message_states import CustomMessageState
+from app.routers.db.mongodb.class_routes import read_class
+from app.routers.db.mongodb.chat_routes import read_chat
 
 logger = logging.getLogger(__name__)
 
@@ -42,49 +46,65 @@ class ExpertAgent(BaseAgent):
 
     def parsed_tool_message(self, tool_message):
         tool_message_content = tool_message.content
+        tool_name = tool_message.name if tool_message.name else ""
         tool_call_id = tool_message.tool_call_id
 
-        try:
-            parsed_data = json.loads(tool_message_content)
-            return [item["content"] for item in parsed_data], tool_call_id
-        except: 
-            return "No tool results available", tool_call_id
+        if tool_name == "similarity_search_tool":
+            try:
+                parsed_data = json.loads(tool_message_content)
+                return [item["content"] for item in parsed_data], tool_call_id, tool_name
+            except: 
+                return "No tool results available", tool_call_id, tool_name
+        elif tool_name == "get_class_information_tool":
+            return tool_message_content, tool_call_id, tool_name
         
     def number_citation_message(self, citation_message):
+        if citation_message == "No tool results available":
+            return "No tool results available"
+
         numbered_msg = ""
         for i, string in enumerate(citation_message, 1):
             numbered_msg += f"**Source {i}**: \n {string} \n"
         return numbered_msg
 
-    def handle(self, state: CustomMessageState) -> Command[Literal["supervisor"]]:
+    async def handle(self, state: CustomMessageState, config: RunnableConfig) -> Command[Literal["supervisor"]]:
         logger.info(f"{self.agent_name} handling new message state.")
 
         conversations = [SystemMessage(self.system_prompt)]
         conversations.extend(state["messages"])
 
         # Forcing tool calls to search in the documents
-        response = self._invoke_llm(conversations, is_tool_calls=True)
+        response = await self._invoke_llm(conversations, is_tool_calls=True)
 
-        tool_messages = []  # Initialize empty list for the case when there are no tool calls
+        tool_messages = []
         
-        if response.tool_calls and len(response.tool_calls) > 0:
-            tool_messages = self._execute_tool_calls(response.tool_calls)
+        if hasattr(response, 'tool_calls') and response.tool_calls and len(response.tool_calls) > 0:
+            tool_messages_coroutine = self._execute_tool_calls(response.tool_calls)
+            tool_messages = await tool_messages_coroutine
+            
             conversations.append(
                 AIMessage(content=response.content, tool_calls=response.tool_calls)
             )
-            print("TOOL MESSAGE\n\n", response.tool_calls)
 
             # Make sure we have tool messages for each tool call
             for i, tool_call in enumerate(response.tool_calls):
                 if i < len(tool_messages):
-                    parsed_tool_message, tool_call_id = self.parsed_tool_message(tool_messages[i])
-                    citation_format_message = self.number_citation_message(parsed_tool_message)
+                    parsed_tool_message, tool_call_id, tool_name = self.parsed_tool_message(tool_messages[i])
+                    
+                    if (tool_name == "similarity_search_tool"):
+                        citation_format_message = self.number_citation_message(parsed_tool_message)
 
-                    formated_tool_message = ToolMessage(
-                        content=citation_format_message,
-                        tool_call_id=tool_call_id
-                    )
-                    conversations.append(formated_tool_message)
+                        formated_tool_message = ToolMessage(
+                            content=citation_format_message,
+                            tool_call_id=tool_call_id
+                        )
+                        conversations.append(formated_tool_message)
+                    else:
+                        formated_tool_message = ToolMessage(
+                            content=parsed_tool_message,
+                            tool_call_id=tool_call_id
+                        )
+                        conversations.append(formated_tool_message)
                 else:
                     # Add an empty response for this tool call
                     conversations.append(ToolMessage(
@@ -98,10 +118,10 @@ class ExpertAgent(BaseAgent):
 
         conversations.append(HumanMessage(content="Now provide a final answer."))
 
-        final_response = self._invoke_llm(conversations, is_tool_calls=False)
+        final_response = await self._invoke_llm(conversations, is_tool_calls=False)
 
         # Use tool_results only if tool_messages exists and has elements
-        tool_results = tool_messages[0].content if tool_messages else []
+        tool_results = tool_messages[0].content if tool_messages and len(tool_messages) > 0 else []
         
         assistant_message = self._create_assistant_message(
             content=final_response.content,

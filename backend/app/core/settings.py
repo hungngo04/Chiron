@@ -2,12 +2,14 @@
 import os
 from dotenv import load_dotenv
 
-from app.services.chat.tool.tools import similarity_search_tool
+from app.services.chat.tool.tools import similarity_search_tool, get_class_information_tool
 from app.core.config import root_path
 
 dotenv_path = os.path.join(root_path, ".env")
 
 load_dotenv(dotenv_path)
+
+DEPLOY_ENV = os.getenv("DEPLOY_ENV")
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 ANTH_API_KEY = os.getenv("ANTH_API_KEY")
@@ -65,4 +67,4 @@ class ModelSettings:
 
 class ToolSettings:
     def __init__(self):
-        self.available_tools = [similarity_search_tool]
+        self.available_tools = [similarity_search_tool, get_class_information_tool]
