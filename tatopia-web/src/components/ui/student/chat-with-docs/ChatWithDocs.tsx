@@ -216,6 +216,7 @@ const ChatWithDocs: React.FC = () => {
         const responseData: ChatResponse = await sendChatMessage(
           message,
           chatThreadId,
+          selectedClass,
           qdrant_collection_name
         );
 

@@ -4,6 +4,7 @@ import { apiUrl } from "@/app/RootLayout";
 export async function sendChatMessage(
   message: string,
   thread_id: string,
+  class_id: string,
   qdrant_collection_name: string
 ): Promise<ChatResponse> {
   const response = await fetch(`${apiUrl}/chat/`, {
@@ -11,6 +12,7 @@ export async function sendChatMessage(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       user_id: "user123",
+      class_id: class_id,
       thread_id: thread_id,
       message,
       qdrant_collection_name

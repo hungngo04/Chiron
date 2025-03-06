@@ -56,6 +56,7 @@ class ChatService:
             return None
 
         message = event.get("messages")
+
         if not message:
             logger.error("No messages found in event.")
             return None
@@ -89,8 +90,8 @@ class ChatService:
                     parsed_data = json.loads(json_str)
                     parsed_tool_results.append(parsed_data)
                 except json.JSONDecodeError:
-                    print(f"Skipping invalid JSON: {json_str}")
-                    parsed_tool_results = []
+                    # print(f"Skipping invalid JSON: {json_str}")
+                    parsed_tool_results.append(json_str)
 
         return {
             "agent_name": agent_name,
@@ -136,6 +137,7 @@ class ChatService:
         user_message = request.message
         user_id = request.user_id
         thread_id = request.thread_id
+        class_id = request.class_id
         qdrant_collection_name = request.qdrant_collection_name
 
         if not user_message:
@@ -148,11 +150,13 @@ class ChatService:
                     "student_id": "placeholder_student_id",
                     "qdrant_collection_name": qdrant_collection_name,
                     "thread_id": thread_id,
+                    "class_id": class_id
                 }
             }
 
             seen_messages: Set = set()
-            events = self.app.stream(
+
+            events = self.app.astream(
                 {"messages": ("user", user_message)},
                 config,
                 stream_mode="values"
@@ -167,14 +171,13 @@ class ChatService:
             agent_name = None
             tool_results = []
 
-            for event in events:
+            async for event in events:
                 text = self._collect_text_event(event, seen_messages)
                 metadata = self._collect_metadata_event(event, seen_messages)
 
                 if metadata:
                     agent_name = metadata.get('agent_name')
                     tool_results = metadata.get('tool_results')
-                    # logger.info("Tool results: %s", tool_results)
 
                 debug_info["tool_events"].append(event)
                 if text:
@@ -201,5 +204,7 @@ class ChatService:
             }
 
         except Exception as e:
+            import traceback
             logger.error(f"Error generating chat response: {e}")
+            logger.error(f"Traceback: {traceback.format_exc()}")
             return {"content": "An error occurred while generating a response."}

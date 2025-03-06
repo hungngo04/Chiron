@@ -1,12 +1,12 @@
 import logging
 from typing import Annotated, List, TypedDict
 
-from pymongo import MongoClient
+from motor.motor_asyncio import AsyncIOMotorClient
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, StateGraph, START
 from langgraph.prebuilt import tools_condition
 from langgraph.graph import MessagesState
-from langgraph.checkpoint.mongodb import MongoDBSaver
+from langgraph.checkpoint.mongodb.aio import AsyncMongoDBSaver
 
 from app.services.chat.utils.helper import create_tool_node_with_fallback
 from app.core.settings import ModelSettings, ToolSettings, APIKeySettings
@@ -54,8 +54,8 @@ builder.add_node("tools", create_tool_node_with_fallback(tool_settings.available
 
 # Compile the state graph with memory checkpointing.
 
-mongodb_client = MongoClient(APIKeySettings().mongodb_connection_string)
-mongo_checkpointer = MongoDBSaver(mongodb_client)
+mongodb_client = AsyncIOMotorClient(APIKeySettings().mongodb_connection_string)
+mongo_checkpointer = AsyncMongoDBSaver(mongodb_client)
 
 memory = MemorySaver()
 app = builder.compile(checkpointer=mongo_checkpointer)
