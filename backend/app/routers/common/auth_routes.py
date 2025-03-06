@@ -1,16 +1,20 @@
 import datetime
 from fastapi import APIRouter, HTTPException, Depends, Response
 from uuid import uuid4
+from pydantic import BaseModel
+import logging
 
 from app.models.auth_models import LoginRequest, RegisterRequest
 from app.models.mongodb_models import Student, Professor, Admin
-from app.services.db.auth_db_service import get_user
+from app.services.db.auth_db_service import get_user, update_professor_password, update_student_password
 from app.middlewares.auth import hash_password, verify_password, create_access_token, require_role, get_current_user, validate_registration
 from app.routers.db.mongodb.student_routes import create_student
 from app.routers.db.mongodb.prof_routes import create_professor
 from app.routers.db.mongodb.admin_routes import create_admin
 from app.routers.common.common_routes import auth_router
 from app.core.settings import DEPLOY_ENV
+
+logger = logging.getLogger(__name__)
 
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
@@ -52,6 +56,53 @@ async def logout(response: Response):
     
     response.delete_cookie(**cookie_params)
     return {"message": "Logged out"}
+
+class ChangePasswordRequest(BaseModel):
+    old_password: str
+    new_password: str
+
+# Change password
+@auth_router.post("/change_password")
+async def change_password(
+    change_req: ChangePasswordRequest, 
+    user: dict = Depends(get_current_user)
+):
+    """
+    Endpoint for students and professors to change their password.
+    It first retrieves the full user record (including the hashed password)
+    from the database, verifies the old password, and then updates the password.
+    """
+    # Retrieve the full user record from the DB
+    full_user = await get_user(user["username"], user["role"])
+    if not full_user:
+        logger.error(f"User {user['username']} not found in database.")
+        raise HTTPException(status_code=404, detail="User not found.")
+
+    # Verify that the provided old password matches the stored password
+    if not verify_password(change_req.old_password, full_user["password"]):
+        logger.error(f"Password change failed for user {user['username']}: incorrect current password.")
+        raise HTTPException(status_code=401, detail="Incorrect current password.")
+    
+    # Hash the new password
+    new_hashed_password = hash_password(change_req.new_password)
+    
+    # Update the password based on the user's role
+    role = user["role"].lower()
+    update_result = None
+    if role == "student":
+        update_result = await update_student_password(user["username"], new_hashed_password)
+    elif role == "professor":
+        update_result = await update_professor_password(user["username"], new_hashed_password)
+    else:
+        logger.error(f"Password change attempted for unsupported role: {role}")
+        raise HTTPException(status_code=400, detail="Password change not supported for this user role.")
+    
+    if not update_result:
+        logger.error(f"Failed to update password in the database for user {user['username']}")
+        raise HTTPException(status_code=500, detail="Failed to update password.")
+    
+    logger.info(f"Password updated successfully for user {user['username']}")
+    return {"message": "Password updated successfully"}
 
 # Student registration
 @auth_router.post("/register_student")

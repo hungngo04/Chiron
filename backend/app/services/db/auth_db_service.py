@@ -21,3 +21,25 @@ async def get_user(username: str, role: str) -> Optional[dict]:
     if user:
         return user
     return None
+
+async def update_student_password(username: str, new_hashed_password: str) -> bool:
+    """
+    Update the password for a student with the given username.
+    Returns True if the update modified a document, False otherwise.
+    """
+    result = await mongodb.db["students"].update_one(
+        {"username": username},
+        {"$set": {"password": new_hashed_password}}
+    )
+    return result.modified_count > 0
+
+async def update_professor_password(username: str, new_hashed_password: str) -> bool:
+    """
+    Update the password for a professor with the given username.
+    Returns True if the update modified a document, False otherwise.
+    """
+    result = await mongodb.db["professors"].update_one(
+        {"username": username},
+        {"$set": {"password": new_hashed_password}}
+    )
+    return result.modified_count > 0
