@@ -22,7 +22,7 @@ from app.routers.db.mongodb.material_routes import create_material
 logger = logging.getLogger(__name__)
 
 # TODO: make this more general for specific embeddings and models.
-def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
+async def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
     """
     Adds a PDF to a Qdrant collection by processing its content into embeddings.
 
@@ -58,7 +58,7 @@ def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
         qdclient.create_collection(collect_name)
 
         # Load and process PDF pages
-        pages = load_pdf(file_path, file_name)
+        pages = await load_pdf(file_path, file_name)
         if not pages:
             raise ValueError("Failed to load the PDF document. Please check the file path or contents.")
 

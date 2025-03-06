@@ -9,6 +9,8 @@ dotenv_path = os.path.join(root_path, ".env")
 
 load_dotenv(dotenv_path)
 
+DEPLOY_ENV = os.getenv("DEPLOY_ENV")
+
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 ANTH_API_KEY = os.getenv("ANTH_API_KEY")
 LANGSMITH_TRACING = os.getenv("LANGSMITH_TRACING")
