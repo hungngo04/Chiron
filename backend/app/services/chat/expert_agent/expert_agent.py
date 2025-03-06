@@ -68,7 +68,7 @@ class ExpertAgent(BaseAgent):
         return numbered_msg
 
     async def handle(self, state: CustomMessageState, config: RunnableConfig) -> Command[Literal["supervisor"]]:
-        logger.info(f"{self.agent_name} handling new message state.")
+        logger.info(f"{self.agent_name} ..")
 
         conversations = [SystemMessage(self.system_prompt)]
         conversations.extend(state["messages"])
