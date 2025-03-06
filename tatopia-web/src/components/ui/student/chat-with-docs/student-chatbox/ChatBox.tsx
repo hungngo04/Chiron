@@ -9,7 +9,6 @@ import { ChatMessage, ClassType } from "../ChatTypes";
 import rehypeHighlight from "rehype-highlight";
 import "highlight.js/styles/xcode.css";
 import 'katex/dist/katex.min.css';
-import { InlineMath, BlockMath } from 'react-katex';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
