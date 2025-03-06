@@ -60,7 +60,7 @@ class ExpertAgent(BaseAgent):
             numbered_msg += f"**Source {i}**: \n {string} \n"
         return numbered_msg
 
-    async def handle(self, state: CustomMessageState, config: RunnableConfig) -> Command[Literal["supervisor"]]:
+    def handle(self, state: CustomMessageState, config: RunnableConfig) -> Command[Literal["supervisor"]]:
         logger.info(f"{self.agent_name} handling new message state.")
 
         # thread_id = config["metadata"]["thread_id"]
@@ -88,7 +88,6 @@ class ExpertAgent(BaseAgent):
             conversations.append(
                 AIMessage(content=response.content, tool_calls=response.tool_calls)
             )
-            print("TOOL MESSAGE\n\n", response.tool_calls)
 
             # Make sure we have tool messages for each tool call
             for i, tool_call in enumerate(response.tool_calls):
