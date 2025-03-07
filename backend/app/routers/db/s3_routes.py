@@ -54,6 +54,9 @@ async def object_upload_material_to_object_storage(
             with open(input_path, "rb") as in_buffer:
                 with open(pdf_path, "wb") as out_buffer:
                     shutil.copyfileobj(in_buffer, out_buffer)
+                    
+            pdf_path = os.path.join("temp/local_storage/", output_filename)
+          
         else:
             pdf_path = convert_to_pdf(file_name, input_path, file_extension)
 
