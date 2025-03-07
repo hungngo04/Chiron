@@ -44,7 +44,7 @@ const ParagraphRenderer: React.FC<ParagraphRendererProps> = ({
   React.Children.forEach(children, (child) => {
     if (typeof child === "string") {
       // Process the string to replace [Source ...] patterns.
-      const regex = /\[(S(?:ource)?s?\.?\s*)(\d+(?:\s*,\s*\d+)*(?:\s*-\s*\d+)?)\]|\((S(?:ource)?s?\.?\s*)(\d+(?:\s*,\s*\d+)*(?:\s*-\s*\d+)?)\)/gi;      
+      const regex = /\[(S(?:ource)?s?\.?\s*)(\d+(?:\s*,\s*\d+)*(?:\s*-\s*\d+)?)\]|\((S(?:ource)?s?\.?\s*)(\d+(?:\s*,\s*\d+)*(?:\s*-\s*\d+)?)\)/gi;
       let lastIndex = 0;
       let match: RegExpExecArray | null;
 
@@ -267,48 +267,48 @@ const ChatBox: React.FC<ChatBoxProps> = ({
                 marginLeft: message.role == "student" ? 0 : "2.5rem"
               }}
             >
-<ReactMarkdown
-  className="markdown"
-  rehypePlugins={[rehypeHighlight, rehypeKatex]}
-  remarkPlugins={[remarkMath]}
-  components={{
-    p: ({ children, ...props }) => (
-      <ParagraphRenderer
-        {...props}
-        onSourceClick={onSourceClick}
-        messageId={message.id}
-      >
-        {children}
-      </ParagraphRenderer>
-    ),
-    li: (props) => (
-      <li {...props}>
-        <ParagraphRenderer
-          onSourceClick={onSourceClick}
-          messageId={message.id}
-        >
-          {props.children}
-        </ParagraphRenderer>
-      </li>
-    ),
-    code({ inline, className, children, ...props }: CodeProps) {
-      const match = /language-(\w+)/.exec(className || "");
-      return !inline && match ? (
-        <pre className="hljs">
-          <code className={className} {...props}>
-            {children}
-          </code>
-        </pre>
-      ) : (
-        <code className="hljs" {...props}>
-          {children}
-        </code>
-      );
-    },
-  }}
->
-{message.text}
-</ReactMarkdown>
+              <ReactMarkdown
+                className="markdown"
+                rehypePlugins={[rehypeHighlight, rehypeKatex]}
+                remarkPlugins={[remarkMath]}
+                components={{
+                  p: ({ children, ...props }) => (
+                    <ParagraphRenderer
+                      {...props}
+                      onSourceClick={onSourceClick}
+                      messageId={message.id}
+                    >
+                      {children}
+                    </ParagraphRenderer>
+                  ),
+                  li: (props) => (
+                    <li {...props}>
+                      <ParagraphRenderer
+                        onSourceClick={onSourceClick}
+                        messageId={message.id}
+                      >
+                        {props.children}
+                      </ParagraphRenderer>
+                    </li>
+                  ),
+                  code({ inline, className, children, ...props }: CodeProps) {
+                    const match = /language-(\w+)/.exec(className || "");
+                    return !inline && match ? (
+                      <pre className="hljs">
+                        <code className={className} {...props}>
+                          {children}
+                        </code>
+                      </pre>
+                    ) : (
+                      <code className="hljs" {...props}>
+                        {children}
+                      </code>
+                    );
+                  },
+                }}
+              >
+                {message.text}
+              </ReactMarkdown>
             </div>
           </div>
         ))}

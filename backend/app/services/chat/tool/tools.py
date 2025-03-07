@@ -46,7 +46,7 @@ async def similarity_search_tool(query: str, runnable_config: RunnableConfig) ->
             retrieval_mode=RetrievalMode.DENSE,
         )
         
-        docs_with_scores = vector_store.similarity_search_with_score(query, k=5, score_threshold=0.5)
+        docs_with_scores = vector_store.similarity_search_with_score(query, k=15, score_threshold=0.7)
 
         logging.info("Similarity search completed.")
 
@@ -57,7 +57,7 @@ async def similarity_search_tool(query: str, runnable_config: RunnableConfig) ->
 
         results = []
         for doc, score in docs_with_scores:
-            if score >= 0.5:
+            if score >= 0.6:
                 results.append({
                     "content": doc.page_content,
                     "metadata": doc.metadata

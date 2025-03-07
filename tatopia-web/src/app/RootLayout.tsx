@@ -30,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body
-        className={`${archivo.variable} ${geistSans.variable} ${geistMono.variable} ${inter.variable} ${roboto.variable}`}
+        className={`${inter.variable}`}
       >
         {/* Wrap the entire app with QueryClientProvider, GoogleOAuthProvider, and LoadingProvider */}
         <QueryClientProvider client={queryClient}>

@@ -6,9 +6,9 @@
   display: flex;
   flex-direction: column;
   position: relative;
-  margin-left: 2rem;
-  width: clamp(300px, 40vw, 50rem); /* Adjusts width dynamically */
-  height: 100%;
+  margin-left: 0.5rem;
+  width: clamp(350px, 50vw, 70rem); /* Adjusts width dynamically */
+  height: 100vh;
   max-height: calc(100vh - 3rem);
   overflow-y: auto;
   scroll-behavior: smooth;
@@ -16,6 +16,7 @@
   padding: 1rem;
   border-radius: 12px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
 }
 
 .divider {
@@ -117,8 +118,7 @@
 
 .messageText {
   font-size: 0.9rem;
-  margin-left: 2.5rem;
-  line-height: 1.25;
+  line-height: 1.3;
   color: #666f8d;
   overflow-wrap: break-word;      /* ensures long words break */
   word-break: break-word;         /* additional safeguard */
@@ -129,7 +129,7 @@
   padding: 1rem 1.3rem;
   border-radius: 12px;
   word-wrap: break-word;
-  max-width: 85%;
+  max-width: 95%;
 }
 
 .messageBubble.waiting {

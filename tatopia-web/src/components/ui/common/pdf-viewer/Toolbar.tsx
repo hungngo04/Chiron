@@ -309,8 +309,9 @@ const MinimalPDFToolbar: React.FC<MinimalPDFToolbarProps> = ({
         </div>
         <TruncatedTextWithTooltip 
           text={documentName}
-          maxWidth={300}
+          maxWidth={400}
           className="font-semibold"
+          trimUuid={true}
         />
       </div>
     </div>
