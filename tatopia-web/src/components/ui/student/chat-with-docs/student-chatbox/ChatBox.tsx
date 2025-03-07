@@ -54,7 +54,7 @@ const ParagraphRenderer: React.FC<ParagraphRendererProps> = ({
         }
 
         // Get captured sources from either bracket or parenthesis group
-        const sourceGroup = match[1] || match[3];
+        // const sourceGroup = match[1] || match[3];
         const sourceText = match[2] || match[4];
 
         const sources = sourceText
