@@ -19,6 +19,11 @@
   overflow: hidden;
 }
 
+.input-region {
+  display: flex;
+  flex-direction: row;
+}
+
 .divider {
   background-color: #c4bebe;
   width: 100%;
@@ -81,7 +86,7 @@
   display: flex;
   flex-direction: column;
   overflow-y: auto;
-  max-height: calc(100vh - 150px); /* Keeps space for input box */
+  max-height: calc(100vh - 200px); /* Keeps space for input box */
   padding-bottom: 60px; /* Space for input */
 }
 
@@ -157,6 +162,7 @@
 
 /* Chat input container stays at the bottom */
 .chatInputContainer {
+  flex-direction: column;
   position: absolute;
   bottom: 0;
   left: 0;
@@ -178,6 +184,14 @@
   resize: none;
   outline: none;
   background: none;
+  width: 100%;
+  overflow: hidden;
+  /* min-height: 24px; */
+  height: auto;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  font-family: inherit; 
 }
 
 /* Placeholder */
@@ -206,6 +220,7 @@
   cursor: pointer;
   transition: background-color 0.3s ease;
   margin-left: 0.5rem;
+  flex-shrink: 0; /* Prevent button from shrinking */
 }
 
 .sendButton:hover {
@@ -317,4 +332,80 @@
 /* Style for double-nested bullet points */
 .markdown ul li ul li ul li {
   list-style-type: square;
+}
+
+.toolbar {
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  position: relative;
+  overflow: visible !important;
+}
+
+.inputRow {
+  display: flex;
+  width: 100%;
+  flex-direction: row;
+}
+
+.toolbarButton {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  width: auto;
+  height: 1rem;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  color: #000000;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.1s ease;
+  white-space: nowrap;
+  overflow: none;
+}
+
+.toolbarButton:hover {
+  background-color: #c2c6cd9c;
+}
+
+.toolbarButton.active {
+  background-color: #c2c6cd9c;
+  border-color: #c2c6cd9c;
+}
+
+.dropdownContainer {
+  position: relative;
+  z-index: 100; /* Add this */
+}
+
+.dropdownMenu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background-color: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  z-index: 10;
+  width: 120px;
+  font-size: 0.8rem;
+  overflow-y: auto;
+  max-height: 5rem;
+}
+
+.dropdownItem {
+  padding: 8px 12px;
+  cursor: pointer;
+}
+
+.dropdownItem:hover {
+  background-color: #c2c6cd9c;
+}
+
+.dropdownItem.selected {
+  background-color: #c2c6cd9c;
+  font-weight: 500;
 }

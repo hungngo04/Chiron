@@ -11,6 +11,7 @@ import "highlight.js/styles/xcode.css";
 import 'katex/dist/katex.min.css';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import { Globe, ChevronDown } from 'lucide-react';
 
 import { apiUrl } from "@/app/RootLayout";
 
@@ -109,6 +110,22 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   const chatBoxRef = useRef<HTMLDivElement>(null);
   const lastMessageRef = useRef<HTMLDivElement>(null);
   const isClassSelectionDisabled = messages.length > 1;
+
+  // Input tool state
+  const [isSearchEnabled, setIsSearchEnabled] = useState<boolean>(false);
+  const [topK, setTopK] = useState<number>(5);
+  const [isTopKDropdownOpen, setIsTopKDropdownOpen] = useState<boolean>(false);
+  const topKOptions = [5, 10, 15, 20, 25];
+
+  const toggleSearch = () => {
+    setIsSearchEnabled(!isSearchEnabled);
+  };
+
+  // Update top K value
+  const handleTopKChange = (value: number) => {
+    setTopK(value);
+    setIsTopKDropdownOpen(false);
+  };
 
   useEffect(() => {
     const fetchClasses = async () => {
@@ -315,27 +332,73 @@ const ChatBox: React.FC<ChatBoxProps> = ({
       </div>
 
       <div className="chatInputContainer">
-        <input
-          type="text"
-          value={inputMessage}
-          onChange={(e) => setInputMessage(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              handleSendMessage();
-            }
-          }}
-          placeholder={isWaiting ? "" : "Let me know your question ⁉️"}
-          className="chatInput"
-          disabled={isWaiting}
-        />
-        <button
-          onClick={handleSendMessage}
-          className="sendButton"
-          disabled={isWaiting}
-        >
-          {isWaiting ? <PuffLoader color="#ffffff" size={20} /> : "Send"}
-        </button>
+        <div className="toolbar">
+          {/* Internet Search Button */}
+          <button
+            onClick={toggleSearch}
+            className={`toolbarButton ${isSearchEnabled ? 'active' : ''}`}
+            title="Enable Internet Search"
+          >
+            <Globe size={10} />
+            <span>Internet Search</span>
+          </button>
+
+          {/* Top K Results Button with Dropdown */}
+          <div className="dropdownContainer">
+            <button
+              onClick={() => setIsTopKDropdownOpen(!isTopKDropdownOpen)}
+              className="toolbarButton"
+              title="Set number of results"
+            >
+              <span>{topK} References</span>
+              <ChevronDown size={10} />
+            </button>
+
+            {/* Dropdown menu for top K selection */}
+            {isTopKDropdownOpen && (
+              <div className="dropdownMenu">
+                {topKOptions.map((option) => (
+                  <div
+                    key={option}
+                    className={`dropdownItem ${topK === option ? 'selected' : ''}`}
+                    onClick={() => handleTopKChange(option)}
+                  >
+                    {option}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+        <div className="input-region">
+          <textarea
+            value={inputMessage}
+            onChange={(e) => setInputMessage(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleSendMessage();
+              }
+            }}
+            placeholder={isWaiting ? "" : "Ask Chiron your burning question! ✨"}
+            className="chatInput"
+            disabled={isWaiting}
+            ref={(textareaRef) => {
+              if (textareaRef) {
+                // Auto-resize on initial render
+                textareaRef.style.height = 'auto';
+                textareaRef.style.height = textareaRef.scrollHeight + 'px';
+              }
+            }}
+          />
+          <button
+            onClick={handleSendMessage}
+            className="sendButton"
+            disabled={isWaiting}
+          >
+            {isWaiting ? <PuffLoader color="#ffffff" size={20} /> : "Send"}
+          </button>
+        </div>
       </div>
     </div>
   );
