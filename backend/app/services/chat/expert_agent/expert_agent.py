@@ -118,9 +118,6 @@ class ExpertAgent(BaseAgent):
 
         conversations.append(HumanMessage(content="Now provide a final answer."))
 
-        print("\n\n=====CONV====\n")
-        print(conversations)
-
         final_response = await self._invoke_llm(conversations, is_tool_calls=False)
 
         # Use tool_results only if tool_messages exists and has elements
