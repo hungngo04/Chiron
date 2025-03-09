@@ -1,6 +1,6 @@
 import React from "react";
-import styles from "../chat-with-docs/ChatWithDocs.module.css";
-import PDFViewer from "../../common/pdf-viewer/PDFViewer";
+import styles from "@/components/ui/student/chat-with-docs/ChatWithDocs.module.css";
+import PDFViewer from "./PDFViewer";
 
 interface PDFContainerProps {
   pdfUrl: string;

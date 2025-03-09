@@ -2,9 +2,21 @@
 
 import React from "react";
 import { useRouter, usePathname } from "next/navigation";
+import Image from "next/image";
 import "./NavigationBar.css";
 
 import { apiUrl } from "@/app/RootLayout";
+
+// Import SVG icons
+const HomeIcon = "/icons/home.svg";
+const RobotIcon = "/icons/robot.svg";
+const ChatIcon = "/icons/chat.svg";
+const SettingsIcon = "/icons/settings.svg";
+const LogoutIcon = "/icons/logout.svg";
+const FeedbackIcon = "/icons/feedback.svg";
+const ChevronLeftIcon = "/icons/chevron-left.svg";
+const ChevronRightIcon = "/icons/chevron-right.svg";
+const MenuIcon = "/icons/menu.svg";
 
 /* Define the expected prop types */
 interface NavigationBarProps {
@@ -50,42 +62,27 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
     {
       title: "ACADEMIC",
       items: [
-        { name: "Dashboard", icon: "🏠", path: "/student/dashboard" },
-        // {
-        //   name: "Enrolled Courses",
-        //   icon: "🎓",
-        //   path: "/student/enrolled-courses",
-        // },
-        { name: "Virtual TA", icon: "🤖", path: "/student/chat" },
-        { name: "Conversations", icon: "🗒️", path: "/student/conversations" },
+        { name: "Dashboard", icon: HomeIcon, path: "/student/dashboard" },
+        { name: "Virtual TA", icon: RobotIcon, path: "/student/chat" },
+        { name: "Conversations", icon: ChatIcon, path: "/student/conversations" },
+        { name: "Materials", icon: ChatIcon, path: "/student/materials" },
       ],
     },
-    // {
-    //   title: "ADMINISTRATIVE",
-    //   items: [
-    //     { name: "Announcements", icon: "📢", path: "/student/announcements" },
-    //   ],
-    // },
     {
       title: "SETTINGS",
       items: [
         {
           name: "Account Settings",
-          icon: "⚙️",
+          icon: SettingsIcon,
           path: "/student/settings",
         },
-        { name: "Logout", icon: "🚪", path: "/", action: handleLogout }, // 🔥 Calls `handleLogout`
+        { name: "Logout", icon: LogoutIcon, path: "/", action: handleLogout }, // 🔥 Calls `handleLogout`
       ],
     },
     {
       title: "Bugs & Features Feedback",
       items: [
-        // {
-        //   name: "Account Settings",
-        //   icon: "⚙️",
-        //   path: "/student/settings/account",
-        // },
-        { name: "Give us feedback", icon: "💡", path: "https://forms.gle/zk2v2THoRSrJDd5p8", action: () => window.open("https://forms.gle/zk2v2THoRSrJDd5p8", "_blank") },
+        { name: "Give us feedback", icon: FeedbackIcon, path: "https://forms.gle/zk2v2THoRSrJDd5p8", action: () => window.open("https://forms.gle/zk2v2THoRSrJDd5p8", "_blank") },
       ],
     },
   ];
@@ -104,7 +101,12 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
       className={`sidebar-container ${isSidebarVisible ? "visible" : "hidden"}`}
     >
       <nav className={`nav-bar ${isSidebarVisible ? "visible" : "hidden"}`}>
-        <div className="logo">CHIRON</div>
+        <div className="logo-container">
+          <div className="logo">CHIRON</div>
+          <button className="logo-menu-btn" onClick={toggleSidebar}>
+            <Image src={MenuIcon} alt="Toggle Menu" width={18} height={18} />
+          </button>
+        </div>
         <ul className="nav-sections">
           {navSections.map((section, index) => (
             <div key={index}>
@@ -117,7 +119,9 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
                   }`}
                   onClick={() => handleNavigation(item)}
                 >
-                  <span className="nav-icon">{item.icon}</span>
+                  <span className="nav-icon">
+                    <Image src={item.icon} alt={item.name} width={20} height={20} />
+                  </span>
                   <span className="nav-text">{item.name}</span>
                 </li>
               ))}
@@ -127,10 +131,19 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
         </ul>
       </nav>
       <button className="toggle-sidebar-btn" onClick={toggleSidebar}>
-        {isSidebarVisible ? "☰" : "→"}
+        <Image 
+          src={isSidebarVisible ? ChevronLeftIcon : ChevronRightIcon} 
+          alt={isSidebarVisible ? "Hide" : "Show"} 
+          width={16} 
+          height={16} 
+        />
       </button>
     </div>
   );
 };
 
 export default NavigationBar;
+
+
+// TO DO 
+// Need to add a logo to the navigation bar 

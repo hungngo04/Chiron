@@ -9,26 +9,6 @@ import Dialog from '@mui/material/Dialog';
 
 import { apiUrl } from "@/app/RootLayout";
 
-/*
-from this will wil parse the id of the student and then we will fetch the data of the student from the backend
-
-Sample:
-[
-    {
-      "id": 1,
-      "name": "Student 1",
-      "summary": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus lacinia odio vitae vestibulum vestibulum.",
-      "highlights": ["Development", "Frontend Development"]
-    },
-    {
-      "id": 2,
-      "name": "Student 2",
-      "summary": "Praesent euismod tincidunt augue, ac cursus metus. Nulla et massa vestibulum, porttitor risus eget.",
-      "highlights": ["Backend Development"]
-    }
-  ]
-*/
-
 interface ClassInfo {
   class_id: string;
   class_name: string;
