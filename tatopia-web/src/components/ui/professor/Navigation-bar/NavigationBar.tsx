@@ -2,21 +2,22 @@
 
 import React from "react";
 import { useRouter, usePathname } from "next/navigation";
-import Image from "next/image";
 import "./NavigationBar.css";
 import { apiUrl } from "@/app/RootLayout";
 
-// Import SVG icons
-const HomeIcon = "/icons/home.svg";
-const BookIcon = "/icons/book.svg";
-const NewsIcon = "/icons/news.svg";
-const ToolsIcon = "/icons/tools.svg";
-const SettingsIcon = "/icons/settings.svg";
-const LogoutIcon = "/icons/logout.svg";
-const FeedbackIcon = "/icons/feedback.svg";
-const ChevronLeftIcon = "/icons/chevron-left.svg";
-const ChevronRightIcon = "/icons/chevron-right.svg";
-const MenuIcon = "/icons/menu.svg";
+// Import Lucide icons
+import { 
+  Home,
+  BookOpen,
+  FileText,
+  Settings,
+  LogOut,
+  MessageSquare,
+  ChevronLeft,
+  ChevronRight,
+  Menu,
+  LayoutDashboard
+} from "lucide-react";
 
 interface NavigationBarProps {
   isSidebarVisible: boolean;
@@ -26,7 +27,7 @@ interface NavigationBarProps {
 // Define the type for a navigation item
 interface NavItem {
   name: string;
-  icon: string;
+  icon: React.ReactNode; // Changed from string to ReactNode for Lucide components
   path: string;
   action?: () => void; // Optional function (used for Logout)
 }
@@ -56,24 +57,24 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
     }
   };
 
-  // Define navigation sections with properly typed NavItem[]
+  // Define navigation sections with Lucide icons as ReactNodes
   const navSections: { title: string; items: NavItem[] }[] = [
     {
       title: "ACADEMIC",
       items: [
-        { name: "Dashboard", icon: HomeIcon, path: "/professor/dashboard" },
+        { name: "Dashboard", icon: <Home size={20} />, path: "/professor/dashboard" },
         {
           name: "Upload Material",
-          icon: BookIcon,
+          icon: <BookOpen size={20} />,
           path: "/professor/upload-material",
         },
-        { name: "AI Summary", icon: NewsIcon, path: "/professor/ai-summary" },
+        { name: "AI Summary", icon: <FileText size={20} />, path: "/professor/ai-summary" },
       ],
     },
     {
       title: "CLASS MANAGEMENT",
       items: [
-        { name: "Manage", icon: ToolsIcon, path: "/professor/class-management" },
+        { name: "Manage", icon: <LayoutDashboard size={20} />, path: "/professor/class-management" },
       ],
     },
     {
@@ -81,16 +82,21 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
       items: [
         {
           name: "Account Settings",
-          icon: SettingsIcon,
+          icon: <Settings size={20} />,
           path: "/professor/settings",
         },
-        { name: "Logout", icon: LogoutIcon, path: "/", action: handleLogout }, // 🔥 Calls `handleLogout`
+        { name: "Logout", icon: <LogOut size={20} />, path: "/", action: handleLogout },
       ],
     },
     {
       title: "Bugs & Features Feedback",
       items: [
-        { name: "Give us feedback", icon: FeedbackIcon, path: "https://forms.gle/zk2v2THoRSrJDd5p8", action: () => window.open("https://forms.gle/zk2v2THoRSrJDd5p8", "_blank") },
+        { 
+          name: "Give us feedback", 
+          icon: <MessageSquare size={20} />, 
+          path: "https://forms.gle/zk2v2THoRSrJDd5p8", 
+          action: () => window.open("https://forms.gle/zk2v2THoRSrJDd5p8", "_blank") 
+        },
       ],
     },
   ];
@@ -112,7 +118,7 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
         <div className="logo-container">
           <div className="logo">CHIRON</div>
           <button className="logo-menu-btn" onClick={toggleSidebar}>
-            <Image src={MenuIcon} alt="Toggle Menu" width={18} height={18} />
+            <Menu size={18} />
           </button>
         </div>
         <ul className="nav-sections">
@@ -128,7 +134,7 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
                   onClick={() => handleNavigation(item)}
                 >
                   <span className="nav-icon">
-                    <Image src={item.icon} alt={item.name} width={20} height={20} />
+                    {item.icon}
                   </span>
                   <span className="nav-text">{item.name}</span>
                 </li>
@@ -139,12 +145,7 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
         </ul>
       </nav>
       <button className="toggle-sidebar-btn" onClick={toggleSidebar}>
-        <Image 
-          src={isSidebarVisible ? ChevronLeftIcon : ChevronRightIcon} 
-          alt={isSidebarVisible ? "Hide" : "Show"} 
-          width={16} 
-          height={16} 
-        />
+        {isSidebarVisible ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
       </button>
     </div>
   );

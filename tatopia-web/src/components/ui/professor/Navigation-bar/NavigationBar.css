@@ -83,69 +83,19 @@
 
 /* Logo */
 .logo {
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 700;
-  font-family: "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+  font-family: "Montserrat", "Raleway", "Open Sans", sans-serif;
   text-transform: uppercase;
-  letter-spacing: 1.5px;
+  letter-spacing: 2px;
   text-align: center;
-  padding: 8px 5px;
+  padding: 10px;
   position: relative;
-  background: linear-gradient(145deg, 
-    #1a1c20 0%, 
-    #404252 15%, 
-    #707589 25%, 
-    #c0c2ce 35%,
-    #ffffff 50%,
-    #c0c2ce 65%,
-    #707589 75%,
-    #404252 85%,
-    #1a1c20 100%);
+  background: #000000;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
-  animation: sharp-shine 6s linear infinite;
-  transform: perspective(500px) rotateX(12deg);
-}
-
-.logo::before {
-  content: "CHIRON";
-  position: absolute;
-  left: 0;
-  top: 0;
-  padding: 8px 5px;
-  background: linear-gradient(145deg, 
-    #000000 0%, 
-    #1a1c20 40%,
-    #333340 50%,
-    #1a1c20 60%,
-    #000000 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  transform: translateY(2px);
-  filter: blur(0px);
-  opacity: 0.8;
-  z-index: -1;
-}
-
-/* Add a metallic edge effect */
-.logo::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, 
-    transparent 5%,
-    rgba(255,255,255,0.1) 20%,
-    rgba(255,255,255,0.3) 50%,
-    rgba(255,255,255,0.1) 80%,
-    transparent 95%);
-  z-index: 1;
-  transform: translateY(-8px);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
 }
 
 @keyframes sharp-shine {
@@ -185,7 +135,7 @@
 /* Section Title */
 .nav-section-title {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 800;
   margin: 16px 0 8px;
   padding: 0 8px;
   text-transform: uppercase;
