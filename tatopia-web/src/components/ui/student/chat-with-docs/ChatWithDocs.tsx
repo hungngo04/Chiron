@@ -3,8 +3,8 @@
 import React from "react";
 import styles from "./ChatWithDocs.module.css";
 
-import PDFContainer from "./PDFContainer";
-import ChatContainer from "../../../ui/common/ChatContainer";
+import PDFContainer from "../../common/pdf-viewer/PDFContainer";
+import ChatContainer from "../../common/pdf-viewer/ChatContainer";
 import { useChatState } from "../../../../hooks/useChatState";
 import { usePdfState } from "../../../../hooks/usePdfState";
 

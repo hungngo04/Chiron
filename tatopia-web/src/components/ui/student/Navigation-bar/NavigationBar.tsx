@@ -65,6 +65,7 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
         { name: "Dashboard", icon: <Home size={20} />, path: "/student/dashboard" },
         { name: "Virtual TA", icon: <Bot size={20} />, path: "/student/chat" },
         { name: "Conversations", icon: <MessageSquare size={20} />, path: "/student/conversations" },
+        { name: "Materials", icon: <MessageSquare size={20}/>, path: "/student/materials" },
       ],
     },
     {

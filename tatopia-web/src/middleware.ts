@@ -18,10 +18,12 @@ const roleProtectedRoutes: Record<string, string[]> = {
   "/professor/ai-summary": ["admin", "professor"],
   "/professor/class-management": ["admin", "professor"],
   "/professor/upload-material": ["admin", "professor"],
+  "/professor/materials": ["admin", "professor"],
   "/student": ["admin", "student"],
   "/student/dashboard": ["admin", "student"],
   "/student/chat": ["admin", "student"],
   "/student/conversations": ["admin", "student"],
+  "/student/materials": ["admin", "student"],
 };
 
 export async function middleware(req: NextRequest) {
@@ -66,9 +68,11 @@ export const config = {
     "/professor/ai-summary",
     "/professor/class-management",
     "/professor/upload-material",
+    "/professor/materials",
     "/student",
     "/student/dashboard",
     "/student/chat",
     "/student/conversations",
+    "/student/materials"
   ],
 };

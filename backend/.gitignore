@@ -7,6 +7,5 @@ qdrant_storage/*
 temp/local_storage/*
 temp/uploads/*
 
-local_storage
 
 requirements.txt

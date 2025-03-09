@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { apiUrl } from "@/app/RootLayout";
 import NavigationBar from "@/components/ui/student/Navigation-bar/NavigationBar";
-import ChatCard from "@/components/ui/common/ChatCard";
+import ChatCard from "@/components/ui/common/chat-card/ChatCard";
 import styles from "./page.module.css";
 
 
