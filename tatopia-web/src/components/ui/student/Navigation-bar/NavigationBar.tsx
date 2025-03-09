@@ -15,7 +15,8 @@ import {
   MessageCircle,
   ChevronLeft,
   ChevronRight,
-  Menu
+  Menu,
+  Files
 } from "lucide-react";
 
 /* Define the expected prop types */
@@ -65,7 +66,7 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
         { name: "Dashboard", icon: <Home size={20} />, path: "/student/dashboard" },
         { name: "Virtual TA", icon: <Bot size={20} />, path: "/student/chat" },
         { name: "Conversations", icon: <MessageSquare size={20} />, path: "/student/conversations" },
-        { name: "Materials", icon: <MessageSquare size={20}/>, path: "/student/materials" },
+        { name: "Materials", icon: <Files size={20}/>, path: "/student/materials" },
       ],
     },
     {

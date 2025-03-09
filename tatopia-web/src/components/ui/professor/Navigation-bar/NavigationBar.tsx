@@ -16,7 +16,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Menu,
-  LayoutDashboard
+  LayoutDashboard,
+  Files
 } from "lucide-react";
 
 interface NavigationBarProps {
@@ -69,7 +70,7 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
           path: "/professor/upload-material",
         },
         { name: "AI Summary", icon: <FileText size={20} />, path: "/professor/ai-summary" },
-        { name: "Materials", icon: <FileText size={20} />, path: "/professor/materials" },
+        { name: "Materials", icon: <Files size={20}/>, path: "/student/materials" },
       ],
     },
     {

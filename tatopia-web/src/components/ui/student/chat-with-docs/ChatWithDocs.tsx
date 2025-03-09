@@ -1,8 +1,7 @@
 "use client";
 
 import React from "react";
-import styles from "./ChatWithDocs.module.css";
-
+import styles from "@/components/ui/student/chat-with-docs/ChatWithDocs.module.css";
 import PDFContainer from "../../common/pdf-viewer/PDFContainer";
 import ChatContainer from "../../common/pdf-viewer/ChatContainer";
 import { useChatState } from "../../../../hooks/useChatState";
