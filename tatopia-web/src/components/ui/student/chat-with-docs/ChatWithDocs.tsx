@@ -54,6 +54,10 @@ const ChatWithDocs: React.FC = () => {
         />
       )}
 
+      {pdfUrl && (
+        <div className={styles.divider}></div>
+      )}
+
       <ChatContainer
         messages={messages}
         onSendMessage={handleSendMessage}

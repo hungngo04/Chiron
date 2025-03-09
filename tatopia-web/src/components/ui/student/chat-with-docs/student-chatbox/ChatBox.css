@@ -7,16 +7,17 @@
   flex-direction: column;
   position: relative;
   margin-left: 0.5rem;
-  width: clamp(350px, 50vw, 70rem); /* Adjusts width dynamically */
+  width: clamp(350px, 50vw, 70rem);
   height: 100vh;
   max-height: calc(100vh - 3rem);
   overflow-y: auto;
   scroll-behavior: smooth;
   background-color: #fff;
-  padding: 1rem;
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  /* box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); */
   overflow: hidden;
+  margin: 0;
+  padding: 0;
 }
 
 .input-region {
@@ -24,23 +25,19 @@
   flex-direction: row;
 }
 
-.divider {
-  background-color: #c4bebe;
-  width: 100%;
-  margin: 1rem;
-  margin-left: 0px;
-  margin-right: 0px;
-}
-
 .btnGroup {
   display: flex;
   flex-direction: row;
   gap: 1rem;
+  overflow: visible;
+  margin-top: 0;
+  margin-left: 1rem;
 }
 
 .classDropdown {
-  background-color: white;
-  border: 1px solid #c4bebe;
+  background-color: #f8f8f8;
+  /* border: 1px solid #c4bebe; */
+  border: none;
   color: #000000;
   width: 5rem;
   height: 2rem;
@@ -49,7 +46,7 @@
   overflow: hidden;
   white-space: nowrap;
   padding: 0.2rem; /* Adjust padding to prevent overflow */
-  box-sizing: border-box; /* Ensures padding and border fit inside width/height */
+  /* box-sizing: border-box; Ensures padding and border fit inside width/height */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -59,8 +56,9 @@
 }
 
 .newChatBtn {
-  background-color: white;
-  border: 1px solid #c4bebe;
+  background-color: rgb(246, 239, 239);
+  background-color: #f8f8f8;
+  /* border: 1px solid #c4bebe; */
   color: #000000;
   width: 5rem;
   height: 2rem;
@@ -88,6 +86,8 @@
   overflow-y: auto;
   max-height: calc(100vh - 200px); /* Keeps space for input box */
   padding-bottom: 60px; /* Space for input */
+  margin-left: 1rem;
+  margin-right: 1rem;
 }
 
 /* Profile and message structure */

@@ -84,6 +84,8 @@ const TruncatedTextWithTooltip: React.FC<TruncatedTextWithTooltipProps> = ({
           textOverflow: 'ellipsis',
           position: 'relative',
           cursor: 'default',
+          font: 'inherit',
+          fontSize: '0.9rem'
         }}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
@@ -105,6 +107,7 @@ const TruncatedTextWithTooltip: React.FC<TruncatedTextWithTooltipProps> = ({
             maxWidth: '300px',
             boxShadow: '0 2px 5px rgba(0,0,0,0.2)',
             pointerEvents: 'none',
+            font: 'inherit'
           }}
         >
           {tooltipText}

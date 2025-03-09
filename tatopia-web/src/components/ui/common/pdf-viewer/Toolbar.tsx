@@ -19,11 +19,8 @@ const toolbarStyles = {
     borderRadius: '0.75rem',
     alignItems: 'center',
     flexWrap: 'wrap' as const,
-    // gap: '0.75rem',
     position: 'relative' as const,
     boxSizing: 'border-box' as const,
-    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06)',
-    // margin: '0.5rem',
   },
   group: {
     display: 'flex',
@@ -99,7 +96,7 @@ const toolbarStyles = {
     width: '2.5rem',
     height: '2.5rem',
     textAlign: 'center' as const,
-    border: 'none',
+    border: 'none !important',
     backgroundColor: '#f3f4f6',
     borderRadius: '0.5rem',
     padding: '0.5rem',
@@ -107,11 +104,7 @@ const toolbarStyles = {
     fontWeight: '500',
     color: '#374151',
     transition: 'all 0.2s ease',
-    outline: 'none',
-  },
-  pageInputFocus: {
-    backgroundColor: '#e5e7eb',
-    boxShadow: '0 0 0 2px rgba(59, 130, 246, 0.3)',
+    outline: 'none', // Removes the outline on focus
   },
   scale: {
     padding: '0 0.75rem',
@@ -255,14 +248,13 @@ const MinimalPDFToolbar: React.FC<MinimalPDFToolbarProps> = ({
           backgroundColor: '#f9fafb',
           padding: '0.25rem 0.75rem',
           borderRadius: '0.5rem',
-          width: '8rem'
+          width: '7rem',
         }}>
           <CurrentPageInputSlot>
             {(props) => (
               <input 
-                style={{
+                style={{                  
                   ...toolbarStyles.pageInput,
-                  ...(inputFocused ? toolbarStyles.pageInputFocus : {})
                 }}
                 type="text"
                 value={props.currentPage}

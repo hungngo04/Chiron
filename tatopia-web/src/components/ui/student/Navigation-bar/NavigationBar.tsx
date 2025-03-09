@@ -102,9 +102,9 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
       <nav className={`nav-bar ${isSidebarVisible ? "visible" : "hidden"}`}>
         <div className="logo-container">
           <div className="logo">CHIRON</div>
-          <button className="logo-menu-btn" onClick={toggleSidebar}>
+          {/* <button className="logo-menu-btn" onClick={toggleSidebar}>
             <Image src={MenuIcon} alt="Toggle Menu" width={18} height={18} />
-          </button>
+          </button> */}
         </div>
         <ul className="nav-sections">
           {navSections.map((section, index) => (

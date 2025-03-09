@@ -121,17 +121,21 @@ const PDFViewer: React.FC<PDFViewerProps> = ({
     <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js">
       <div
         style={{
-          border: "1px solid rgba(0, 0, 0, 0.3)",
-          height: "95vh",
+          height: "100vh",
           width: "100%",
           display: "flex",
           flexDirection: "column",
-          borderRadius: "10px",
-          overflow: "hidden"
+          overflow: "hidden",
           }}
       >
         {/* Pass the "slot" components down to our minimal toolbar */}
-        <div style={{ height: "3.5rem", minHeight: "3.5rem" }}>
+        <div style={{ 
+            height: "4.2rem", 
+            minHeight: "3.5rem",
+            position: "relative",
+            width: "100%",
+            marginLeft: "0 !important",
+          }}>
           <MinimalPDFToolbar
             GoToPreviousPageSlot={GoToPreviousPage}
             GoToNextPageSlot={GoToNextPage}

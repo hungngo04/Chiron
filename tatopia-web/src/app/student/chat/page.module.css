@@ -19,7 +19,7 @@
 /* Chat content area with dynamic resizing */
 .chatWithDocs {
   flex-grow: 1;
-  padding: clamp(10px, 2vw, 20px);
+  /* padding: clamp(10px, 2vw, 20px); */
   display: flex;
   align-items: center;
   justify-content: center;
