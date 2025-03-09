@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import NavigationBar from "@/components/ui/professor/Navigation-bar/NavigationBar";
-import ExamBoard from "@/components/ui/common/ExamBoard";
-import CourseCard from "@/components/ui/common/CourseCard";
+import ExamBoard from "@/components/ui/common/exam-board/ExamBoard";
+import CourseCard from "@/components/ui/common/course-card/CourseCard";
 import styles from "./page.module.css";
 
 const courses = [

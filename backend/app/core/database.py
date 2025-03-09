@@ -3,7 +3,6 @@ import logging
 from motor.motor_asyncio import AsyncIOMotorClient
 
 from app.core.settings import APIKeySettings
-from app.services.chat.utils import logger
 
 logger = logging.getLogger(__name__)
 

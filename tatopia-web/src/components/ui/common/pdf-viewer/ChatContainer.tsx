@@ -1,7 +1,7 @@
 import React from "react";
 import styles from "../../ui/student/chat-with-docs/ChatWithDocs.module.css";
-import ChatBox from "../student/chat-with-docs/student-chatbox/ChatBox";
-import { ChatMessage } from "../student/chat-with-docs/ChatTypes";
+import ChatBox from "../../student/chat-with-docs/student-chatbox/ChatBox";
+import { ChatMessage } from "../../student/chat-with-docs/ChatTypes";
 
 interface ChatContainerProps {
   messages: ChatMessage[];

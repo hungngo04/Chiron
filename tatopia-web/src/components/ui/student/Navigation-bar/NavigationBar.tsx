@@ -65,6 +65,7 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
         { name: "Dashboard", icon: HomeIcon, path: "/student/dashboard" },
         { name: "Virtual TA", icon: RobotIcon, path: "/student/chat" },
         { name: "Conversations", icon: ChatIcon, path: "/student/conversations" },
+        { name: "Materials", icon: ChatIcon, path: "/student/materials" },
       ],
     },
     {

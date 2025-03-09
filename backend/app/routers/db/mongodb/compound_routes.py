@@ -3,7 +3,7 @@ from typing import List
 from pydantic import BaseModel
 
 from app.routers.common.common_routes import mongo_db_router
-from app.models.mongodb_models import Student
+from app.models.mongodb_models import Student, Material
 from app.middlewares.auth import require_role
 from app.core.database import mongodb
 
@@ -131,6 +131,68 @@ async def get_qdrant_collection_name(class_id: str, user: dict = Depends(require
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error retrieving professor name: {str(e)}")
     
+@mongo_db_router.get("/compound/material_list/{role}/{username}/{class_id}")
+async def get_materials_by_class(role: str, username: str, class_id: str, user: dict = Depends(require_role(["professor", "student", "admin"]))):
+    """
+    Get all materials enrolled in a specific class associated with a user
+    """
+    try:
+        if role == "professor":
+            # First verify the professor exists
+            professor = await mongodb.db.professors.find_one({"username": username})
+            
+            if not professor:
+                raise HTTPException(status_code=404, detail=f"Professor with username {username} not found")
+
+            class_data = await mongodb.db["classes"].find_one({
+                "class_id": class_id,
+                "prof_id": professor.get("prof_id")
+            })
+                
+        elif role == "student":
+            # First verify the student exists
+            student = await mongodb.db.students.find_one({"username": username})
+            
+            if not student:
+                raise HTTPException(status_code=404, detail=f"Student with username {username} not found")
+
+            class_data = await mongodb.db["classes"].find_one({
+                "class_id": class_id,
+                "students": {"$in": [student.get("student_id")]}
+            })
+            
+        else:
+            raise HTTPException(status_code=400, detail="Invalid role. Must be 'professor' or 'student'.")
+            
+        if not class_data:
+            raise HTTPException(
+                status_code=404, 
+                detail=f"Class with ID {class_id} not found or does not belong to {username}"
+            )
+        
+        material_ids = class_data.get("materials", [])
+        
+        if not material_ids:
+            return []
+        
+        # Define projection to return only the required fields
+        projection = {
+            "_id": 0,          # Exclude MongoDB's default _id field
+            "material_id": 1,
+            "original_name": 1,
+            "s3_path": 1,
+        }
+        
+        materials_cursor = mongodb.db["materials"].find({"material_id": {"$in": material_ids}}, projection)
+        materials = await materials_cursor.to_list(None)
+        
+        if not materials:
+            return []
+            
+        return materials
+        
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error retrieving students: {str(e)}")
 
 # ADMIN endpoints
 

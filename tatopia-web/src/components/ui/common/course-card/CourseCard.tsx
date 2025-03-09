@@ -1,7 +1,7 @@
 import React from "react";
 import styles from "./CourseCard.module.css";
 import Image from "next/image";
-import { CardColors } from "../styles/templates";
+import { CardColors } from "../../styles/templates";
 
 // Use absolute paths since `public` is at the root level
 const HumanIcon = "/icons/human-icon.svg";
