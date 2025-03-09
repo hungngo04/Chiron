@@ -27,6 +27,7 @@ const MaterialList = () => {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [userUsername, setUserUsername] = useState<string | null>(null);
+  const [userRole, setUserRole] = useState("");
 
   // Fetch user information
   const fetchUserInfo = async () => {
@@ -54,8 +55,10 @@ const MaterialList = () => {
         setLoading(false);
         return;
       }
+      console.log(userData);
 
       setUserUsername(userData.username);
+      setUserRole(userData.role);
 
       try {
         let response;
@@ -70,6 +73,7 @@ const MaterialList = () => {
             `${apiUrl}/mongo_db/compound/class_list/prof/${userData.username}`,
             { method: "GET", credentials: "include" }
           );
+          console.log("fetching prof");
         } else {
           throw new Error("Invalid user role");
         }
@@ -97,10 +101,21 @@ const MaterialList = () => {
     try {
       if (!userUsername) return;
 
-      const response = await fetch(
-        `${apiUrl}/mongo_db/compound/material_list/student/${userUsername}/${classInfo.class_id}`,
-        { method: "GET", credentials: "include" }
-      );
+      let response;
+
+      if (userRole == "student") {
+        response = await fetch(
+          `${apiUrl}/mongo_db/compound/material_list/student/${userUsername}/${classInfo.class_id}`,
+          { method: "GET", credentials: "include" }
+        );
+      } else if (userRole == "professor") {
+        response = await fetch(
+          `${apiUrl}/mongo_db/compound/material_list/professor/${userUsername}/${classInfo.class_id}`,
+          { method: "GET", credentials: "include" }
+        );
+      } else {
+        throw new Error("Invalid user role");
+      }
 
       if (!response.ok) throw new Error("Failed to fetch materials");
 
