@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useCallback, memo } from "react";
+import React, { useRef, useCallback } from "react";
 import { Analytics } from "@vercel/analytics/react";
 import Navigation from "./components/Navigation";
 import { MainContent } from "./components/MainContent";
@@ -19,26 +19,13 @@ export const HomePage = () => {
     }
   }, []);
 
-  const BackgroundVideo = memo(() => (
-    <video id="background-video" autoPlay muted loop playsInline preload="auto">
-      <source src="/videos/background.mp4" type="video/mp4" />
-      Your browser does not support the video tag.
-    </video>
-  ));
-
-  BackgroundVideo.displayName = "BackgroundVideo";
-
   return (
     <div className="homepage-container">
-      <div id="background-video">
-        <BackgroundVideo />
-      </div>
       <div className="nav-bar">
         <Navigation />
       </div>
 
       <div className="content-container">
-        {/* Pass the scroll function as a prop */}
         <MainContent scrollToViewSection={scrollToStepOne} />
       </div>
 
@@ -47,7 +34,10 @@ export const HomePage = () => {
       </div>
 
       <div className="section-title-container">
-        <SectionTitle title="Chiron offers" />
+        <SectionTitle 
+          title="Chiron offers" 
+          subtitle="Powerful features designed specifically for educational environments"
+        />
       </div>
 
       <div className="feat-container">
@@ -59,12 +49,16 @@ export const HomePage = () => {
       </div>
 
       <div className="section-title-container">
-        <SectionTitle title="Simple Steps to Get Started" />
+        <SectionTitle 
+          title="Simple Steps to Get Started" 
+          subtitle="Setting up your AI teaching assistant is easier than you think"
+        />
       </div>
 
       <div className="step-by-step">
         <StepByStep stepOneRef={stepOneRef} />
       </div>
+      
       <Analytics />
     </div>
   );

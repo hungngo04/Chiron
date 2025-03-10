@@ -1,62 +1,159 @@
-.features-container {
+/* Features.css - Modern Vector Design */
+.features-section {
+  width: 100%;
   display: flex;
   justify-content: center;
+  padding: 40px 20px 80px;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 30px;
-  padding: 40px 20px;
-  flex-wrap: wrap;
+  width: 100%;
   max-width: 1200px;
-  margin-top: -2rem;
-  margin-bottom: 5rem;
 }
 
 .feature-card {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--card-bg);
+  border-radius: 16px;
   padding: 30px;
-  border-radius: 12px;
-  text-align: center;
-  color: white;
-  width: 250px;
-  transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
-  box-shadow: 0 4px 10px rgba(255, 255, 255, 0.1);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+  z-index: 1;
 }
 
 .feature-card:hover {
   transform: translateY(-10px);
-  box-shadow: 0 10px 20px rgba(255, 255, 255, 0.3);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  border-color: rgba(168, 85, 247, 0.3);
 }
 
-.feature-icon {
-  width: 50px;
-  height: 50px;
-  margin-bottom: 10px;
-  color: #a855f7;
-  transition: color 0.3s ease-in-out;
+.feature-icon-wrapper {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
 }
 
-.feature-card:hover .feature-icon {
-  color: #7c3aed;
+.feature-icon-wrapper svg {
+  width: 30px;
+  height: 30px;
+  color: var(--primary);
+  z-index: 1;
+  transition: all 0.3s ease;
+}
+
+.feature-card:hover .feature-icon-wrapper svg {
+  color: white;
+  transform: scale(1.1);
+}
+
+.feature-icon-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(99, 102, 241, 0.1);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.feature-card:hover .feature-icon-bg {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  transform: scale(1.1) rotate(10deg);
 }
 
 .feature-title {
   font-size: 1.5rem;
   font-weight: 700;
-  margin-bottom: 10px;
-  text-shadow: 0px 0px 10px rgba(255, 255, 255, 0.2);
+  margin-bottom: 15px;
+  color: var(--text-primary);
+  position: relative;
+  transition: all 0.3s ease;
+}
+
+.feature-card:hover .feature-title {
+  transform: translateX(5px);
 }
 
 .feature-description {
   font-size: 1rem;
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--text-secondary);
+  line-height: 1.6;
+  transition: all 0.3s ease;
 }
 
+.feature-card:hover .feature-description {
+  color: var(--text-primary);
+}
 
-@keyframes glow {
-  0% {
-    color: #a29bfe;
+/* Vector decorations */
+.feature-card-decoration {
+  position: absolute;
+  bottom: -30px;
+  right: -30px;
+  width: 150px;
+  height: 150px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(168, 85, 247, 0.1));
+  border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+  opacity: 0.5;
+  z-index: -1;
+  transition: all 0.5s ease;
+}
+
+.feature-card:hover .feature-card-decoration {
+  transform: scale(1.2) rotate(10deg);
+  opacity: 0.8;
+}
+
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  left: -5px;
+  right: -5px;
+  height: 5px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  opacity: 0;
+  transition: all 0.3s ease;
+  border-radius: 5px 5px 0 0;
+}
+
+.feature-card:hover::before {
+  opacity: 1;
+  top: 0;
+}
+
+/* Media Queries */
+@media (max-width: 768px) {
+  .features-section {
+    padding: 30px 20px 60px;
   }
-  100% {
-    color: #ff79c6;
+  
+  .features-grid {
+    grid-template-columns: 1fr;
+    max-width: 500px;
+  }
+}
+
+@media (max-width: 480px) {
+  .feature-card {
+    padding: 25px;
+  }
+  
+  .feature-title {
+    font-size: 1.25rem;
+  }
+  
+  .feature-description {
+    font-size: 0.9rem;
   }
 }

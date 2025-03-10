@@ -3,24 +3,27 @@ import "./styles/StepByStep.css";
 
 const steps = [
   {
-    title: "Step 1",
-    description: "Professor uploads class materials",
+    number: "01",
+    title: "Upload Materials",
+    description: "Professor uploads class materials to create a knowledge base",
     video_src: "/videos/Upload Knowledge Demo Video - Step 1.mp4",
   },
   {
-    title: "Step 2",
-    description: "Professor creates expert TA with specific abilities",
+    number: "02",
+    title: "Create Expert TA",
+    description: "Professor designs a teaching assistant with specific abilities",
     video_src: "/videos/Create expert agents - Step 2.mp4",
   },
   {
-    title: "Step 3",
-    description: "The professor assigns created TAs to share it with students",
+    number: "03",
+    title: "Share with Students",
+    description: "The professor assigns the created TAs to share with students",
     video_src: "/videos/Select added agents - Step 3.mp4",
   },
   {
-    title: "Step 4",
-    description:
-      "The student asks a question, and—bam!—an answer with highlighted sources magically appears!",
+    number: "04",
+    title: "Instant Assistance",
+    description: "Students ask questions and receive answers with highlighted sources",
     video_src: "/videos/Step 4.mp4",
   },
 ];
@@ -44,7 +47,7 @@ export const StepByStep: React.FC<StepByStepProps> = ({ stepOneRef }) => {
           }
         });
       },
-      { threshold: 0.8 }
+      { threshold: 0.5 }
     );
 
     videoRefs.current.forEach((video) => {
@@ -59,26 +62,37 @@ export const StepByStep: React.FC<StepByStepProps> = ({ stepOneRef }) => {
   }, []);
 
   return (
-    <div className="features-container-step">
+    <div className="steps-section" id="how-it-works">
       {steps.map((step, index) => (
         <div
           key={index}
-          className="feature-card-step"
+          className={`step-item ${index % 2 === 0 ? 'step-left' : 'step-right'}`}
           ref={index === 0 ? stepOneRef : undefined}
         >
-          <h3 className="feature-title-step">{step.title}</h3>
-          <p className="feature-description-step">{step.description}</p>
-          <div className="video-step">
-            <video
-              ref={(el) => {
-                videoRefs.current[index] = el;
-              }}
-              src={step.video_src}
-              loop
-              muted
-              playsInline
-            />
+          <div className="step-content">
+            <div className="step-number">{step.number}</div>
+            <h3 className="step-title">{step.title}</h3>
+            <p className="step-description">{step.description}</p>
           </div>
+          
+          <div className="step-media">
+            <div className="step-video-wrapper">
+              <video
+                ref={(el) => {
+                  videoRefs.current[index] = el;
+                }}
+                className="step-video"
+                src={step.video_src}
+                loop
+                muted
+                playsInline
+              />
+            </div>
+          </div>
+          
+          {index < steps.length - 1 && (
+            <div className="step-connector"></div>
+          )}
         </div>
       ))}
     </div>
