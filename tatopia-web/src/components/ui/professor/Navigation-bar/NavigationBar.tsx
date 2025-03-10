@@ -70,7 +70,7 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
           path: "/professor/upload-material",
         },
         { name: "AI Summary", icon: <FileText size={20} />, path: "/professor/ai-summary" },
-        { name: "Materials", icon: <Files size={20}/>, path: "/student/materials" },
+        { name: "Materials", icon: <Files size={20}/>, path: "/professor/materials" },
       ],
     },
     {

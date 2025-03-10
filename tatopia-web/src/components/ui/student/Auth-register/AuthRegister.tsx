@@ -51,12 +51,11 @@ const AuthRegister: React.FC = () => {
       setLoading(false);
     }
   };
-  
 
   return (
     <div className={styles.authContainer}>
       <div className={styles.authBox}>
-        <h2>Register as Student</h2>
+        <h2>Register for a demo!</h2>
 
         {/* Registration Form */}
         <form onSubmit={handleRegister} className={styles.registerForm}>

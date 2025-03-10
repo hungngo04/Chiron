@@ -1,6 +1,7 @@
 import React from "react";
 import "./styles/MainContent.css";
 import { ArrowRight, Sparkles } from "lucide-react";
+import Link from "next/link";
 
 interface MainContentProps {
   scrollToViewSection: () => void;
@@ -33,10 +34,12 @@ export const MainContent: React.FC<MainContentProps> = ({
         </p>
         
         <div className="hero-buttons">
-          <button onClick={scrollToViewSection} className="hero-btn primary">
-            Get Started
-            <ArrowRight size={18} className="btn-icon" />
-          </button>
+          <Link href="">
+            <button className="hero-btn primary">
+              Setup a free demo
+              <ArrowRight size={18} className="btn-icon" />
+            </button>
+          </Link>
           
           <a href="mailto:chiron.ai.ta@gmail.com" className="hero-btn secondary">
             Contact Us
