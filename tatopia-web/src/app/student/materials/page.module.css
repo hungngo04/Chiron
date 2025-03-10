@@ -1,41 +1,39 @@
-/* PAGE LAYOUT / NAVIGATION -------------------------------------- */
-
+/* Page container taking full viewport width/height */
 .container {
-    display: flex;
-    min-height: 100vh;
-    width: 100%;
-    height: 100%;
-    background-color: #f0f0f0; /* Page background */
-    font-family: 'Arial', sans-serif;
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #f0f0f0;
+  font-family: "Arial", sans-serif;
+}
+
+/* Content area with dynamic resizing */
+.content {
+  padding: 30px;
+  transition: margin-left 0.3s ease, width 0.3s ease;
+  box-sizing: border-box;
+}
+
+/* When the navbar is open, adjust margin and width */
+.sidebarOpen {
+  margin-left: 250px; /* width of the open navbar */
+  width: calc(100vw - 250px);
+}
+
+/* When the navbar is closed, adjust accordingly */
+.sidebarClosed {
+  margin-left: 60px; /* width of the collapsed navbar */
+  width: calc(100vw - 60px);
+}
+
+/* Responsive design adjustments if needed */
+@media screen and (max-width: 768px) {
+  .container {
+    flex-direction: column;
   }
-  
   .content {
-    flex: 1;
-    width: 100%;
-    padding: 30px;
-    transition: margin-left 0.3s ease;
+    margin-left: 0;
+    width: 100vw;
   }
-  
-  /* Expand/Collapse offsets (sidebar toggling) */
-  .sidebarOpen {
-    margin-left: 250px; /* Match your sidebar width */
-  }
-  
-  .sidebarClosed {
-    margin-left: 60px; /* Collapsed sidebar width */
-  }
-  
-  /* Page Title */
-  .title {
-    font-size: 28px;
-    font-weight: 600;
-    color: #333;
-    text-align: center;
-  }
-  
-  .note {
-    text-align: center;
-    margin-bottom: 1rem;
-  }
-  
-  
+}

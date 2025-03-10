@@ -43,7 +43,8 @@
 
 /* Main Content */
 .mainContent {
-  width: 75%;
+  flex: 1;
+  min-width: 0; /* Allows shrinking */
   padding: 20px;
   background: #f7f9fc;
 }
@@ -182,6 +183,8 @@
   padding: 20px;
   background: #ffffff;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   height: 80vh;
   border-radius: 12px;
   border: 1px solid #e5e7eb;
@@ -189,14 +192,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* overflow: hidden; */
 }
 
 /* PDF Viewer Header */
 .pdfViewerContainer h2 {
   display: block;
   text-overflow: ellipsis;
-  overflow: hidden;
   white-space: nowrap;
   max-width: 90%;
   text-align: center;
@@ -204,9 +205,10 @@
 
 /* PDF Viewer Frame */
 .pdfViewer {
+  margin-top: 1rem;
   flex-grow: 1;
   width: 100%;
   height: fit-content;
-  overflow-y: auto;
+  overflow-y: hidden;
   border: none;
 }
