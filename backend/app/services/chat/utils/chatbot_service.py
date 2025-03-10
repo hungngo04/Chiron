@@ -139,6 +139,8 @@ class ChatService:
         thread_id = request.thread_id
         class_id = request.class_id
         qdrant_collection_name = request.qdrant_collection_name
+        topK = request.topK
+        isInternetSearch = request.isInternetSearch
 
         if not user_message:
             logger.error("User message is empty")
@@ -150,7 +152,9 @@ class ChatService:
                     "student_id": "placeholder_student_id",
                     "qdrant_collection_name": qdrant_collection_name,
                     "thread_id": thread_id,
-                    "class_id": class_id
+                    "class_id": class_id,
+                    "top_k": topK,
+                    "isInternetSearch": isInternetSearch
                 }
             }
 

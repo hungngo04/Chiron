@@ -17,7 +17,7 @@ import { apiUrl } from "@/app/RootLayout";
 
 interface ChatBoxProps {
   messages: ChatMessage[];
-  onSendMessage: (message: string, selectedClass: string) => void;
+  onSendMessage: (message: string, selectedClass: string, topK: number, isInternetSearch: boolean) => void;
   onSourceClick: (sourceIndex: number, messageId: number) => void;
   onNewChat: () => void;
   threadId: string | null;
@@ -208,7 +208,7 @@ const ChatBox: React.FC<ChatBoxProps> = ({
       setInputMessage("");
       setIsWaiting(true);
       try {
-        await onSendMessage(inputMessage, selectedClass);
+        await onSendMessage(inputMessage, selectedClass, topK, isSearchEnabled);
       } catch {
         // console.error("Error sending message:", error);
       }
@@ -334,14 +334,15 @@ const ChatBox: React.FC<ChatBoxProps> = ({
       <div className="chatInputContainer">
         <div className="toolbar">
           {/* Internet Search Button */}
-          <button
+          {/* <button
             onClick={toggleSearch}
             className={`toolbarButton ${isSearchEnabled ? 'active' : ''}`}
             title="Enable Internet Search"
+            disabled={true}
           >
             <Globe size={10} />
             <span>Internet Search</span>
-          </button>
+          </button> */}
 
           {/* Top K Results Button with Dropdown */}
           <div className="dropdownContainer">

@@ -18,6 +18,8 @@ class ChatRequest(BaseModel):
     class_id: str
     message: str
     qdrant_collection_name: str
+    topK: int
+    isInternetSearch: bool
 
 class ChatResponse(BaseModel):
     response: str

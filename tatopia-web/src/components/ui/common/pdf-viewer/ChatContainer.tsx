@@ -5,7 +5,7 @@ import { ChatMessage } from "../../student/chat-with-docs/ChatTypes";
 
 interface ChatContainerProps {
   messages: ChatMessage[];
-  onSendMessage: (message: string, selectedClass: string) => void;
+  onSendMessage: (message: string, selectedClass: string, topK: number, isInternetSearch: boolean) => void;
   onSourceClick: (sourceIndex: number, messageId: number) => void;
   onNewChat: () => void;
   threadId: string | null;

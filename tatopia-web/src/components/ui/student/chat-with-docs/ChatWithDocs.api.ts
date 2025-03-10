@@ -5,7 +5,9 @@ export async function sendChatMessage(
   message: string,
   thread_id: string,
   class_id: string,
-  qdrant_collection_name: string
+  qdrant_collection_name: string,
+  topK: number,
+  isInternetSearch: boolean
 ): Promise<ChatResponse> {
   const response = await fetch(`${apiUrl}/chat/`, {
     method: "POST",
@@ -15,7 +17,9 @@ export async function sendChatMessage(
       class_id: class_id,
       thread_id: thread_id,
       message,
-      qdrant_collection_name
+      qdrant_collection_name,
+      topK,
+      isInternetSearch
     }),
   });
 

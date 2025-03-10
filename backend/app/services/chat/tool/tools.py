@@ -37,6 +37,7 @@ async def similarity_search_tool(query: str, runnable_config: RunnableConfig) ->
         )
 
         qdrant_collection_name = runnable_config["metadata"]["qdrant_collection_name"]
+        top_k = runnable_config["metadata"]["top_k"]
 
         qdclient = QDClient("https://14c45e7d-8915-4ddf-9c53-a5505ed60ba9.europe-west3-0.gcp.cloud.qdrant.io", APIKeySettings().qdrant_api)
         vector_store = QdrantVectorStore(
@@ -46,7 +47,7 @@ async def similarity_search_tool(query: str, runnable_config: RunnableConfig) ->
             retrieval_mode=RetrievalMode.DENSE,
         )
         
-        docs_with_scores = vector_store.similarity_search_with_score(query, k=15, score_threshold=0.55)
+        docs_with_scores = vector_store.similarity_search_with_score(query, k=top_k, score_threshold=0.55)
 
         logging.info("Similarity search completed.")
 

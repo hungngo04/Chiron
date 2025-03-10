@@ -123,7 +123,7 @@ export const useChatState = () => {
    * Sends a message to the AI/chat backend.
    */
   const handleSendMessage = useCallback(
-    async (message: string, selectedClass: string) => {
+    async (message: string, selectedClass: string, topK: number, isInternetSearch: boolean ) => {
       if (!chatThreadId) return;
       if (!message.trim()) {
         // ignore empty messages
@@ -151,7 +151,9 @@ export const useChatState = () => {
           message,
           chatThreadId,
           selectedClass,
-          qdrant_collection_name
+          qdrant_collection_name,
+          topK,
+          isInternetSearch
         );
 
         // 3. If we have an AI response, update local state
