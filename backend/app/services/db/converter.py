@@ -99,7 +99,7 @@ def convert_to_pdf(file_name: str, input_path: str, extension: str, storage_fold
     Returns the local path of the converted PDF.
     """
     os.makedirs(storage_folder, exist_ok=True)
-    output_filename = f"{file_name}.pdf"
+    output_filename = f"{file_name}"
     output_path = os.path.join(storage_folder, output_filename)
 
     try:

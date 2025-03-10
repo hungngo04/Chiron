@@ -12,6 +12,7 @@ async def get_pdf(file_name: str):
     file_path = f"temp/local_storage/{file_name}"
     
     if not os.path.exists(file_path):
+        
         raise HTTPException(status_code=404, detail="File not found")
     
     # Return the PDF as a FileResponse
