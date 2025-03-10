@@ -46,7 +46,7 @@ async def object_upload_material_to_object_storage(
         # Step 4: Convert to PDF if needed
         if file_extension.lower() == "pdf":
             logger.info(f"File {file_name} is already a PDF. Skipping conversion.")
-            output_filename = f"{file_name}_{uuid.uuid4()}.pdf"
+            output_filename = f"{file_name}.pdf"
             pdf_dir = os.path.join(os.getcwd(), "temp/local_storage/")
             os.makedirs(pdf_dir, exist_ok=True)
             pdf_path = os.path.join(pdf_dir, output_filename)
