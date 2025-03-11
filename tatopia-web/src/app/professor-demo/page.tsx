@@ -2,7 +2,6 @@
 
 import React, { useRef, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowLeft, CheckCircle, BookOpen, Clock, BrainCircuit } from "lucide-react";
 import styles from "./page.module.css";
 
@@ -157,7 +156,7 @@ export default function ProfessorDemo() {
             <div className={styles.stepNumber}>01</div>
             <div className={styles.stepContent}>
               <h3>Upload Materials</h3>
-              <p>Import your lecture notes, syllabus, and course resources to create your TA's knowledge base.</p>
+              <p>Import your lecture notes, syllabus, and course resources to create your TA&apos;s knowledge base.</p>
               <div className={styles.stepMedia}>
                 <img 
                   className={styles.stepVideo}
@@ -248,8 +247,8 @@ export default function ProfessorDemo() {
           Join us to provide better support for your students
         </p>
         <div className={styles.ctaButtons}>
-          <a href="https://forms.gle/8CgER1gU6wPzrn4JA" className={styles.primaryBtn}>Request a Demo</a>
-          <a href="/" className={styles.secondaryBtn}>Learn More</a>
+          <Link href="https://forms.gle/8CgER1gU6wPzrn4JA" className={styles.primaryBtn}>Request a Demo</Link>
+          <Link href="/" className={styles.secondaryBtn}>Learn More</Link>
         </div>
       </section>
     </div>

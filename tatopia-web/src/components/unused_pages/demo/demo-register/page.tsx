@@ -1,6 +1,6 @@
 "use client";
 
-import React, { memo } from "react";
+import React from "react";
 import Navigation from "@/components/ui/common/landing-page/components/Navigation";
 import AuthRegister from "@/components/ui/student/Auth-register/AuthRegister";
 import styles from "./page.module.css";

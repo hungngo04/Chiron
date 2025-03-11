@@ -161,7 +161,7 @@ const MinimalPDFToolbar: React.FC<MinimalPDFToolbarProps> = ({
   // Hover and active states for buttons
   const [hoveredButton, setHoveredButton] = useState<string | null>(null);
   const [activeButton, setActiveButton] = useState<string | null>(null);
-  const [inputFocused, setInputFocused] = useState(false);
+  // const [inputFocused, setInputFocused] = useState(false);
 
   const getButtonStyle = (buttonId: string, isDisabled: boolean = false) => {
     return {
@@ -259,8 +259,8 @@ const MinimalPDFToolbar: React.FC<MinimalPDFToolbarProps> = ({
                 type="text"
                 value={props.currentPage}
                 onChange={(e) => props.onPageChange(e.target.value)}
-                onFocus={() => setInputFocused(true)}
-                onBlur={() => setInputFocused(false)}
+                // onFocus={() => setInputFocused(true)}
+                // onBlur={() => setInputFocused(false)}
               />
             )}
           </CurrentPageInputSlot>

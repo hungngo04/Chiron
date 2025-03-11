@@ -7,9 +7,7 @@ interface MainContentProps {
   scrollToViewSection: () => void;
 }
 
-export const MainContent: React.FC<MainContentProps> = ({
-  scrollToViewSection,
-}) => {
+export const MainContent: React.FC<MainContentProps> = ({}) => {
   return (
     <div className="main-content">
       {/* Vector shapes as background design elements */}
@@ -30,7 +28,7 @@ export const MainContent: React.FC<MainContentProps> = ({
         
         <p className="hero-description">
           Build intelligent teaching assistants your students can talk to anytime, 
-          even at 3 AM when you're fast asleep.
+          even at 3 AM when you&apos;re fast asleep.
         </p>
         
         <div className="hero-buttons">

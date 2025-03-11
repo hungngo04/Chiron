@@ -1,9 +1,8 @@
 "use client";
 
-import React, { useRef, useEffect } from "react";
+import React from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { ArrowLeft, CheckCircle, BookOpen, Clock, Lightbulb, Users, BarChart } from "lucide-react";
+import { ArrowLeft, BookOpen, Clock, Lightbulb, BarChart } from "lucide-react";
 import styles from "./page.module.css";
 
 export default function StudentDemo() {
@@ -154,8 +153,8 @@ export default function StudentDemo() {
           Join us to provide better support for your students
         </p>
         <div className={styles.ctaButtons}>
-          <a href="https://forms.gle/8CgER1gU6wPzrn4JA" className={styles.primaryBtn}>Request a Demo</a>
-          <a href="/" className={styles.secondaryBtn}>Learn More</a>
+          <Link href="https://forms.gle/8CgER1gU6wPzrn4JA" className={styles.primaryBtn}>Request a Demo</Link>
+          <Link href="/" className={styles.secondaryBtn}>Learn More</Link>
         </div>
       </section>
     </div>
