@@ -26,18 +26,8 @@ async def get_pdf(username:str, class_name: str, file_name: str):
         
         try:
             # Check if the file exists in S3
-            print(f"Attempting to fetch S3 object: {s3_key}")
-            response = s3_client.list_objects_v2(Bucket=BUCKET_NAME, Prefix=f"/{username}/")
-            for obj in response.get("Contents", []):
-                print(obj["Key"])
-            response = s3_client.head_object(Bucket=BUCKET_NAME, Key=s3_key)
-            file_size = response["ContentLength"]
-            logger.info(f"File found in S3. Size: {file_size} bytes")
-
-            if file_size == 0:
-                logger.error(f"File {file_name} in S3 is empty.")
-                raise HTTPException(status_code=500, detail="File in S3 is empty.")
-            
+            logger.info(f"Attempting to fetch S3 object: {s3_key}")
+        
             with open(file_path, "wb") as f:
                 s3_client.download_fileobj(BUCKET_NAME, s3_key, f)
             
