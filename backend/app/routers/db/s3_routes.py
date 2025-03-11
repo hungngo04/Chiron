@@ -46,8 +46,8 @@ async def object_upload_material_to_object_storage(
         # Step 4: Convert to PDF if needed
         if file_extension.lower() == "pdf":
             logger.info(f"File {file_name} is already a PDF. Skipping conversion.")
-            output_filename = f"{file_name}.pdf"
-            pdf_dir = os.path.join(os.getcwd(), "temp/local_storage/")
+            output_filename = f"{file_name}"
+            pdf_dir = os.path.join(os.getcwd(), f"temp/local_storage/{folder}")
             os.makedirs(pdf_dir, exist_ok=True)
             pdf_path = os.path.join(pdf_dir, output_filename)
             # Since the file stream is already consumed, we read from the saved file
@@ -55,10 +55,10 @@ async def object_upload_material_to_object_storage(
                 with open(pdf_path, "wb") as out_buffer:
                     shutil.copyfileobj(in_buffer, out_buffer)
                     
-            pdf_path = os.path.join("temp/local_storage/", output_filename)
+            pdf_path = os.path.join(f"temp/local_storage/{folder}", output_filename)
           
         else:
-            pdf_path = convert_to_pdf(file_name, input_path, file_extension)
+            pdf_path = convert_to_pdf(file_name, input_path, file_extension, f"temp/local_storage/{folder}")
 
         # Step 5: Ensure the file exists before uploading
         if not os.path.exists(pdf_path):
@@ -66,7 +66,8 @@ async def object_upload_material_to_object_storage(
             raise HTTPException(status_code=500, detail="PDF conversion failed. File missing.")
 
         # Step 6: Upload to Wasabi (S3-compatible storage)
-        s3_url = await upload_material_to_object_storage(pdf_path, folder=folder)
+        # TODO: Add bucket name when expanding to other schools
+        s3_msg = await upload_material_to_object_storage(file_path=pdf_path, folder=folder)
         
         # Step 7: Add to qdrant
         qdrant_request = AddPDFRequest(
@@ -80,7 +81,7 @@ async def object_upload_material_to_object_storage(
         # Step 8: Cleanup temporary files
         os.remove(input_path)
 
-        return UploadMaterialResponse(status="success", details={"s3_url": s3_url})
+        return UploadMaterialResponse(status="success", details={"s3_msg": s3_msg})
 
     except Exception as e:
         logger.error(f"Error uploading file: {e}")

@@ -28,6 +28,8 @@ const MaterialList = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [userUsername, setUserUsername] = useState<string | null>(null);
   const [userRole, setUserRole] = useState("");
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
 
   // Fetch user information
   const fetchUserInfo = async () => {
@@ -133,9 +135,35 @@ const MaterialList = () => {
   };
 
   // Handle material selection
-  const handleMaterialClick = (material: MaterialInfo) => {
+  const handleMaterialClick = async (material: MaterialInfo) => {
     setSelectedMaterial(material);
-    setPdfUrl(`${apiUrl}/file_loader/${material.material_id}`);
+    setPdfLoading(true);
+    setPdfError(null);
+    setPdfUrl(""); // Clear existing PDF URL
+
+    try {
+      const url = `${apiUrl}/file_loader/${material.s3_path}`;
+
+      // Check if the PDF is available before showing it
+      const response = await fetch(url, {
+        method: "GET",
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        throw new Error(`Failed to fetch PDF: ${response.status}`);
+      }
+
+      // PDF is available, set the URL
+      setPdfUrl(url);
+    } catch (error) {
+      console.error("Error fetching PDF:", error);
+      setPdfError(
+        error instanceof Error ? error.message : "Failed to load PDF"
+      );
+    } finally {
+      setPdfLoading(false);
+    }
   };
 
   const filteredClasses = classes.filter((c) =>
@@ -165,11 +193,10 @@ const MaterialList = () => {
             {filteredClasses.map((classInfo) => (
               <li
                 key={classInfo.class_id}
-                className={`${styles.classItem} ${
-                  selectedClass?.class_id === classInfo.class_id
+                className={`${styles.classItem} ${selectedClass?.class_id === classInfo.class_id
                     ? styles.active
                     : ""
-                }`}
+                  }`}
                 onClick={() => handleClassClick(classInfo)}
               >
                 {classInfo.class_name}
@@ -187,11 +214,10 @@ const MaterialList = () => {
                 materials.map((material) => (
                   <li
                     key={material.material_id}
-                    className={`${styles.materialItem} ${
-                      selectedMaterial?.material_id === material.material_id
+                    className={`${styles.materialItem} ${selectedMaterial?.material_id === material.material_id
                         ? styles.active
                         : ""
-                    }`}
+                      }`}
                     onClick={() => handleMaterialClick(material)}
                   >
                     <span className={styles.truncate}>
@@ -222,15 +248,23 @@ const MaterialList = () => {
               {selectedMaterial.original_name}
             </h2>
             <div className={styles.pdfViewer}>
-              <PDFViewer
-                fileUrl={pdfUrl}
-                documentName={selectedMaterial.original_name}
-                toolResultsContent={null}
-                highlightAreas={[]}
-                pageJumpNumber={1}
-                jumpTrigger={0}
-                onPageSizeChange={() => {}}
-              />
+              {pdfLoading ? (
+                <div className={styles.loading}>Loading PDF...</div>
+              ) : pdfError ? (
+                <div className={styles.error}>{pdfError}</div>
+              ) : pdfUrl ? (
+                <PDFViewer
+                  fileUrl={pdfUrl}
+                  documentName={selectedMaterial.original_name}
+                  toolResultsContent={null}
+                  highlightAreas={[]}
+                  pageJumpNumber={1}
+                  jumpTrigger={0}
+                  onPageSizeChange={() => { }}
+                />
+              ) : (
+                <div>PDF not available</div>
+              )}
             </div>
           </div>
         )}

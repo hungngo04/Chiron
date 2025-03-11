@@ -26,8 +26,8 @@ const ProfessorMaterials = () => {
           isSidebarVisible ? styles.sidebarOpen : styles.sidebarClosed
         }`}
       >
-        <h1 className={styles.title}>Material List</h1>
-        <p className={styles.note}>This is a list of materials for each class. Click to view them!</p>
+        {/* <h1 className={styles.title}>Material List</h1>
+        <p className={styles.note}>This is a list of materials for each class. Click to view them!</p> */}
 
         {/* AI Summary Component */}
         <div className={styles.materialsContainer}>

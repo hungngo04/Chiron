@@ -1,13 +1,17 @@
 import { useState, useCallback, useRef } from "react";
-import { Bbox, ChatMessage } from "../components/ui/student/chat-with-docs/ChatTypes";
+import {
+  Bbox,
+  ChatMessage,
+} from "../components/ui/student/chat-with-docs/ChatTypes";
 import { extractPageBboxes } from "../components/ui/student/chat-with-docs/ChatWithDocs.helpers";
 import { apiUrl } from "@/app/RootLayout";
 
 export const usePdfState = () => {
   const [pageJumpNumber, setPageJumpNumber] = useState<number>(0);
   const [jumpTrigger, setJumpTrigger] = useState<number>(1);
-  const [originalFileName, setOriginalFileName] = useState<string>("Untitled Document");
-  
+  const [originalFileName, setOriginalFileName] =
+    useState<string>("Untitled Document");
+
   // Track highlight areas for the PDF
   const [highlightAreas, setHighlightAreas] = useState<
     Array<{
@@ -24,10 +28,12 @@ export const usePdfState = () => {
     width: 720,
     height: 540,
   });
-  
+
   const [pdfUrl, setPdfUrl] = useState<string>("");
-  
-  const initialPdfSizeRef = useRef<{ width: number, height: number } | null>(null);  
+
+  const initialPdfSizeRef = useRef<{ width: number; height: number } | null>(
+    null
+  );
 
   /**
    * Convert absolute PDF bounding box coordinates to
@@ -52,7 +58,7 @@ export const usePdfState = () => {
   const handleSourceClick = useCallback(
     (sourceIndex: number, messageId: number, messages: ChatMessage[]) => {
       // Find the message that contains this source
-      const message = messages.find(msg => msg.id === messageId);
+      const message = messages.find((msg) => msg.id === messageId);
 
       if (!message) return;
 
@@ -60,13 +66,21 @@ export const usePdfState = () => {
       if (!message.toolResults) return;
 
       // Make sure there's at least one array of tool results
-      if (!Array.isArray(message.toolResults) || message.toolResults.length === 0) return;
+      if (
+        !Array.isArray(message.toolResults) ||
+        message.toolResults.length === 0
+      )
+        return;
 
       // Get the first array of tool results
       const toolResultsArray = message.toolResults[0];
 
       // Make sure the source index is valid
-      if (!Array.isArray(toolResultsArray) || sourceIndex > toolResultsArray.length) return;
+      if (
+        !Array.isArray(toolResultsArray) ||
+        sourceIndex > toolResultsArray.length
+      )
+        return;
 
       // Get the specific tool result for this source
       const toolResult = toolResultsArray[sourceIndex - 1]; // Subtract 1 because source indices start at 1
@@ -82,8 +96,9 @@ export const usePdfState = () => {
 
         if (sourceDocPath) {
           // Process the path to remove "temp/local_storage/" prefix
-          const pathParts = sourceDocPath.split('/');
-          const fileName = pathParts.length > 2 ? pathParts.slice(2).join('/') : sourceDocPath;
+          const pathParts = sourceDocPath.split("/");
+          const fileName =
+            pathParts.length > 2 ? pathParts.slice(2).join("/") : sourceDocPath;
 
           setOriginalFileName(fileName);
 
@@ -96,11 +111,16 @@ export const usePdfState = () => {
           // Add a small delay to allow the PDF to load before highlighting
           setTimeout(() => {
             // Create highlight areas after PDF is loaded
-            const { width: pdfWidth, height: pdfHeight } = initialPdfSizeRef.current || pdfSize;
+            const { width: pdfWidth, height: pdfHeight } =
+              initialPdfSizeRef.current || pdfSize;
             const highlightAreasForSource = sourceBboxes.map((item) => {
               return {
-                ...convertHighlightAreaToPercentage(item.bbox, pdfWidth, pdfHeight),
-                pageIndex: item.page_number - 1
+                ...convertHighlightAreaToPercentage(
+                  item.bbox,
+                  pdfWidth,
+                  pdfHeight
+                ),
+                pageIndex: item.page_number - 1,
               };
             });
 
@@ -115,8 +135,12 @@ export const usePdfState = () => {
           const { width: pdfWidth, height: pdfHeight } = pdfSize;
           const highlightAreasForSource = sourceBboxes.map((item) => {
             return {
-              ...convertHighlightAreaToPercentage(item.bbox, pdfWidth, pdfHeight),
-              pageIndex: item.page_number - 1
+              ...convertHighlightAreaToPercentage(
+                item.bbox,
+                pdfWidth,
+                pdfHeight
+              ),
+              pageIndex: item.page_number - 1,
             };
           });
 
@@ -134,12 +158,15 @@ export const usePdfState = () => {
     [pdfSize]
   );
 
-  const handlePageSizeChange = useCallback((size: { width: number; height: number }) => {
-    if (!initialPdfSizeRef.current) {
-      initialPdfSizeRef.current = size;
-      setPdfSize(size);
-    }
-  }, []);
+  const handlePageSizeChange = useCallback(
+    (size: { width: number; height: number }) => {
+      if (!initialPdfSizeRef.current) {
+        initialPdfSizeRef.current = size;
+        setPdfSize(size);
+      }
+    },
+    []
+  );
 
   const resetPdfState = useCallback(() => {
     setPageJumpNumber(0);

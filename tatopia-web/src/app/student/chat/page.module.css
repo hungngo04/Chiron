@@ -5,6 +5,7 @@
   height: 100vh;
   overflow: hidden;
   gap: clamp(10px, 2vw, 20px);
+  background-color: #ffffff;
 }
 
 /* Navigation Bar (Sidebar) */

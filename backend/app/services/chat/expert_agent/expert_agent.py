@@ -70,6 +70,13 @@ class ExpertAgent(BaseAgent):
     async def handle(self, state: CustomMessageState, config: RunnableConfig) -> Command[Literal["supervisor"]]:
         logger.info(f"{self.agent_name} ..")
 
+        # Clean the metadata in the message history
+        if len(state["messages"]) > 1:
+            last_ai_message = state["messages"][-2]
+            print("\nLAST AI MESSAGE\n", last_ai_message)
+            if hasattr(last_ai_message, "content"):
+                state["messages"][-2] = {"role": "assistant", "content": last_ai_message.content}
+
         conversations = [SystemMessage(self.system_prompt)]
         conversations.extend(state["messages"])
 
@@ -118,6 +125,8 @@ class ExpertAgent(BaseAgent):
 
         conversations.append(HumanMessage(content="Now provide a final answer."))
 
+        print("\n=== Current convo:\n", conversations)
+
         final_response = await self._invoke_llm(conversations, is_tool_calls=False)
 
         # Use tool_results only if tool_messages exists and has elements
@@ -147,4 +156,3 @@ class ExpertAgent(BaseAgent):
             },
             goto=goto
         )
-    

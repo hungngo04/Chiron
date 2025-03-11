@@ -35,7 +35,6 @@ export async function middleware(req: NextRequest) {
   }
 
   try {
-
     // Verify JWT using `jose`
     const { payload } = await jwtVerify<UserPayload>(token, secretKey, {
       algorithms: ["HS256"],
@@ -43,18 +42,18 @@ export async function middleware(req: NextRequest) {
 
     // Ensure `payload.role` exists
     if (!payload.role) {
-      // return NextResponse.redirect(new URL("/login", req.url));
+      return NextResponse.redirect(new URL("/login", req.url));
     }
 
     const allowedRoles = roleProtectedRoutes[req.nextUrl.pathname];
 
     if (!allowedRoles.includes(payload.role)) {
-      // return NextResponse.redirect(new URL("/error/403", req.url));
+      return NextResponse.redirect(new URL("/login", req.url));
     }
 
     return NextResponse.next();
   } catch {
-    // return NextResponse.redirect(new URL("/login", req.url));
+    return NextResponse.redirect(new URL("/login", req.url));
   }
 }
 
@@ -73,6 +72,6 @@ export const config = {
     "/student/dashboard",
     "/student/chat",
     "/student/conversations",
-    "/student/materials"
+    "/student/materials",
   ],
 };
