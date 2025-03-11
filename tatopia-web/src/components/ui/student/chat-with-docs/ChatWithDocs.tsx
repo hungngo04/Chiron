@@ -34,12 +34,15 @@ const ChatWithDocs: React.FC = () => {
   };
 
   // Wrapper for handleSourceClick that passes the messages
-  const handleSourceClickWithMessages = (sourceIndex: number, messageId: number) => {
+  const handleSourceClickWithMessages = (
+    sourceIndex: number,
+    messageId: number
+  ) => {
     handleSourceClick(sourceIndex, messageId, messages);
   };
 
   return (
-    <div className={`${styles.container} ${!pdfUrl ? styles.noPdf : ''}`}>
+    <div className={`${styles.container} ${!pdfUrl ? styles.noPdf : ""}`}>
       {errorMessage && <div className={styles.error}>{errorMessage}</div>}
 
       {pdfUrl && (
@@ -53,9 +56,7 @@ const ChatWithDocs: React.FC = () => {
         />
       )}
 
-      {pdfUrl && (
-        <div className={styles.divider}></div>
-      )}
+      {pdfUrl && <div className={styles.divider}></div>}
 
       <ChatContainer
         messages={messages}

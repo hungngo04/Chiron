@@ -106,8 +106,7 @@ const UploadMaterial = () => {
         if (classesData.length > 0) {
           setSelectedClass(classesData[0]); // Set the first class as selected
         }
-      } catch {
-      }
+      } catch {}
     };
 
     loadClasses();
@@ -140,28 +139,25 @@ const UploadMaterial = () => {
         if (!username) throw new Error("Invalid user data: missing username.");
 
         const uuid = crypto.randomUUID();
-        const materialId = `${fileItem.name}_${uuid}`;
+        const materialId = `${fileItem.name}_${uuid}.pdf`;
 
         // Upload metadata to MongoDB
         const formDataMongo = {
           material_id: `${materialId}`,
           original_name: `${fileItem.name}`,
           qdrant_collection_name: `${username}`,
-          s3_path: `${username}/${selectedClass?.class_name}`,
+          s3_path: `${username}/${selectedClass?.class_name}/${materialId}`,
         };
 
-        const responseMongo = await fetch(
-          `${apiUrl}/mongo_db/materials/`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(formDataMongo),
-            credentials: "include",
-          }
-        );
+        const responseMongo = await fetch(`${apiUrl}/mongo_db/materials/`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formDataMongo),
+          credentials: "include",
+        });
 
         if (!responseMongo.ok)
-          throw new Error(`Failed to upload ${fileItem.name} metadata.`);        
+          throw new Error(`Failed to upload ${fileItem.name} metadata.`);
 
         // Update materials in classes collection in MongoDB
         const updateClassResponse = await fetch(
@@ -196,10 +192,7 @@ const UploadMaterial = () => {
 
         if (!responseS3.ok)
           throw new Error(`Failed to upload ${fileItem.name} to S3.`);
-        
-
-      } catch {
-      }
+      } catch {}
 
       setTimeout(uploadNextFile, 1000);
     };

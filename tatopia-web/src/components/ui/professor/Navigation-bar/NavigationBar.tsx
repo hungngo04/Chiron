@@ -6,7 +6,7 @@ import "./NavigationBar.css";
 import { apiUrl } from "@/app/RootLayout";
 
 // Import Lucide icons
-import { 
+import {
   Home,
   BookOpen,
   FileText,
@@ -17,7 +17,7 @@ import {
   ChevronRight,
   Menu,
   LayoutDashboard,
-  Files
+  Files,
 } from "lucide-react";
 
 interface NavigationBarProps {
@@ -63,20 +63,36 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
     {
       title: "ACADEMIC",
       items: [
-        { name: "Dashboard", icon: <Home size={20} />, path: "/professor/dashboard" },
+        {
+          name: "Dashboard",
+          icon: <Home size={20} />,
+          path: "/professor/dashboard",
+        },
         {
           name: "Upload Material",
           icon: <BookOpen size={20} />,
           path: "/professor/upload-material",
         },
-        { name: "AI Summary", icon: <FileText size={20} />, path: "/professor/ai-summary" },
-        { name: "Materials", icon: <Files size={20}/>, path: "/professor/materials" },
+        {
+          name: "AI Summary",
+          icon: <FileText size={20} />,
+          path: "/professor/ai-summary",
+        },
+        {
+          name: "Materials",
+          icon: <Files size={20} />,
+          path: "/professor/materials",
+        },
       ],
     },
     {
       title: "CLASS MANAGEMENT",
       items: [
-        { name: "Manage", icon: <LayoutDashboard size={20} />, path: "/professor/class-management" },
+        {
+          name: "Manage",
+          icon: <LayoutDashboard size={20} />,
+          path: "/professor/class-management",
+        },
       ],
     },
     {
@@ -87,17 +103,23 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
           icon: <Settings size={20} />,
           path: "/professor/settings",
         },
-        { name: "Logout", icon: <LogOut size={20} />, path: "/", action: handleLogout },
+        {
+          name: "Logout",
+          icon: <LogOut size={20} />,
+          path: "/",
+          action: handleLogout,
+        },
       ],
     },
     {
       title: "Bugs & Features Feedback",
       items: [
-        { 
-          name: "Give us feedback", 
-          icon: <MessageSquare size={20} />, 
-          path: "https://forms.gle/zk2v2THoRSrJDd5p8", 
-          action: () => window.open("https://forms.gle/zk2v2THoRSrJDd5p8", "_blank") 
+        {
+          name: "Give us feedback",
+          icon: <MessageSquare size={20} />,
+          path: "https://forms.gle/zk2v2THoRSrJDd5p8",
+          action: () =>
+            window.open("https://forms.gle/zk2v2THoRSrJDd5p8", "_blank"),
         },
       ],
     },
@@ -135,9 +157,7 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
                   }`}
                   onClick={() => handleNavigation(item)}
                 >
-                  <span className="nav-icon">
-                    {item.icon}
-                  </span>
+                  <span className="nav-icon">{item.icon}</span>
                   <span className="nav-text">{item.name}</span>
                 </li>
               ))}
@@ -147,7 +167,11 @@ const NavigationBar: React.FC<NavigationBarProps> = ({
         </ul>
       </nav>
       <button className="toggle-sidebar-btn" onClick={toggleSidebar}>
-        {isSidebarVisible ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}
+        {isSidebarVisible ? (
+          <ChevronLeft size={16} />
+        ) : (
+          <ChevronRight size={16} />
+        )}
       </button>
     </div>
   );

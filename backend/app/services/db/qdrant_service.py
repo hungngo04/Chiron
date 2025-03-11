@@ -40,7 +40,7 @@ async def qdrant_add_pdf_to_storage(request: AddPDFRequest) -> str:
         # Extract fields from the request
         embed_model = request.embed_model # embed_model = text-embedding-3-small
         collect_name = request.collect_name # collect_name = test_docs
-        file_path = request.file_path # file_path = root_path + /qdrant_storage
+        file_path = request.file_path # file_path = /temp/local_storage/{file_name}
         file_name = request.file_name
 
         # Initialize embeddings
