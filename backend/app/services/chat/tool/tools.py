@@ -58,7 +58,7 @@ async def similarity_search_tool(query: str, runnable_config: RunnableConfig) ->
 
         results = []
         for doc, score in docs_with_scores:
-            if score >= 0.6:
+            if score >= 0.45:
                 results.append({
                     "content": doc.page_content,
                     "metadata": doc.metadata
