@@ -113,7 +113,7 @@ export const usePdfState = () => {
     }
   }, [isPdfLoaded, pdfSize]);
 
-  const applyHighlights = useCallback((sourceBboxes, fileName = "") => {
+  const applyHighlights = useCallback((sourceBboxes: SourceBbox[], fileName = "") => {
     // If file name is provided and different from current, load that PDF
     if (fileName && fileName !== originalFileName) {
       setOriginalFileName(fileName);
