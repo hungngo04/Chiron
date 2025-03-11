@@ -47,7 +47,7 @@ async def object_upload_material_to_object_storage(
         if file_extension.lower() == "pdf":
             logger.info(f"File {file_name} is already a PDF. Skipping conversion.")
             output_filename = f"{file_name}"
-            pdf_dir = os.path.join(os.getcwd(), "temp/local_storage/")
+            pdf_dir = os.path.join(os.getcwd(), f"temp/local_storage/{folder}")
             os.makedirs(pdf_dir, exist_ok=True)
             pdf_path = os.path.join(pdf_dir, output_filename)
             # Since the file stream is already consumed, we read from the saved file
@@ -55,10 +55,10 @@ async def object_upload_material_to_object_storage(
                 with open(pdf_path, "wb") as out_buffer:
                     shutil.copyfileobj(in_buffer, out_buffer)
                     
-            pdf_path = os.path.join("temp/local_storage/", output_filename)
+            pdf_path = os.path.join(f"temp/local_storage/{folder}", output_filename)
           
         else:
-            pdf_path = convert_to_pdf(file_name, input_path, file_extension)
+            pdf_path = convert_to_pdf(file_name, input_path, file_extension, f"temp/local_storage/{folder}")
 
         # Step 5: Ensure the file exists before uploading
         if not os.path.exists(pdf_path):

@@ -135,7 +135,7 @@ const MaterialList = () => {
   // Handle material selection
   const handleMaterialClick = (material: MaterialInfo) => {
     setSelectedMaterial(material);
-    setPdfUrl(`${apiUrl}/file_loader/${material.material_id}`);
+    setPdfUrl(`${apiUrl}/file_loader/${material.s3_path}`);
   };
 
   const filteredClasses = classes.filter((c) =>

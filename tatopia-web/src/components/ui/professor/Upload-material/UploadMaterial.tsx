@@ -146,7 +146,7 @@ const UploadMaterial = () => {
           material_id: `${materialId}`,
           original_name: `${fileItem.name}`,
           qdrant_collection_name: `${username}`,
-          s3_path: `${username}/${selectedClass?.class_name}`,
+          s3_path: `${username}/${selectedClass?.class_name}/${materialId}`,
         };
 
         const responseMongo = await fetch(`${apiUrl}/mongo_db/materials/`, {
