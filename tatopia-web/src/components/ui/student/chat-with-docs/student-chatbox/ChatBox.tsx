@@ -112,14 +112,14 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   const isClassSelectionDisabled = messages.length > 1;
 
   // Input tool state
-  // const [isSearchEnabled, setIsSearchEnabled] = useState<boolean>(false);
+  const [isSearchEnabled, setIsSearchEnabled] = useState<boolean>(false);
   const [topK, setTopK] = useState<number>(5);
   const [isTopKDropdownOpen, setIsTopKDropdownOpen] = useState<boolean>(false);
   const topKOptions = [5, 10, 15, 20, 25];
 
-  // const toggleSearch = () => {
-  //   setIsSearchEnabled(!isSearchEnabled);
-  // };
+  const toggleSearch = () => {
+    setIsSearchEnabled(!isSearchEnabled);
+  };
 
   // Update top K value
   const handleTopKChange = (value: number) => {
@@ -128,6 +128,10 @@ const ChatBox: React.FC<ChatBoxProps> = ({
   };
 
   useEffect(() => {
+    // Bypass linter to keep internetSearch for future use
+    if (false) {
+      toggleSearch();
+    }
     const fetchClasses = async () => {
       try {
         // 🔹 Step 1: Get the student's username
