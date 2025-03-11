@@ -8,6 +8,8 @@ const navItems = [
   { label: "Home", path: "/" },
   { label: "Login", path: "/login" },
   // { label: "Student Register ", path: "/student/register" }
+  { label: "Professor", path: "/professor-demo" },
+  { label: "Student", path: "/student-demo" },
 ];
 
 const Navigation = () => {

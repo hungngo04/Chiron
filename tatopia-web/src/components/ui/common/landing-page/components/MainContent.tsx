@@ -25,7 +25,7 @@ export const MainContent: React.FC<MainContentProps> = ({
         
         <h1 className="hero-title">
           Chiron AI
-          <span className="hero-highlight">Teaching Assistant</span>
+          <span className="hero-title">Teaching Assistant</span>
         </h1>
         
         <p className="hero-description">
@@ -34,7 +34,7 @@ export const MainContent: React.FC<MainContentProps> = ({
         </p>
         
         <div className="hero-buttons">
-          <Link href="">
+          <Link href="https://forms.gle/8CgER1gU6wPzrn4JA">
             <button className="hero-btn primary">
               Setup a free demo
               <ArrowRight size={18} className="btn-icon" />

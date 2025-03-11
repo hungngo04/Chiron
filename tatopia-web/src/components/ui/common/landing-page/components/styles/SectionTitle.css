@@ -33,7 +33,7 @@
   font-weight: 800;
   margin: 0;
   position: relative;
-  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  background: #000000;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
