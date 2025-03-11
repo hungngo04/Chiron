@@ -27,7 +27,10 @@ async def get_pdf(username:str, class_name: str, file_name: str):
         try:
             # Check if the file exists in S3
             logger.info(f"Attempting to fetch S3 object: {s3_key}")
-        
+            
+            # Create the directory structure if it doesn't exist
+            os.makedirs(os.path.dirname(file_path), exist_ok=True)
+            
             with open(file_path, "wb") as f:
                 s3_client.download_fileobj(BUCKET_NAME, s3_key, f)
             
@@ -49,13 +52,17 @@ async def get_pdf(username:str, class_name: str, file_name: str):
             else:
                 logger.error(f"Error retrieving {file_name} from S3: {str(e)}")
                 raise HTTPException(status_code=500, detail="Error retrieving file.")
-            
         
-        raise HTTPException(status_code=404, detail="File not found")
+        except Exception as e:
+            logger.error(f"Unexpected error while retrieving file: {str(e)}")
+            raise HTTPException(status_code=500, detail="Server error retrieving file.")
     
-    # Return the PDF as a FileResponse
-    return FileResponse(
-        file_path,
-        media_type="application/pdf",
-        headers={"Accept-Ranges": "bytes"}
-    )
+    # Return the PDF as a FileResponse (only if it exists)
+    if os.path.exists(file_path):
+        return FileResponse(
+            file_path,
+            media_type="application/pdf",
+            headers={"Accept-Ranges": "bytes"}
+        )
+    else:
+        raise HTTPException(status_code=404, detail="File not found")
