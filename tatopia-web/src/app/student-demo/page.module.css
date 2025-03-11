@@ -72,7 +72,7 @@
     transform: translate(0, 0) rotate(0deg);
   }
   100% {
-    transform: translate(30px, 30px) rotate(5deg);
+    transform: translate(30px, 30px) rotate(0);
   }
 }
 
@@ -293,7 +293,7 @@
 
 .benefitCard:hover .benefitIcon {
   background: linear-gradient(135deg, var(--primary), var(--secondary));
-  transform: scale(1.1) rotate(10deg);
+  transform: scale(1.1) rotate(0);
 }
 
 .benefitCard:hover .benefitIcon svg {
@@ -376,7 +376,7 @@
   overflow: hidden;
   box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
   position: relative;
-  transform: perspective(1000px) rotateY(5deg);
+  transform: perspective(1000px) rotateY(0);
   transition: all 0.3s ease;
 }
 

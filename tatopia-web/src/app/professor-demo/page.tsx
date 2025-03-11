@@ -159,13 +159,9 @@ export default function ProfessorDemo() {
               <h3>Upload Materials</h3>
               <p>Import your lecture notes, syllabus, and course resources to create your TA's knowledge base.</p>
               <div className={styles.stepMedia}>
-                <video 
-                  ref={(el) => { videoRefs.current[1] = el; }}
+                <img 
                   className={styles.stepVideo}
-                  src="/videos/Upload Knowledge Demo Video - Step 1.mp4"
-                  loop
-                  muted
-                  playsInline
+                  src="/images/demo/doc-upload.png"
                 />
               </div>
             </div>
@@ -179,13 +175,9 @@ export default function ProfessorDemo() {
               <h3>View your uploaded material</h3>
               <p>Our PDF viewer allows you to instantly verify your uploaded documents online</p>
               <div className={styles.stepMedia}>
-                <video 
-                  ref={(el) => { videoRefs.current[1] = el; }}
+              <img 
                   className={styles.stepVideo}
-                  src="/videos/Upload Knowledge Demo Video - Step 1.mp4"
-                  loop
-                  muted
-                  playsInline
+                  src="/images/demo/pdfviewer.png"
                 />
               </div>
             </div>
@@ -238,13 +230,9 @@ export default function ProfessorDemo() {
               <h3>Class Analysis</h3>
               <p>Access comprehensive student activity reports while maintaining privacy and confidentiality</p>
               <div className={styles.stepMedia}>
-                <video 
-                  ref={(el) => { videoRefs.current[3] = el; }}
+                <img 
                   className={styles.stepVideo}
-                  src="/videos/Select added agents - Step 3.mp4"
-                  loop
-                  muted
-                  playsInline
+                  src="/images/demo/summarize.png"
                 />
               </div>
             </div>

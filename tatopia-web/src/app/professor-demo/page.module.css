@@ -330,7 +330,7 @@
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-  transform: perspective(1000px) rotateX(5deg);
+  transform: perspective(1000px) rotateX(0);
   transition: all 0.5s ease;
 }
 
@@ -419,7 +419,7 @@
   overflow: hidden;
   box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
   position: relative;
-  transform: perspective(1000px) rotateY(5deg);
+  transform: perspective(1000px) rotateY(0deg);
   transition: all 0.3s ease;
 }
 

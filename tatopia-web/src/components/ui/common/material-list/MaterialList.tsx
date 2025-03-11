@@ -140,20 +140,20 @@ const MaterialList = () => {
     setPdfLoading(true);
     setPdfError(null);
     setPdfUrl(""); // Clear existing PDF URL
-    
+
     try {
       const url = `${apiUrl}/file_loader/${material.s3_path}`;
-      
+
       // Check if the PDF is available before showing it
       const response = await fetch(url, {
         method: "GET",
         credentials: "include",
       });
-      
+
       if (!response.ok) {
         throw new Error(`Failed to fetch PDF: ${response.status}`);
       }
-      
+
       // PDF is available, set the URL
       setPdfUrl(url);
     } catch (error) {
@@ -165,7 +165,7 @@ const MaterialList = () => {
       setPdfLoading(false);
     }
   };
-  
+
   const filteredClasses = classes.filter((c) =>
     c.class_name.toLowerCase().includes(searchQuery.toLowerCase())
   );
@@ -193,11 +193,10 @@ const MaterialList = () => {
             {filteredClasses.map((classInfo) => (
               <li
                 key={classInfo.class_id}
-                className={`${styles.classItem} ${
-                  selectedClass?.class_id === classInfo.class_id
+                className={`${styles.classItem} ${selectedClass?.class_id === classInfo.class_id
                     ? styles.active
                     : ""
-                }`}
+                  }`}
                 onClick={() => handleClassClick(classInfo)}
               >
                 {classInfo.class_name}
@@ -215,11 +214,10 @@ const MaterialList = () => {
                 materials.map((material) => (
                   <li
                     key={material.material_id}
-                    className={`${styles.materialItem} ${
-                      selectedMaterial?.material_id === material.material_id
+                    className={`${styles.materialItem} ${selectedMaterial?.material_id === material.material_id
                         ? styles.active
                         : ""
-                    }`}
+                      }`}
                     onClick={() => handleMaterialClick(material)}
                   >
                     <span className={styles.truncate}>
@@ -245,31 +243,31 @@ const MaterialList = () => {
 
         {/* PDF Viewer */}
         {selectedMaterial && (
-  <div className={styles.pdfViewerContainer}>
-    <h2 className={styles.truncate}>
-      {selectedMaterial.original_name}
-    </h2>
-    <div className={styles.pdfViewer}>
-      {pdfLoading ? (
-        <div className={styles.loading}>Loading PDF...</div>
-      ) : pdfError ? (
-        <div className={styles.error}>{pdfError}</div>
-      ) : pdfUrl ? (
-        <PDFViewer
-          fileUrl={pdfUrl}
-          documentName={selectedMaterial.original_name}
-          toolResultsContent={null}
-          highlightAreas={[]}
-          pageJumpNumber={1}
-          jumpTrigger={0}
-          onPageSizeChange={() => {}}
-        />
-      ) : (
-        <div>PDF not available</div>
-      )}
-    </div>
-  </div>
-)}
+          <div className={styles.pdfViewerContainer}>
+            <h2 className={styles.truncate}>
+              {selectedMaterial.original_name}
+            </h2>
+            <div className={styles.pdfViewer}>
+              {pdfLoading ? (
+                <div className={styles.loading}>Loading PDF...</div>
+              ) : pdfError ? (
+                <div className={styles.error}>{pdfError}</div>
+              ) : pdfUrl ? (
+                <PDFViewer
+                  fileUrl={pdfUrl}
+                  documentName={selectedMaterial.original_name}
+                  toolResultsContent={null}
+                  highlightAreas={[]}
+                  pageJumpNumber={1}
+                  jumpTrigger={0}
+                  onPageSizeChange={() => { }}
+                />
+              ) : (
+                <div>PDF not available</div>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
