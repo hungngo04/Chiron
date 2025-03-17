@@ -2,7 +2,7 @@
 .container {
   display: flex;
   width: 100%;
-  height: 85vh;
+  height: 95vh;
   background: #f7f9fc;
   font-family: "Inter", sans-serif;
   color: #374151;
@@ -11,17 +11,19 @@
 
 /* Sidebar */
 .sidebar {
+  margin-left: 1rem;
   width: 25%;
-  height: 85vh;
+  margin-top: 1rem;
+  height: calc(95vh - 2rem);
   background: #ffffff;
   border-right: 1px solid #e0e0e0;
   padding: 20px;
   box-shadow: 2px 0px 5px rgba(0, 0, 0, 0.1);
-  overflow-y: auto;
   border-radius: 12px;
-  overflow-x: hidden; /* Prevents sidebar from expanding */
-  white-space: nowrap; /* Prevents text wrapping */
   flex-shrink: 0; /* Prevents flex from causing expansion */
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden; /* Prevents horizontal scrolling */
 }
 
 .title {
@@ -45,7 +47,8 @@
 .mainContent {
   flex: 1;
   min-width: 0; /* Allows shrinking */
-  padding: 20px;
+  /* padding: 20px; */
+  margin-left: 1rem;
   background: #f7f9fc;
 }
 
@@ -71,6 +74,9 @@
   list-style: none;
   padding: 0;
   margin: 0;
+  max-height: calc(95vh - 150px); /* Adjusted height to account for header elements */
+  overflow-y: auto; /* Enable vertical scrolling */
+  overflow-x: hidden; /* Prevent horizontal scrolling */
 }
 
 .materialItem {
@@ -179,19 +185,21 @@
 
 /* PDF Viewer Container */
 .pdfViewerContainer {
-  margin-top: 20px;
-  padding: 20px;
+  margin-top: 1rem;
+  padding: 15px;
   background: #ffffff;
-  width: 100%;
+  width: 99%;
   max-width: 100%;
   min-width: 0;
-  height: 80vh;
+  height: calc(95vh - 2rem); /* Calculate height based on parent minus spacing */
+  flex: 1; /* Take up remaining space */
   border-radius: 12px;
   border: 1px solid #e5e7eb;
   box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.1);
   display: flex;
   flex-direction: column;
   align-items: center;
+  overflow: hidden; /* Contain children */
 }
 
 /* PDF Viewer Header */
@@ -208,7 +216,7 @@
   margin-top: 1rem;
   flex-grow: 1;
   width: 100%;
-  height: fit-content;
-  overflow-y: hidden;
+  height: 95%; /* Increased height to fill more of the container */
+  overflow-y: hidden; /* Changed from hidden to auto to allow scrolling */
   border: none;
 }

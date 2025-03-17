@@ -235,11 +235,11 @@ const MaterialList = () => {
 
       {/* Main Content */}
       <div className={styles.mainContent}>
-        <span className={styles.materialCount}>
+        {/* <span className={styles.materialCount}>
           {selectedClass
             ? `${materials.length} materials found`
             : `${classes.length} classes`}
-        </span>
+        </span> */}
 
         {/* PDF Viewer */}
         {selectedMaterial && (
