@@ -54,11 +54,11 @@ builder.add_node("tools", create_tool_node_with_fallback(tool_settings.available
 
 # Compile the state graph with memory checkpointing.
 
-mongodb_client = AsyncIOMotorClient(APIKeySettings().mongodb_connection_string)
-mongo_checkpointer = AsyncMongoDBSaver(mongodb_client)
+# mongodb_client = AsyncIOMotorClient(APIKeySettings().mongodb_connection_string)
+# mongo_checkpointer = AsyncMongoDBSaver(mongodb_client)
 
 memory = MemorySaver()
-app = builder.compile(checkpointer=mongo_checkpointer)
+app = builder.compile(checkpointer=memory)
 
 # last_state = app.get_state(config)
 # # messages = last_state.get("messages", [])
