@@ -24,6 +24,7 @@ Visit us at: [chiron-ta.com](https://chiron-ta.com)
 ## Features
 
 ### For Students
+
 - **Intelligent AI Tutoring**: Chat with an AI teaching assistant powered by specialized expert agents
 - **PDF Document Integration**: View and interact with course materials while studying
 - **Conversation Management**: Access chat history and resume previous learning sessions
@@ -31,6 +32,7 @@ Visit us at: [chiron-ta.com](https://chiron-ta.com)
 - **Real-time Responses**: Get immediate help with academic questions
 
 ### For Professors
+
 - **Course Management**: Create and manage classes with student enrollment
 - **Material Upload**: Upload and organize PDF course materials
 - **AI-Powered Summarization**: Automatically generate summaries of course materials
@@ -38,6 +40,7 @@ Visit us at: [chiron-ta.com](https://chiron-ta.com)
 - **Model Configuration**: Customize AI assistant behavior for your courses
 
 ### For Administrators
+
 - **System Administration**: Full user and role management capabilities
 - **Entity Management**: Create and assign users, classes, and materials
 - **Platform Oversight**: Monitor and manage the entire educational ecosystem
@@ -79,6 +82,7 @@ Each agent specializes in a different cognitive level, ensuring students receive
 ## Tech Stack
 
 ### Backend
+
 - **Framework**: FastAPI (Python)
 - **AI Orchestration**: LangGraph for multi-agent workflows
 - **LLM Models**: OpenAI (GPT-4o, GPT-4o-mini, o1-mini)
@@ -91,6 +95,7 @@ Each agent specializes in a different cognitive level, ensuring students receive
 - **Async Runtime**: Motor (async MongoDB driver)
 
 ### Frontend
+
 - **Framework**: Next.js 15 (React 18)
 - **Language**: TypeScript
 - **UI Components**: Material-UI (MUI), Tailwind CSS
@@ -101,6 +106,7 @@ Each agent specializes in a different cognitive level, ensuring students receive
 - **Authentication**: JWT with Google OAuth
 
 ### Infrastructure
+
 - **Backend Hosting**: DigitalOcean
 - **Frontend Hosting**: Vercel
 - **Reverse Proxy**: NGINX
@@ -125,27 +131,32 @@ Each agent specializes in a different cognitive level, ensuring students receive
 ### Backend Setup
 
 1. Navigate to the backend directory:
+
 ```bash
 cd backend
 ```
 
 2. Create a virtual environment:
+
 ```bash
 python -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 ```
 
 3. Install dependencies:
+
 ```bash
 pip install -r requirements.txt
 ```
 
 4. Create `.env` file from example:
+
 ```bash
 cp .env.example .env
 ```
 
 5. Configure environment variables in `.env`:
+
 ```env
 OPENAI_API_KEY=your_openai_key
 VOYAGEAI_API_KEY=your_voyage_key
@@ -158,6 +169,7 @@ WASABI_SECRET_KEY=your_wasabi_secret
 ```
 
 6. Run the development server:
+
 ```bash
 uvicorn app.main:app --reload
 ```
@@ -167,22 +179,26 @@ The API will be available at `http://localhost:8000`
 ### Frontend Setup
 
 1. Navigate to the frontend directory:
+
 ```bash
 cd tatopia-web
 ```
 
 2. Install dependencies:
+
 ```bash
 npm install
 ```
 
 3. Create `.env.local` file:
+
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:8000
 NEXT_PUBLIC_GOOGLE_CLIENT_ID=your_google_client_id
 ```
 
 4. Run the development server:
+
 ```bash
 npm run dev
 ```
@@ -243,11 +259,13 @@ Chiron-AI/
 ### Key Endpoints
 
 #### Chat Operations
+
 - `POST /chat` - Send message and get AI response
 - `POST /generate_thread_id` - Create new conversation thread
 - `POST /prompt_polishing` - Refine user prompts
 
 #### Database Operations
+
 - `POST/GET /students/*` - Student management
 - `POST/GET /professors/*` - Professor management
 - `POST/GET /classes/*` - Class management
@@ -255,11 +273,13 @@ Chiron-AI/
 - `POST/GET /chats/*` - Chat history
 
 #### File Operations
+
 - `POST /upload` - Upload PDF materials (max 100MB)
 - `POST /add_pdf_to_storage` - Process PDF into vector embeddings
 - `GET /download` - Retrieve stored materials
 
 #### Storage
+
 - `POST /qdrant/*` - Vector database operations
 - `POST /s3/*` - Object storage operations
 
@@ -278,6 +298,7 @@ Chiron-AI/
 ### Environment Configuration
 
 Ensure all production environment variables are properly configured:
+
 - API keys (OpenAI, VoyageAI)
 - Database URIs (MongoDB, Qdrant)
 - JWT secret keys
@@ -316,7 +337,8 @@ Proprietary - All rights reserved
 ## Contact
 
 For questions or support, please contact:
-- **Repository Owner**: Changmin Bark
+
+- **Repository Owner**: Chang Min Bark, Hung Ngo, Duy Le
 - **Website**: [chiron-ta.com](https://chiron-ta.com)
 
 ---
